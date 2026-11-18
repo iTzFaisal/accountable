@@ -1,0 +1,37 @@
+@import "tailwindcss";
+
+@theme {
+  --color-page: #f0f4f5;
+  --color-surface: #ffffff;
+  --color-surface-muted: #e8eeef;
+  --color-sidebar: #073b4c;
+  --color-ink: #073b4c;
+  --color-ink-muted: #4e6a75;
+  --color-ink-on-dark: #cdd8db;
+  --color-primary: #06d6a0;
+  --color-primary-hover: #05c292;
+  --color-primary-text: #04785c;
+  --color-secondary: #ffc145;
+  --color-secondary-text: #7a5700;
+  --color-tertiary: #f78c6b;
+  --color-tertiary-text: #a34227;
+  --color-info: #118ab2;
+  --color-info-text: #0b6b8a;
+  --color-alert: #ef476f;
+  --color-alert-text: #b01f44;
+  --color-alert-button: #c42c50;
+  --color-line: rgba(7, 59, 76, 0.1);
+  --color-control-line: rgba(7, 59, 76, 0.18);
+  --color-stage-new: #118ab2;
+  --color-stage-qualified: #06d6a0;
+  --color-stage-proposal: #ffc145;
+  --color-stage-negotiation: #f78c6b;
+  --color-stage-won: #06d6a0;
+  --color-stage-lost: #ef476f;
+  --font-sans: "Instrument Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-mono: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+  --shadow-panel: 0 1px 2px rgba(7, 59, 76, 0.05), 0 8px 24px rgba(7, 59, 76, 0.06);
+  --radius-panel: 20px;
+  --radius-control: 12px;
+}

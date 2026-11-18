@@ -1,0 +1,553 @@
+"""Deterministic sample data and the reset command (spec 3.9, S1-S4).
+
+Every date is derived from an injectable ``now`` so the sample always looks
+current. The random stream is fixed, so two runs with the same clock produce
+the same rows.
+"""
+
+from __future__ import annotations
+
+import random
+import sys
+from datetime import date, datetime, time, timedelta
+from typing import Any
+
+from sqlalchemy import Engine
+from sqlalchemy.engine import Connection
+
+from .clock import Clock
+from .db import create_sqlite_engine, database_path
+from .schema import (
+    activities,
+    contacts,
+    deals,
+    metadata,
+    organizations,
+    stage_changes,
+)
+
+SEED = 20261118
+
+# ---------------------------------------------------------------------------
+# Reference data
+# ---------------------------------------------------------------------------
+
+ORGANIZATIONS: list[tuple[str, str, str | None, str | None]] = [
+    ("Northwind Logistics", "Logistics", "northwind.example", "Renewal in Q1."),
+    ("Contoso", "Manufacturing", "contoso.example", "Group procurement runs through Seattle."),
+    ("Fabrikam", "Manufacturing", "fabrikam.example", None),
+    ("Tailspin Toys", "Retail", "tailspintoys.example", "Seasonal peaks in December."),
+    ("Fourth Coffee", "Retail", "fourthcoffee.example", "Opening two more stores next year."),
+    ("Relecloud", "Technology", "relecloud.example", None),
+    ("Adatum", "Technology", "adatum.example", "Security review before any renewal."),
+    ("Woodgrove Bank", "Financial Services", "woodgrovebank.example", None),
+    ("Alpine Ski House", "Travel", "alpineskihouse.example", "Quiet season from May."),
+    ("Blue Yonder Airlines", "Travel", "blueyonder.example", None),
+    ("Humongous Insurance", "Financial Services", "humongousinsurance.example", None),
+    ("Coho Vineyard", "Retail", "cohovineyard.example", "Direct-to-consumer sales."),
+    ("Margie's Travel", "Travel", "margiestravel.example", None),
+    ("Litware", "Technology", "litware.example", "Finance team leads the buying decision."),
+    ("Lamna Healthcare", "Healthcare", "lamnahealthcare.example", None),
+    ("Trey Research", "Healthcare", "treyresearch.example", "Research budget renews in April."),
+    ("Proseware", "Retail", "proseware.example", None),
+    ("Southridge Video", "Media", "southridgevideo.example", "New studio opens in spring."),
+    ("Wide World Importers", "Logistics", "wideworldimporters.example", None),
+    ("City Power & Light", "Manufacturing", "citypower.example", None),
+]
+
+# name, email local part, job title, organization index (1-based) or None, status
+CONTACTS: list[tuple[str, str, str, int | None, str]] = [
+    ("Priya Shah", "priya.shah", "Operations Director", 1, "customer"),
+    ("Ava Thompson", "ava.thompson", "Procurement Lead", 1, "qualified"),
+    ("Theo Martin", "theo.martin", "Finance Manager", 1, "lead"),
+    ("Marcus Lee", "marcus.lee", "Buyer", 2, "customer"),
+    ("Liam O'Connor", "liam.oconnor", "IT Manager", 2, "qualified"),
+    ("Maya Patel", "maya.patel", "Sales Director", 2, "customer"),
+    ("Zara Khan", "zara.khan", "Operations Manager", 3, "qualified"),
+    ("Ben Carter", "ben.carter", "Warehouse Supervisor", 3, "lead"),
+    ("Jonas Weber", "jonas.weber", "Plant Manager", 3, "customer"),
+    ("Chloe Dubois", "chloe.dubois", "Store Manager", 4, "lead"),
+    ("Hana Sato", "hana.sato", "Merchandiser", 4, "qualified"),
+    ("Alice Johnson", "alice.johnson", "Head of Retail", 4, "customer"),
+    ("Aya Nakamura", "aya.nakamura", "Founder", 5, "customer"),
+    ("Mateo Alvarez", "mateo.alvarez", "Barista Lead", 5, "qualified"),
+    ("Karim El-Sayed", "karim.elsayed", "Marketing Manager", 5, "lead"),
+    ("Tomás Rivera", "tomas.rivera", "CTO", 6, "customer"),
+    ("Leila Haddad", "leila.haddad", "Product Manager", 6, "qualified"),
+    ("Ella Fitzgerald", "ella.fitzgerald", "Designer", 6, "lead"),
+    ("Grace Okafor", "grace.okafor", "Procurement Director", 7, "customer"),
+    ("Sam Bennett", "sam.bennett", "Engineering Manager", 7, "qualified"),
+    ("Daniel Cho", "daniel.cho", "CFO", 8, "customer"),
+    ("Nina Petrova", "nina.petrova", "Compliance Officer", 8, "lead"),
+    ("Ingrid Larsen", "ingrid.larsen", "General Manager", 9, "customer"),
+    ("Ethan Brooks", "ethan.brooks", "Ski School Lead", 9, "lead"),
+    ("Amara Diallo", "amara.diallo", "Revenue Manager", 10, "customer"),
+    ("Fatima Noor", "fatima.noor", "Customer Experience Lead", 10, "qualified"),
+    ("Ravi Menon", "ravi.menon", "Claims Director", 11, "customer"),
+    ("Oscar Lindqvist", "oscar.lindqvist", "Underwriter", 11, "lead"),
+    ("Sofia Rossi", "sofia.rossi", "Owner", 12, "customer"),
+    ("Ruby Chen", "ruby.chen", "Events Manager", 12, "qualified"),
+    ("Lucas Meyer", "lucas.meyer", "Managing Partner", 13, "customer"),
+    ("Adam Kowalski", "adam.kowalski", "Travel Coordinator", 13, "lead"),
+    ("Elena Petrova", "elena.petrova", "Finance Director", 14, "customer"),
+    ("Isabel Romero", "isabel.romero", "Support Lead", 14, "qualified"),
+    ("Omar Haddad", "omar.haddad", "Operations Lead", 15, "customer"),
+    ("Yuki Tanaka", "yuki.tanaka", "Clinical Director", 15, "lead"),
+    ("Noah Williams", "noah.williams", "Research Director", 16, "customer"),
+    ("Clara Novak", "clara.novak", "Lab Manager", 16, "qualified"),
+    ("Mei Lin", "mei.lin", "Data Lead", 17, "customer"),
+    ("David Osei", "david.osei", "Solutions Architect", 17, "lead"),
+    ("Hugo Silva", "hugo.silva", "Studio Manager", 18, "customer"),
+    ("Nora Schmidt", "nora.schmidt", "Post Producer", 18, "qualified"),
+    ("Isaac Newton", "isaac.newton", "Independent Consultant", None, "customer"),
+    ("Sofia Marchetti", "sofia.marchetti", "Freelance Designer", None, "qualified"),
+    ("Leon Fischer", "leon.fischer", "Advisor", None, "customer"),
+    ("Anika Rao", "anika.rao", "Product Strategist", None, "lead"),
+    ("Paul van Dijk", "paul.vandijk", "Consultant", None, "customer"),
+    ("Jade Nguyen", "jade.nguyen", "Developer", None, "qualified"),
+    ("Freya Hansen", "freya.hansen", "Analyst", None, "lead"),
+    ("Victor Reyes", "victor.reyes", "Founder", None, "lead"),
+]
+
+# Keys refer to contact names. Deal tuples:
+# name, org index, main contact name or None, stage, value cents, close spec
+# close spec is ("late", days), ("today",), ("future", days) or ("month", m)
+DEALS: list[tuple[str, int, str | None, str, int, tuple[Any, ...]]] = [
+    ("Fleet upgrade", 2, None, "new", 4_800_000, ("late", 3)),
+    ("Route planning", 3, "Zara Khan", "new", 3_600_000, ("late", 5)),
+    ("Warehouse audit", 4, None, "new", 1_800_000, ("late", 12)),
+    ("Loyalty programme", 5, "Aya Nakamura", "new", 7_200_000, ("today",)),
+    ("Depot signage", 6, "Tomás Rivera", "new", 2_400_000, ("future", 15)),
+    ("Supplier portal", 7, "Elena Petrova", "new", 4_200_000, ("future", 168)),
+    ("CRM rollout", 8, "Daniel Cho", "qualified", 6_000_000, ("future", 20)),
+    ("Field service app", 9, "Ingrid Larsen", "qualified", 4_200_000, ("future", 27)),
+    ("Kiosk refresh", 10, "Amara Diallo", "qualified", 2_800_000, ("future", 34)),
+    ("Data migration", 19, None, "qualified", 3_000_000, ("late", 30)),
+    ("Mobile checkout", 12, "Daniel Cho", "qualified", 2_000_000, ("future", 150)),
+    ("Website redesign", 1, "Priya Shah", "proposal", 2_400_000, ("future", 120)),
+    ("ERP selection", 13, "Lucas Meyer", "proposal", 6_000_050, ("future", 110)),
+    ("Billing integration", 14, "Elena Petrova", "proposal", 0, ("future", 70)),
+    ("Support portal", 15, "Omar Haddad", "proposal", 0, ("future", 180)),
+    ("Contract renewal", 1, "Theo Martin", "negotiation", 8_000_000, ("future", 36)),
+    ("Payroll migration", 16, "Noah Williams", "negotiation", 3_200_000, ("future", 30)),
+    ("Analytics suite", 17, "Tomás Rivera", "negotiation", 1_800_000, ("future", 95)),
+    ("Asset tracking", 20, None, "negotiation", 1_000_000, ("late", 45)),
+    ("Warehouse rollout", 2, "Marcus Lee", "won", 8_000_000, ("month", 0)),
+    ("Support renewal", 14, "Elena Petrova", "won", 425_050, ("month", 0)),
+    ("ERP phase one", 8, "Daniel Cho", "won", 9_100_000, ("month", 1)),
+    ("Fleet maintenance", 1, "Priya Shah", "won", 4_200_000, ("month", 2)),
+    ("Portal launch", 9, "Ingrid Larsen", "won", 5_800_000, ("month", 3)),
+    ("Compliance review", 11, "Ravi Menon", "won", 3_600_000, ("month", 4)),
+    ("Customer app", 12, "Sofia Rossi", "won", 7_250_000, ("month", 5)),
+    ("Training programme", 10, "Amara Diallo", "won", 2_400_000, ("month", 6)),
+    ("Security upgrade", 7, "Grace Okafor", "won", 5_150_000, ("month", 7)),
+    ("Reporting suite", 13, "Lucas Meyer", "won", 12_000_000, ("month", 8)),
+    ("Network refresh", 3, "Jonas Weber", "won", 18_000_000, ("month", 9)),
+    ("Onboarding package", 4, "Alice Johnson", "won", 4_650_000, ("month", 10)),
+    ("Inventory system", 5, "Aya Nakamura", "won", 950_000, ("month", 11)),
+    ("Website refresh", 13, "Lucas Meyer", "lost", 3_600_000, ("lost_month", 0)),
+    ("Legacy migration", 4, "Hana Sato", "lost", 5_400_000, ("lost_month", 1)),
+    ("Hardware upgrade", 6, "Tomás Rivera", "lost", 2_200_000, ("lost_month", 2)),
+    ("Mobile app", 2, "Maya Patel", "lost", 6_800_000, ("lost_month", 4)),
+    ("BI platform", 8, "Nina Petrova", "lost", 8_500_000, ("lost_month", 6)),
+    ("Storefront redesign", 12, "Ruby Chen", "lost", 4_100_000, ("lost_month", 8)),
+    ("Telephony migration", 15, "Yuki Tanaka", "lost", 2_700_000, ("lost_month", 10)),
+    ("Backup service", 3, "Ben Carter", "lost", 1_200_000, ("lost_month", 11)),
+]
+
+DESCRIPTIONS = [
+    "Walked through the revised quote with the operations team.",
+    "Sent the updated pricing sheet and the support terms.",
+    "Confirmed the budget owner and the approval steps.",
+    "Call about the renewal and the new seat count.",
+    "Shared the implementation timeline for January.",
+    "Demoed the finance module to the selection team.",
+    "The fleet team wants a phased rollout across three depots.",
+    "Agreed to a technical review with their security lead.",
+    "Followed up on the outstanding invoice and the purchase order.",
+    "Left a voicemail about the contract redlines.",
+    "Reviewed the support scope and the response targets.",
+    "They asked for two references in the same industry.",
+    "Sent the onboarding plan and the first-week checklist.",
+    "Checked the delivery dates for the pilot hardware.",
+    "Confirmed the training day for the warehouse team.",
+    "Discussed the migration window and the rollback plan.",
+    "They want a shorter pilot before the full rollout.",
+    "Shared the audit findings and the remediation plan.",
+    "Introduced their new procurement lead.",
+    "Summarised the pilot results and the next steps.",
+]
+
+STAGE_DEFAULT = {
+    "new": 10,
+    "qualified": 25,
+    "proposal": 50,
+    "negotiation": 75,
+    "won": 100,
+    "lost": 0,
+}
+
+STAGE_ORDER = ["new", "qualified", "proposal", "negotiation", "won", "lost"]
+
+
+# ---------------------------------------------------------------------------
+# Helpers
+# ---------------------------------------------------------------------------
+
+
+def _add_months(first_of_month: date, months: int) -> date:
+    month_index = first_of_month.month - 1 + months
+    year = first_of_month.year + month_index // 12
+    month = month_index % 12 + 1
+    return first_of_month.replace(year=year, month=month, day=1)
+
+
+def _month_date(today: date, months_ago: int, day: int = 12) -> date:
+    first = today.replace(day=1)
+    target = _add_months(first, -months_ago)
+    last_day = (
+        _add_months(target, 1) - timedelta(days=1)
+    ).day
+    return target.replace(day=min(day, last_day))
+
+
+def _iso(moment: datetime) -> str:
+    return moment.replace(microsecond=0).isoformat(timespec="seconds")
+
+
+def _date_label(value: date) -> str:
+    return value.isoformat()
+
+
+def _close_date(spec: tuple[Any, ...], today: date) -> date:
+    kind = spec[0]
+    if kind == "late":
+        return today - timedelta(days=spec[1])
+    if kind == "today":
+        return today
+    if kind == "future":
+        return today + timedelta(days=spec[1])
+    if kind == "month":
+        months_ago = int(spec[1])
+        if months_ago == 0:
+            # Two wins in the current month, never before the 1st.
+            offset = min(6, today.day - 1)
+            return today - timedelta(days=offset)
+        return _month_date(today, months_ago, day=12)
+    if kind == "lost_month":
+        months_ago = int(spec[1])
+        if months_ago == 0:
+            offset = min(8, today.day - 1)
+            return today - timedelta(days=offset)
+        return _month_date(today, months_ago, day=18)
+    raise ValueError(f"Unknown close spec: {spec}")
+
+
+def _timeline_for(stage: str) -> list[str]:
+    if stage == "new":
+        return []
+    if stage == "qualified":
+        return ["qualified"]
+    if stage == "proposal":
+        return ["qualified", "proposal"]
+    if stage == "negotiation":
+        return ["qualified", "proposal", "negotiation"]
+    if stage == "won":
+        return ["qualified", "proposal", "won"]
+    if stage == "lost":
+        return ["qualified", "lost"]
+    raise ValueError(stage)
+
+
+# ---------------------------------------------------------------------------
+# Build and insert
+# ---------------------------------------------------------------------------
+
+
+def build_seed(now: datetime) -> dict[str, list[dict[str, Any]]]:
+    """Build every row without touching the database. Deterministic per ``now``."""
+    rng = random.Random(SEED)
+    today = now.date()
+    rows: dict[str, list[dict[str, Any]]] = {
+        "organizations": [],
+        "contacts": [],
+        "deals": [],
+        "activities": [],
+        "stage_changes": [],
+    }
+
+    # Organizations -------------------------------------------------------
+    for index, (name, industry, domain, notes) in enumerate(ORGANIZATIONS):
+        created = now - timedelta(days=420 - index * 7, hours=3)
+        rows["organizations"].append(
+            {
+                "name": name,
+                "website": f"https://{domain}" if domain else None,
+                "industry": industry,
+                "notes": notes,
+                "created_at": _iso(created),
+                "updated_at": _iso(created + timedelta(days=30)),
+            }
+        )
+
+    # Contacts ------------------------------------------------------------
+    for index, (name, local, job_title, org_index, status) in enumerate(CONTACTS):
+        domain = (
+            ORGANIZATIONS[org_index - 1][2] if org_index is not None else "example.com"
+        )
+        created = now - timedelta(days=380 - index * 5, hours=5)
+        rows["contacts"].append(
+            {
+                "name": name,
+                "email": f"{local}@{domain}",
+                "phone": f"+1 415 555 {100 + index:04d}",
+                "job_title": job_title,
+                "organization_id": org_index,
+                "status": status,
+                "created_at": _iso(created),
+                "updated_at": _iso(created + timedelta(days=14)),
+            }
+        )
+
+    contact_id = {name: position + 1 for position, (name, *_) in enumerate(CONTACTS)}
+    org_id = {entry[0]: position + 1 for position, entry in enumerate(ORGANIZATIONS)}
+
+    # Deals ---------------------------------------------------------------
+    stage_positions: dict[str, int] = {stage: 0 for stage in STAGE_ORDER}
+    closed_by_date: dict[str, list[dict[str, Any]]] = {"won": [], "lost": []}
+
+    for index, (name, org_index, main_name, stage, value_cents, spec) in enumerate(
+        DEALS
+    ):
+        if stage in ("won", "lost"):
+            closed_by_date[stage].append(
+                {
+                    "name": name,
+                    "org_index": org_index,
+                    "main_name": main_name,
+                    "stage": stage,
+                    "value_cents": value_cents,
+                    "close_date": _close_date(spec, today),
+                }
+            )
+            continue
+        stage_positions[stage] += 1
+        close = _close_date(spec, today)
+        created = now - timedelta(days=150, hours=2)
+        rows["deals"].append(
+            {
+                "name": name,
+                "organization_id": org_index,
+                "main_contact_id": (
+                    contact_id[main_name] if main_name is not None else None
+                ),
+                "stage": stage,
+                "value_cents": value_cents,
+                "probability": STAGE_DEFAULT[stage],
+                "close_date": _date_label(close),
+                "position": stage_positions[stage],
+                "created_at": _iso(created),
+                "updated_at": _iso(now - timedelta(days=3, hours=1)),
+            }
+        )
+
+    # Closed columns: newest close date first, then position 1..n.
+    for stage in ("won", "lost"):
+        ordered = sorted(
+            closed_by_date[stage],
+            key=lambda entry: entry["close_date"],
+            reverse=True,
+        )
+        for position, entry in enumerate(ordered, start=1):
+            close = entry["close_date"]
+            close_dt = datetime.combine(close, time(12, 0))
+            created_dt = close_dt - timedelta(days=140)
+            rows["deals"].append(
+                {
+                    "name": entry["name"],
+                    "organization_id": entry["org_index"],
+                    "main_contact_id": (
+                        contact_id[entry["main_name"]]
+                        if entry["main_name"] is not None
+                        else None
+                    ),
+                    "stage": stage,
+                    "value_cents": entry["value_cents"],
+                    "probability": STAGE_DEFAULT[stage],
+                    "close_date": _date_label(close),
+                    "position": position,
+                    "created_at": _iso(created_dt),
+                    "updated_at": _iso(close_dt),
+                }
+            )
+
+    # Reorder deal rows into a stable, readable order by stage then position.
+    rows["deals"].sort(
+        key=lambda row: (
+            STAGE_ORDER.index(row["stage"]),
+            row["position"],
+        )
+    )
+    deal_id = {row["name"]: position + 1 for position, row in enumerate(rows["deals"])}
+    deal_by_name = {row["name"]: row for row in rows["deals"]}
+
+    # Stage changes -------------------------------------------------------
+    recent_open = {"Contract renewal": 1, "Analytics suite": 2}
+    for name in [row["name"] for row in rows["deals"]]:
+        row = deal_by_name[name]
+        stage = row["stage"]
+        path = _timeline_for(stage)
+        if not path:
+            continue
+        if stage in ("won", "lost"):
+            close_dt = datetime.combine(
+                date.fromisoformat(row["close_date"]), time(15, 30)
+            )
+            if len(path) == 2:
+                offsets = [60, 2]
+            else:
+                offsets = [90, 45, 2]
+            moments = [close_dt - timedelta(days=offset) for offset in offsets]
+        else:
+            if len(path) == 1:
+                offsets = [80]
+            elif len(path) == 2:
+                offsets = [100, 40]
+            else:
+                offsets = [120, 70, 20]
+            moments = [now - timedelta(days=offset, hours=2) for offset in offsets]
+            if name in recent_open:
+                moments[-1] = now - timedelta(days=recent_open[name])
+
+        from_stage = "new"
+        for to_stage, changed_at in zip(path, moments, strict=True):
+            rows["stage_changes"].append(
+                {
+                    "deal_id": deal_id[name],
+                    "from_stage": from_stage,
+                    "to_stage": to_stage,
+                    "changed_at": _iso(changed_at),
+                }
+            )
+            from_stage = to_stage
+
+    # Activities ----------------------------------------------------------
+    types = ["note"] * 30 + ["call"] * 22 + ["email"] * 18
+    rng.shuffle(types)
+
+    contact_ids = list(range(1, len(CONTACTS) + 1))
+    deal_ids = list(range(1, len(DEALS) + 1))
+    parents: list[dict[str, int]] = []
+    for _ in range(30):
+        parents.append({"contact_id": rng.choice(contact_ids), "deal_id": None})
+    for _ in range(40):
+        parents.append({"contact_id": None, "deal_id": rng.choice(deal_ids)})
+    rng.shuffle(parents)
+
+    follow_specs: list[tuple[str, int]] = []
+    follow_specs += [("overdue", days) for days in (1, 2, 3, 5, 8, 12, 21)]
+    follow_specs += [("upcoming", days) for days in (0, 0, 1, 2, 3, 4, 5, 6, 7)]
+    follow_specs += [("day8", 8)]
+    follow_specs += [("later", days) for days in (9, 12, 20, 30, 45, 60)]
+    follow_specs += [("done", days) for days in (10, 14, 18, 21, 25, 30, 33, 38, 42, 47, 52, 57, 61, 66, 70, 75, 80, 88, 95, 105)]
+    rng.shuffle(follow_specs)
+    follow_indices = set(rng.sample(range(4, 70), len(follow_specs)))
+    follow_iter = iter(follow_specs)
+    follow_by_index = {index: next(follow_iter) for index in sorted(follow_indices)}
+
+    for index in range(70):
+        spec = follow_by_index.get(index)
+        follow_up_date: date | None = None
+        done = 0
+        if index < 4:
+            moment = max(
+                now - timedelta(minutes=20 * (index + 1)),
+                datetime.combine(today, time(0, 0)) + timedelta(minutes=index),
+            )
+        elif spec is not None:
+            kind, value = spec
+            if kind == "overdue":
+                follow_up_date = today - timedelta(days=value)
+            elif kind in ("upcoming", "day8", "later"):
+                follow_up_date = today + timedelta(days=value)
+            else:  # done
+                follow_up_date = today - timedelta(days=value)
+                done = 1
+            candidate = datetime.combine(
+                follow_up_date - timedelta(days=2),
+                time(9 + (index % 8), (index * 7) % 60),
+            )
+            moment = min(candidate, now - timedelta(days=1))
+            if moment >= now:
+                moment = now - timedelta(days=1)
+        else:
+            moment = now - timedelta(
+                days=5 + (index * 7) % 55, hours=(index * 3) % 9
+            )
+
+        occurred = _iso(moment)
+        rows["activities"].append(
+            {
+                "type": types[index],
+                **parents[index],
+                "description": DESCRIPTIONS[index % len(DESCRIPTIONS)],
+                "occurred_at": occurred,
+                "follow_up_date": (
+                    _date_label(follow_up_date) if follow_up_date else None
+                ),
+                "follow_up_done": done,
+                "created_at": occurred,
+                "updated_at": occurred,
+            }
+        )
+
+    return rows
+
+
+def _insert(connection: Connection, rows: dict[str, list[dict[str, Any]]]) -> dict[str, int]:
+    tables = {
+        "organizations": organizations,
+        "contacts": contacts,
+        "deals": deals,
+        "activities": activities,
+        "stage_changes": stage_changes,
+    }
+    counts: dict[str, int] = {}
+    for key, table in tables.items():
+        if rows[key]:
+            connection.execute(table.insert(), rows[key])
+        counts[key] = len(rows[key])
+    return counts
+
+
+def seed_database(engine: Engine, now: datetime | None = None) -> dict[str, int]:
+    """Insert sample data into an empty, schema-ready database."""
+    if now is None:
+        now = Clock().now()
+    rows = build_seed(now.replace(microsecond=0))
+    with engine.begin() as connection:
+        return _insert(connection, rows)
+
+
+def reset_database(engine: Engine, now: datetime | None = None) -> dict[str, int]:
+    """Drop the schema, recreate it and seed in one transaction."""
+    if now is None:
+        now = Clock().now()
+    rows = build_seed(now.replace(microsecond=0))
+    with engine.begin() as connection:
+        metadata.drop_all(connection)
+        metadata.create_all(connection)
+        return _insert(connection, rows)
+
+
+def main() -> None:
+    engine = create_sqlite_engine(database_path())
+    counts = reset_database(engine)
+    print("Accountable sample data restored:")
+    for table in ("organizations", "contacts", "deals", "activities", "stage_changes"):
+        print(f"  {table:<14} {counts[table]}")
+    print(f"Database: {database_path()}")
+
+
+if __name__ == "__main__":
+    sys.exit(main())

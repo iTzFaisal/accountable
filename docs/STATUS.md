@@ -1,1 +1,68 @@
-The intent is agreed in `docs/intent.md` and the design is agreed in `docs/spec.md`. The chosen dashboard and pipeline direction is 02 Signal, recorded in section 3.7; its mockup and screenshot are in `docs/mockups/`. The build plan is in `docs/plan.md`. No app code exists yet. The next step is the build, after which this file will say how to run the app.
+# Accountable: status
+
+The MVP is built: a local sales CRM with a FastAPI + SQLite backend and a React + Vite frontend. The five sections, the four record types, drag-and-drop pipeline, activities and follow-ups, timelines, the dashboard, sample data and reset all work. The intent is in `docs/intent.md`, the design in `docs/spec.md` and the build plan in `docs/plan.md`.
+
+## Run it
+
+Requirements: Node.js 24 or later (26 is the current LTS), Python 3.12 with `uv`, and the latest Google Chrome. The first setup needs internet; using the app afterwards does not.
+
+```sh
+npm install
+uv sync
+npm run dev
+```
+
+Open `http://localhost:5173`. The backend runs on `127.0.0.1:8000` and Vite proxies `/api` to it. A brand-new database is created at `data/accountable.db` and filled with sample data on first start.
+
+`npm run seed` drops the schema, recreates it, restores the sample data and prints the counts per table. Run it with the app stopped, then start the app again; it works whether the database file is absent, empty, partial or old.
+
+The database path can be changed with `ACCOUNTABLE_DB_PATH`; the frontend's proxy target with `ACCOUNTABLE_API_URL`. See `.env.example`.
+
+## Test it
+
+```sh
+npm test
+```
+
+This runs, in order and stops on the first failure:
+
+1. Backend unit tests with pytest (80 tests)
+2. Frontend unit and component tests with Vitest and Testing Library (74 tests)
+3. End-to-end tests with Playwright in the installed Google Chrome (24 tests)
+
+Every suite uses its own database and ports `8001` and `5174`, so tests never read or write `data/accountable.db` and do not need anything else running. Playwright starts both servers itself, seeds a temporary database, uses one worker, and fails a test on a JavaScript console error or any request that leaves localhost.
+
+Run one layer directly:
+
+```sh
+npm run test:backend
+npm run test:frontend
+npm run test:e2e
+```
+
+## What is where
+
+- `backend/app/schema.py`: the five SQLAlchemy Core tables, checks, indexes and cascade rules.
+- `backend/app/services/`: search/sort/paging, deal rules, move/reorder, activities and timelines, the dashboard and the pipeline. The rules live here once and every route calls them.
+- `backend/app/seed.py`: deterministic sample data (20 organizations, 50 contacts, 40 deals, 70 activities, 80 stage changes), relative to an injectable clock, plus the reset command.
+- `backend/tests/`: the backend proof, one file per area.
+- `frontend/src/features/`: the five sections and their dialogs.
+- `frontend/src/components/`: the shell, UI primitives, tables, charts and timeline.
+- `frontend/src/lib/`: money, dates, stages, URL table state, delete copy and follow-up grouping.
+- `e2e/`: the browser journeys, plus the console-error and external-request guards.
+- `docs/mockups/02-signal.html`: the chosen Signal composition the dashboard and pipeline follow.
+
+## Known limits
+
+- One person, one machine, no sign-in or user accounts. The app binds to loopback only.
+- Light mode only, designed for desktop Chrome at 1024 px and wider. There is no phone layout.
+- No import/export, custom stages, tags, multi-currency, email/calendar integrations or reports beyond the dashboard.
+- There is no migration tool. Schema changes during development are applied by reseeding with `npm run seed`.
+- One tab is assumed. There is no live sync between tabs; queries refetch on window focus.
+- The production frontend bundle is not split; it is a local app, so this only affects build warnings, not use.
+
+## Checks done
+
+- `npm test` green from a fresh install: 80 backend, 74 frontend, 24 end-to-end tests.
+- Manual pass in Chrome at 1024 px and 1280 px: every section and action used, dialogs submitted and cancelled, drag-and-drop, keyboard moves and follow-ups tried, browser console clean.
+- Fonts are bundled in `frontend/public/fonts`; no CDN or outbound request is used at runtime.
