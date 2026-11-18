@@ -1,1 +1,1 @@
-The project has not yet started. The intent for the MVP is agreed in `docs/intent.md`; the build comes next, and this file will then say how to run the app.
+The intent is agreed in `docs/intent.md` and the design is agreed in `docs/spec.md`. No app code exists yet; the three dashboard and pipeline mockups come next, then the build, and this file will then say how to run the app.
