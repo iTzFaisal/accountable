@@ -1,0 +1,721 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accountable mockup 03 — Ledger</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="mockup.css">
+<style>
+  .ledger-bar .bar-chart { height: 282px; margin-top: 10px; }
+  .ledger-fu .fu-scroll { max-height: 472px; }
+  .ledger-line .line-chart { margin-top: 2px; }
+  .ledger-line .chart-summary { margin-top: 12px; }
+  .scoreboard .score-row:last-child { border-bottom: 0; }
+  .ledger-activity .activity-row { padding: 12px 0; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-dashboard" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="i-org" viewBox="0 0 24 24"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4M10 10h4M10 14h4M10 18h4"/></symbol>
+    <symbol id="i-contacts" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="i-deals" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></symbol>
+    <symbol id="i-pipeline" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 7v7M12 7v4M16 7v9"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8M16 13H8M16 17H8"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.2 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.1 9.9a16 16 0 0 0 6 6l1.26-1.26a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></symbol>
+    <symbol id="i-stage" viewBox="0 0 24 24"><path d="M8 3 4 7l4 4M4 7h16M16 21l4-4-4-4M20 17H4"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  </defs>
+</svg>
+
+<div class="sheet">
+  <header class="sheet-head">
+    <div class="sheet-brand">
+      <div class="mark">Accountable<span>.</span></div>
+      <div class="descriptor">Dashboard and pipeline mockups</div>
+    </div>
+    <div class="sheet-dir">03 / 03 <strong>Ledger</strong></div>
+  </header>
+
+  <section class="artboard">
+    <div class="artboard-label">
+      <span class="idx">01</span><span class="name">Dashboard</span>
+      <span class="note">An analytical scoreboard beside a hero revenue chart, with the funnel given the wider panel.</span>
+    </div>
+    <div class="frame">
+      <div class="app">
+        <aside class="sidebar">
+          <div class="wordmark">Accountable<span>.</span></div>
+          <nav class="nav" aria-label="Main">
+            <a class="nav-item active" href="#" aria-current="page"><svg class="icon"><use href="#i-dashboard"/></svg>Dashboard</a>
+            <a class="nav-item" href="#"><svg class="icon"><use href="#i-org"/></svg>Organizations</a>
+            <a class="nav-item" href="#"><svg class="icon"><use href="#i-contacts"/></svg>Contacts</a>
+            <a class="nav-item" href="#"><svg class="icon"><use href="#i-deals"/></svg>Deals</a>
+            <a class="nav-item" href="#"><svg class="icon"><use href="#i-pipeline"/></svg>Pipeline</a>
+          </nav>
+        </aside>
+
+        <main class="main">
+          <div class="page-head">
+            <div>
+              <h1>Dashboard</h1>
+              <p class="tagline">Your sales at a glance.</p>
+            </div>
+            <div class="head-meta">Wednesday 18 November 2026</div>
+          </div>
+
+          <div class="grid">
+            <aside class="panel col-4 scoreboard" aria-label="Sales figures">
+              <div class="score-hero">
+                <div class="lbl">Open pipeline</div>
+                <div class="val">$656,000</div>
+                <div class="ctx">19 open deals across four stages</div>
+              </div>
+              <div class="score-row">
+                <div><div class="lbl">Revenue won this month</div><div class="ctx">2 deals closed</div></div>
+                <div class="val">$84,000</div>
+              </div>
+              <div class="score-row">
+                <div><div class="lbl">Deals won this month</div><div class="ctx">1 closed in October</div></div>
+                <div class="val">2</div>
+              </div>
+              <div class="score-row">
+                <div><div class="lbl">Expected revenue</div><div class="ctx">34% of open value</div></div>
+                <div class="val">$222,000</div>
+              </div>
+            </aside>
+
+            <section class="panel col-8 ledger-line">
+              <div class="panel-head" style="margin-bottom:6px">
+                <div>
+                  <h2 class="panel-title">Revenue won</h2>
+                  <p class="panel-sub">Last 12 months</p>
+                </div>
+                <div class="panel-stat">Total won<strong>$783,500</strong></div>
+              </div>
+              <p class="insight">August was the best month this year, at $118,000.</p>
+              <figure class="line-chart" role="group" aria-labelledby="rev-summary">
+                <svg viewBox="0 0 1000 260" role="img" aria-label="Line chart of revenue won each month from December 2025 to November 2026">
+                  <defs>
+                    <linearGradient id="seaFill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#06D6A0" stop-opacity=".16"/>
+                      <stop offset="100%" stop-color="#06D6A0" stop-opacity=".01"/>
+                    </linearGradient>
+                  </defs>
+                  <g stroke="rgba(7,59,76,.10)" stroke-width="1">
+                    <line x1="44" y1="20" x2="984" y2="20"/>
+                    <line x1="44" y1="86.67" x2="984" y2="86.67"/>
+                    <line x1="44" y1="153.33" x2="984" y2="153.33"/>
+                    <line x1="44" y1="220" x2="984" y2="220"/>
+                  </g>
+                  <g class="axis-text">
+                    <text x="0" y="24">$120K</text>
+                    <text x="0" y="90">$80K</text>
+                    <text x="0" y="157">$40K</text>
+                    <text x="0" y="224">$0</text>
+                  </g>
+                  <path d="M 44 150 L 129.45 123.33 L 214.91 159.17 L 300.36 100 L 385.82 180 L 471.27 61.67 L 556.73 118.33 L 642.18 140 L 727.64 23.33 L 813.09 130 L 898.55 68.33 L 984 80 L 984 220 L 44 220 Z" fill="url(#seaFill)"/>
+                  <path d="M 44 150 L 129.45 123.33 L 214.91 159.17 L 300.36 100 L 385.82 180 L 471.27 61.67 L 556.73 118.33 L 642.18 140 L 727.64 23.33 L 813.09 130 L 898.55 68.33 L 984 80" fill="none" stroke="#06D6A0" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+                  <g fill="#ffffff" stroke="#06D6A0" stroke-width="2">
+                    <circle cx="44" cy="150" r="3.8"/>
+                    <circle cx="129.45" cy="123.33" r="3.8"/>
+                    <circle cx="214.91" cy="159.17" r="3.8"/>
+                    <circle cx="300.36" cy="100" r="3.8"/>
+                    <circle cx="385.82" cy="180" r="3.8"/>
+                    <circle cx="471.27" cy="61.67" r="3.8"/>
+                    <circle cx="556.73" cy="118.33" r="3.8"/>
+                    <circle cx="642.18" cy="140" r="3.8"/>
+                    <circle cx="727.64" cy="23.33" r="3.8"/>
+                    <circle cx="813.09" cy="130" r="3.8"/>
+                    <circle cx="898.55" cy="68.33" r="3.8"/>
+                  </g>
+                  <line x1="984" y1="87" x2="984" y2="94" stroke="#06D6A0" stroke-width="1.5"/>
+                  <circle cx="984" cy="80" r="5" fill="#06D6A0" stroke="#ffffff" stroke-width="2"/>
+                  <text class="chart-callout" x="974" y="105" text-anchor="end">Nov $84,000</text>
+                  <g class="axis-text">
+                    <text x="44" y="250">Dec</text>
+                    <text x="129.45" y="250" text-anchor="middle">Jan</text>
+                    <text x="214.91" y="250" text-anchor="middle">Feb</text>
+                    <text x="300.36" y="250" text-anchor="middle">Mar</text>
+                    <text x="385.82" y="250" text-anchor="middle">Apr</text>
+                    <text x="471.27" y="250" text-anchor="middle">May</text>
+                    <text x="556.73" y="250" text-anchor="middle">Jun</text>
+                    <text x="642.18" y="250" text-anchor="middle">Jul</text>
+                    <text x="727.64" y="250" text-anchor="middle">Aug</text>
+                    <text x="813.09" y="250" text-anchor="middle">Sep</text>
+                    <text x="898.55" y="250" text-anchor="middle">Oct</text>
+                    <text x="984" y="250" text-anchor="end">Nov</text>
+                  </g>
+                </svg>
+                <figcaption id="rev-summary" class="chart-summary">Revenue won each month. August was the highest at $118,000. November stands at $84,000 from two deals.</figcaption>
+                <table class="sr-only">
+                  <caption>Revenue won per month</caption>
+                  <tr><th>Month</th><th>Revenue</th></tr>
+                  <tr><td>December 2025</td><td>$42,000</td></tr>
+                  <tr><td>January 2026</td><td>$58,000</td></tr>
+                  <tr><td>February 2026</td><td>$36,500</td></tr>
+                  <tr><td>March 2026</td><td>$72,000</td></tr>
+                  <tr><td>April 2026</td><td>$24,000</td></tr>
+                  <tr><td>May 2026</td><td>$95,000</td></tr>
+                  <tr><td>June 2026</td><td>$61,000</td></tr>
+                  <tr><td>July 2026</td><td>$48,000</td></tr>
+                  <tr><td>August 2026</td><td>$118,000</td></tr>
+                  <tr><td>September 2026</td><td>$54,000</td></tr>
+                  <tr><td>October 2026</td><td>$91,000</td></tr>
+                  <tr><td>November 2026</td><td>$84,000</td></tr>
+                </table>
+              </figure>
+            </section>
+          </div>
+
+          <div class="grid" style="margin-top:20px">
+            <section class="panel col-5 ledger-bar">
+              <div class="panel-head">
+                <div>
+                  <h2 class="panel-title">Deals won</h2>
+                  <p class="panel-sub">Last 12 months</p>
+                </div>
+                <div class="panel-stat">Total won<strong>13</strong></div>
+              </div>
+              <table class="sr-only">
+                <caption>Deals won per month</caption>
+                <tr><th>Month</th><th>Deals won</th></tr>
+                <tr><td>December 2025</td><td>1</td></tr>
+                <tr><td>January 2026</td><td>1</td></tr>
+                <tr><td>February 2026</td><td>1</td></tr>
+                <tr><td>March 2026</td><td>1</td></tr>
+                <tr><td>April 2026</td><td>1</td></tr>
+                <tr><td>May 2026</td><td>1</td></tr>
+                <tr><td>June 2026</td><td>1</td></tr>
+                <tr><td>July 2026</td><td>1</td></tr>
+                <tr><td>August 2026</td><td>1</td></tr>
+                <tr><td>September 2026</td><td>1</td></tr>
+                <tr><td>October 2026</td><td>1</td></tr>
+                <tr><td>November 2026</td><td>2</td></tr>
+              </table>
+              <div class="bar-chart" role="img" aria-label="Bar chart of deals won each month. One deal in every month and two in November.">
+                <div class="bar-grid">
+                  <div class="bar-gridline" style="top:0"><span>2</span></div>
+                  <div class="bar-gridline" style="top:50%"><span>1</span></div>
+                  <div class="bar-gridline" style="top:100%"><span>0</span></div>
+                </div>
+                <div class="bars">
+                  <div class="bar" style="height:50%"></div>
+                  <div class="bar" style="height:50%"></div>
+                  <div class="bar" style="height:50%"></div>
+                  <div class="bar" style="height:50%"></div>
+                  <div class="bar" style="height:50%"></div>
+                  <div class="bar" style="height:50%"></div>
+                  <div class="bar" style="height:50%"></div>
+                  <div class="bar" style="height:50%"></div>
+                  <div class="bar" style="height:50%"></div>
+                  <div class="bar" style="height:50%"></div>
+                  <div class="bar" style="height:50%"></div>
+                  <div class="bar" style="height:100%"><span class="bar-value">2</span></div>
+                </div>
+                <div class="bar-x">
+                  <span>Dec</span><span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span><span>May</span><span>Jun</span><span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span>
+                </div>
+              </div>
+              <p class="chart-summary">13 deals won, at least one in every month and two in November.</p>
+            </section>
+
+            <section class="panel col-7">
+              <div class="panel-head">
+                <div>
+                  <h2 class="panel-title">Pipeline by stage</h2>
+                  <p class="panel-sub">Open deals only, cumulative</p>
+                </div>
+                <div class="panel-stat">Open<strong>$656,000</strong></div>
+              </div>
+              <table class="sr-only">
+                <caption>Open pipeline by stage</caption>
+                <tr><th>Stage</th><th>Deals</th><th>Value</th><th>Share of New value</th></tr>
+                <tr><td>New</td><td>19</td><td>$656,000</td><td>100%</td></tr>
+                <tr><td>Qualified</td><td>13</td><td>$416,000</td><td>63%</td></tr>
+                <tr><td>Proposal</td><td>8</td><td>$236,000</td><td>36%</td></tr>
+                <tr><td>Negotiation</td><td>4</td><td>$140,000</td><td>21%</td></tr>
+              </table>
+              <div class="funnel">
+                <div class="funnel-row">
+                  <div class="funnel-top">
+                    <span class="stage-dot" style="background:#118AB2"></span>
+                    <span class="funnel-name">New</span>
+                    <span class="funnel-count">19 deals</span>
+                    <span class="funnel-share">100%</span>
+                  </div>
+                  <div class="funnel-bar" style="width:100%;background:#118AB2">$656,000</div>
+                </div>
+                <div class="funnel-row">
+                  <div class="funnel-top">
+                    <span class="stage-dot" style="background:#06D6A0"></span>
+                    <span class="funnel-name">Qualified</span>
+                    <span class="funnel-count">13 deals</span>
+                    <span class="funnel-share">63%</span>
+                  </div>
+                  <div class="funnel-bar" style="width:63%;background:#06D6A0">$416,000</div>
+                </div>
+                <div class="funnel-row">
+                  <div class="funnel-top">
+                    <span class="stage-dot" style="background:#FFC145"></span>
+                    <span class="funnel-name">Proposal</span>
+                    <span class="funnel-count">8 deals</span>
+                    <span class="funnel-share">36%</span>
+                  </div>
+                  <div class="funnel-bar" style="width:36%;background:#FFC145">$236,000</div>
+                </div>
+                <div class="funnel-row">
+                  <div class="funnel-top">
+                    <span class="stage-dot" style="background:#F78C6B"></span>
+                    <span class="funnel-name">Negotiation</span>
+                    <span class="funnel-count">4 deals</span>
+                    <span class="funnel-share">21%</span>
+                  </div>
+                  <div class="funnel-bar" style="width:21%;background:#F78C6B">$140,000</div>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <div class="grid" style="margin-top:20px">
+            <section class="panel col-7 ledger-activity">
+              <div class="panel-head">
+                <div>
+                  <h2 class="panel-title">Recent activity</h2>
+                  <p class="panel-sub">The latest events across every record</p>
+                </div>
+                <span class="panel-link">8 events</span>
+              </div>
+              <div class="activity-list">
+                <div class="activity-row">
+                  <span class="activity-icon type-call"><svg class="icon"><use href="#i-phone"/></svg></span>
+                  <div><div class="activity-text">Call logged on <a href="#">Contract renewal</a></div><div class="activity-desc">Walked through the revised quote with Priya.</div></div>
+                  <span class="activity-time">2 hours ago</span>
+                </div>
+                <div class="activity-row">
+                  <span class="activity-icon type-stage"><svg class="icon"><use href="#i-stage"/></svg></span>
+                  <div><div class="activity-text"><a href="#">Contract renewal</a> moved from Proposal to Negotiation</div></div>
+                  <span class="activity-time">3 hours ago</span>
+                </div>
+                <div class="activity-row">
+                  <span class="activity-icon type-email"><svg class="icon"><use href="#i-mail"/></svg></span>
+                  <div><div class="activity-text">Email logged on <a href="#">Priya Shah</a></div><div class="activity-desc">Sent the updated pricing sheet and the support terms.</div></div>
+                  <span class="activity-time">Yesterday, 14:30</span>
+                </div>
+                <div class="activity-row">
+                  <span class="activity-icon type-stage"><svg class="icon"><use href="#i-stage"/></svg></span>
+                  <div><div class="activity-text"><a href="#">Warehouse rollout</a> moved from Negotiation to Won</div></div>
+                  <span class="activity-time">Today, 09:10</span>
+                </div>
+                <div class="activity-row">
+                  <span class="activity-icon type-note"><svg class="icon"><use href="#i-note"/></svg></span>
+                  <div><div class="activity-text">Note added to <a href="#">Route planning</a></div><div class="activity-desc">The fleet team wants a phased rollout across three depots.</div></div>
+                  <span class="activity-time">16 Nov, 16:40</span>
+                </div>
+                <div class="activity-row">
+                  <span class="activity-icon type-call"><svg class="icon"><use href="#i-phone"/></svg></span>
+                  <div><div class="activity-text">Call logged on <a href="#">ERP selection</a></div><div class="activity-desc">Demoed the finance module to the selection team.</div></div>
+                  <span class="activity-time">16 Nov, 09:15</span>
+                </div>
+                <div class="activity-row">
+                  <span class="activity-icon type-stage"><svg class="icon"><use href="#i-stage"/></svg></span>
+                  <div><div class="activity-text"><a href="#">Website refresh</a> moved from Proposal to Lost</div></div>
+                  <span class="activity-time">15 Nov, 13:05</span>
+                </div>
+                <div class="activity-row">
+                  <span class="activity-icon type-email"><svg class="icon"><use href="#i-mail"/></svg></span>
+                  <div><div class="activity-text">Email logged on <a href="#">Marcus Lee</a></div><div class="activity-desc">Shared the implementation timeline for January.</div></div>
+                  <span class="activity-time">14 Nov, 10:20</span>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel col-5 ledger-fu">
+              <div class="panel-head" style="margin-bottom:12px">
+                <div>
+                  <h2 class="panel-title">Follow-ups<span class="fu-count">16</span></h2>
+                  <p class="fu-sub">7 overdue, 9 next 7 days</p>
+                </div>
+              </div>
+              <div class="fu-scroll">
+                <div class="fu-group"><span class="fu-dot" style="background:#EF476F"></span>Overdue</div>
+                <div class="fu-row">
+                  <input class="fu-check" type="checkbox" aria-label="Mark done: Send the revised quote">
+                  <div><div class="fu-desc">Send the revised quote</div><div class="fu-subject"><a href="#">Contract renewal</a></div></div>
+                  <span class="fu-due overdue">3 days overdue</span>
+                </div>
+                <div class="fu-row">
+                  <input class="fu-check" type="checkbox" aria-label="Mark done: Confirm the site visit">
+                  <div><div class="fu-desc">Confirm the site visit</div><div class="fu-subject"><a href="#">Fleet upgrade</a></div></div>
+                  <span class="fu-due overdue">Yesterday</span>
+                </div>
+                <div class="fu-row">
+                  <input class="fu-check" type="checkbox" aria-label="Mark done: Chase the security questionnaire">
+                  <div><div class="fu-desc">Chase the security questionnaire</div><div class="fu-subject"><a href="#">CRM rollout</a></div></div>
+                  <span class="fu-due overdue">5 days overdue</span>
+                </div>
+                <div class="fu-row">
+                  <input class="fu-check" type="checkbox" aria-label="Mark done: Send the onboarding plan">
+                  <div><div class="fu-desc">Send the onboarding plan</div><div class="fu-subject"><a href="#">Support portal</a></div></div>
+                  <span class="fu-due overdue">8 days overdue</span>
+                </div>
+                <div class="fu-row">
+                  <input class="fu-check" type="checkbox" aria-label="Mark done: Ask about the budget cycle">
+                  <div><div class="fu-desc">Ask about the budget cycle</div><div class="fu-subject"><a href="#">Payroll migration</a></div></div>
+                  <span class="fu-due overdue">12 days overdue</span>
+                </div>
+                <div class="fu-row">
+                  <input class="fu-check" type="checkbox" aria-label="Mark done: Send the implementation plan">
+                  <div><div class="fu-desc">Send the implementation plan</div><div class="fu-subject"><a href="#">Payroll migration</a></div></div>
+                  <span class="fu-due overdue">15 days overdue</span>
+                </div>
+                <div class="fu-row">
+                  <input class="fu-check" type="checkbox" aria-label="Mark done: Share the case study">
+                  <div><div class="fu-desc">Share the case study</div><div class="fu-subject"><a href="#">Analytics suite</a></div></div>
+                  <span class="fu-due overdue">21 days overdue</span>
+                </div>
+                <div class="fu-group"><span class="fu-dot" style="background:#FFC145"></span>Next 7 days</div>
+                <div class="fu-row">
+                  <input class="fu-check" type="checkbox" aria-label="Mark done: Call about the pilot">
+                  <div><div class="fu-desc">Call about the pilot</div><div class="fu-subject"><a href="#">Field service app</a></div></div>
+                  <span class="fu-due soon">Today</span>
+                </div>
+                <div class="fu-row">
+                  <input class="fu-check" type="checkbox" aria-label="Mark done: Send the contract draft">
+                  <div><div class="fu-desc">Send the contract draft</div><div class="fu-subject"><a href="#">Contract renewal</a></div></div>
+                  <span class="fu-due soon">Tomorrow</span>
+                </div>
+                <div class="fu-row">
+                  <input class="fu-check" type="checkbox" aria-label="Mark done: Review the support scope">
+                  <div><div class="fu-desc">Review the support scope</div><div class="fu-subject"><a href="#">Support portal</a></div></div>
+                  <span class="fu-due soon">Friday</span>
+                </div>
+                <div class="fu-row">
+                  <input class="fu-check" type="checkbox" aria-label="Mark done: Follow up on the invoice">
+                  <div><div class="fu-desc">Follow up on the invoice</div><div class="fu-subject"><a href="#">Billing integration</a></div></div>
+                  <span class="fu-due soon">Saturday</span>
+                </div>
+                <div class="fu-row">
+                  <input class="fu-check" type="checkbox" aria-label="Mark done: Check the delivery dates">
+                  <div><div class="fu-desc">Check the delivery dates</div><div class="fu-subject"><a href="#">Depot signage</a></div></div>
+                  <span class="fu-due soon">Monday</span>
+                </div>
+                <div class="fu-row">
+                  <input class="fu-check" type="checkbox" aria-label="Mark done: Confirm the training day">
+                  <div><div class="fu-desc">Confirm the training day</div><div class="fu-subject"><a href="#">Data migration</a></div></div>
+                  <span class="fu-due soon">Tuesday</span>
+                </div>
+                <div class="fu-row">
+                  <input class="fu-check" type="checkbox" aria-label="Mark done: Send the revised timeline">
+                  <div><div class="fu-desc">Send the revised timeline</div><div class="fu-subject"><a href="#">ERP selection</a></div></div>
+                  <span class="fu-due soon">Wednesday</span>
+                </div>
+                <div class="fu-row">
+                  <input class="fu-check" type="checkbox" aria-label="Mark done: Share the audit findings">
+                  <div><div class="fu-desc">Share the audit findings</div><div class="fu-subject"><a href="#">Warehouse audit</a></div></div>
+                  <span class="fu-due soon">Friday</span>
+                </div>
+                <div class="fu-row">
+                  <input class="fu-check" type="checkbox" aria-label="Mark done: Confirm the renewal owner">
+                  <div><div class="fu-desc">Confirm the renewal owner</div><div class="fu-subject"><a href="#">Contract renewal</a></div></div>
+                  <span class="fu-due soon">Monday</span>
+                </div>
+              </div>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="artboard">
+    <div class="artboard-label">
+      <span class="idx">02</span><span class="name">Pipeline</span>
+      <span class="note">A composition rail shows where the open value sits, above columns led by their count.</span>
+    </div>
+    <div class="frame">
+      <div class="app">
+        <aside class="sidebar">
+          <div class="wordmark">Accountable<span>.</span></div>
+          <nav class="nav" aria-label="Main">
+            <a class="nav-item" href="#"><svg class="icon"><use href="#i-dashboard"/></svg>Dashboard</a>
+            <a class="nav-item" href="#"><svg class="icon"><use href="#i-org"/></svg>Organizations</a>
+            <a class="nav-item" href="#"><svg class="icon"><use href="#i-contacts"/></svg>Contacts</a>
+            <a class="nav-item" href="#"><svg class="icon"><use href="#i-deals"/></svg>Deals</a>
+            <a class="nav-item active" href="#" aria-current="page"><svg class="icon"><use href="#i-pipeline"/></svg>Pipeline</a>
+          </nav>
+        </aside>
+
+        <main class="main">
+          <div class="page-head" style="margin-bottom:20px">
+            <div>
+              <h1>Pipeline</h1>
+              <p class="tagline">Every open deal, stage by stage.</p>
+            </div>
+            <button class="btn btn-primary"><svg class="icon"><use href="#i-plus"/></svg>New deal</button>
+          </div>
+
+          <section class="composition" aria-label="Pipeline totals and open value by stage">
+            <div class="comp-top">
+              <div class="comp-title">Open value by stage</div>
+              <div class="mono">Open pipeline <strong>$656,000</strong> &nbsp;&nbsp; Expected <strong>$222,000</strong> &nbsp;&nbsp; <strong>19</strong> open deals</div>
+            </div>
+            <div class="comp-bar" role="img" aria-label="Open value split by stage: New $240,000, Qualified $180,000, Proposal $96,000, Negotiation $140,000">
+              <span class="comp-seg" style="width:36.6%;background:#118AB2"></span>
+              <span class="comp-seg" style="width:27.4%;background:#06D6A0"></span>
+              <span class="comp-seg" style="width:14.6%;background:#FFC145"></span>
+              <span class="comp-seg" style="width:21.3%;background:#F78C6B"></span>
+            </div>
+            <div class="comp-legend">
+              <div class="comp-item"><span class="sw" style="background:#118AB2"></span>New <strong>$240,000</strong></div>
+              <div class="comp-item"><span class="sw" style="background:#06D6A0"></span>Qualified <strong>$180,000</strong></div>
+              <div class="comp-item"><span class="sw" style="background:#FFC145"></span>Proposal <strong>$96,000</strong></div>
+              <div class="comp-item"><span class="sw" style="background:#F78C6B"></span>Negotiation <strong>$140,000</strong></div>
+              <div class="comp-closed">
+                <span>Won <strong>13 · $783,500</strong></span>
+                <span>Lost <strong>8 · $212,000</strong></span>
+              </div>
+            </div>
+          </section>
+
+          <div class="board">
+            <section class="column">
+              <div class="col-head ledger">
+                <div class="col-title-row"><h2 class="col-name">New</h2><span class="col-big">6</span></div>
+                <div class="col-value">$240,000</div>
+                <div class="col-expected">Expected $24,000</div>
+              </div>
+              <div class="cards">
+                <article class="card ledger">
+                  <div class="card-title-row"><h3 class="card-name">Fleet upgrade</h3><button class="card-kebab" aria-label="Actions for Fleet upgrade"><svg class="icon"><use href="#i-more"/></svg></button></div>
+                  <div class="card-org">Contoso</div>
+                  <div class="card-value">$48,000</div>
+                  <div class="card-meta-row"><span class="late-pill">3 days late</span><span class="card-meta">10% · 15 Nov</span></div>
+                  <div class="card-foot"><span class="card-contact"><svg class="icon"><use href="#i-user"/></svg><span>Marcus Lee</span></span></div>
+                </article>
+                <article class="card ledger">
+                  <div class="card-title-row"><h3 class="card-name">Route planning</h3><button class="card-kebab" aria-label="Actions for Route planning"><svg class="icon"><use href="#i-more"/></svg></button></div>
+                  <div class="card-org">Fabrikam</div>
+                  <div class="card-value">$36,000</div>
+                  <div class="card-meta-row"><span class="card-meta">10% · 28 Nov</span></div>
+                  <div class="card-foot"><span class="card-contact"><svg class="icon"><use href="#i-user"/></svg><span>Priya Shah</span></span></div>
+                </article>
+                <article class="card ledger">
+                  <div class="card-title-row"><h3 class="card-name">Warehouse audit</h3><button class="card-kebab" aria-label="Actions for Warehouse audit"><svg class="icon"><use href="#i-more"/></svg></button></div>
+                  <div class="card-org">Tailspin Toys</div>
+                  <div class="card-value">$18,000</div>
+                  <div class="card-meta-row"><span class="card-meta">10% · 15 Dec</span></div>
+                  <div class="card-foot"><span class="card-contact"><svg class="icon"><use href="#i-user"/></svg><span>No main contact</span></span></div>
+                </article>
+                <article class="card ledger">
+                  <div class="card-title-row"><h3 class="card-name">Loyalty programme</h3><button class="card-kebab" aria-label="Actions for Loyalty programme"><svg class="icon"><use href="#i-more"/></svg></button></div>
+                  <div class="card-org">Fourth Coffee</div>
+                  <div class="card-value">$72,000</div>
+                  <div class="card-meta-row"><span class="card-meta">10% · 22 Jan</span></div>
+                  <div class="card-foot"><span class="card-contact"><svg class="icon"><use href="#i-user"/></svg><span>Aya Nakamura</span></span></div>
+                </article>
+                <article class="card ledger">
+                  <div class="card-title-row"><h3 class="card-name">Depot signage</h3><button class="card-kebab" aria-label="Actions for Depot signage"><svg class="icon"><use href="#i-more"/></svg></button></div>
+                  <div class="card-org">Relecloud</div>
+                  <div class="card-value">$24,000</div>
+                  <div class="card-meta-row"><span class="card-meta">10% · 4 Feb</span></div>
+                  <div class="card-foot"><span class="card-contact"><svg class="icon"><use href="#i-user"/></svg><span>Tomás Rivera</span></span></div>
+                </article>
+                <article class="card ledger">
+                  <div class="card-title-row"><h3 class="card-name">Supplier portal</h3><button class="card-kebab" aria-label="Actions for Supplier portal"><svg class="icon"><use href="#i-more"/></svg></button></div>
+                  <div class="card-org">Adatum</div>
+                  <div class="card-value">$42,000</div>
+                  <div class="card-meta-row"><span class="card-meta">10% · 19 Feb</span></div>
+                  <div class="card-foot"><span class="card-contact"><svg class="icon"><use href="#i-user"/></svg><span>Grace Okafor</span></span></div>
+                </article>
+              </div>
+              <button class="add-card"><svg class="icon"><use href="#i-plus"/></svg>Add deal</button>
+            </section>
+
+            <section class="column">
+              <div class="col-head ledger">
+                <div class="col-title-row"><h2 class="col-name">Qualified</h2><span class="col-big">5</span></div>
+                <div class="col-value">$180,000</div>
+                <div class="col-expected">Expected $45,000</div>
+              </div>
+              <div class="cards">
+                <article class="card ledger">
+                  <div class="card-title-row"><h3 class="card-name">CRM rollout</h3><button class="card-kebab" aria-label="Actions for CRM rollout"><svg class="icon"><use href="#i-more"/></svg></button></div>
+                  <div class="card-org">Woodgrove Bank</div>
+                  <div class="card-value">$60,000</div>
+                  <div class="card-meta-row"><span class="card-meta">25% · 8 Dec</span></div>
+                  <div class="card-foot"><span class="card-contact"><svg class="icon"><use href="#i-user"/></svg><span>Daniel Cho</span></span></div>
+                </article>
+                <article class="card ledger">
+                  <div class="card-title-row"><h3 class="card-name">Field service app</h3><button class="card-kebab" aria-label="Actions for Field service app"><svg class="icon"><use href="#i-more"/></svg></button></div>
+                  <div class="card-org">Alpine Ski House</div>
+                  <div class="card-value">$42,000</div>
+                  <div class="card-meta-row"><span class="card-meta">25% · 15 Dec</span></div>
+                  <div class="card-foot"><span class="card-contact"><svg class="icon"><use href="#i-user"/></svg><span>Ingrid Larsen</span></span></div>
+                </article>
+                <article class="card ledger">
+                  <div class="card-title-row"><h3 class="card-name">Kiosk refresh</h3><button class="card-kebab" aria-label="Actions for Kiosk refresh"><svg class="icon"><use href="#i-more"/></svg></button></div>
+                  <div class="card-org">Blue Yonder Airlines</div>
+                  <div class="card-value">$28,000</div>
+                  <div class="card-meta-row"><span class="card-meta">25% · 22 Dec</span></div>
+                  <div class="card-foot"><span class="card-contact"><svg class="icon"><use href="#i-user"/></svg><span>Amara Diallo</span></span></div>
+                </article>
+                <article class="card ledger">
+                  <div class="card-title-row"><h3 class="card-name">Data migration</h3><button class="card-kebab" aria-label="Actions for Data migration"><svg class="icon"><use href="#i-more"/></svg></button></div>
+                  <div class="card-org">Humongous Insurance</div>
+                  <div class="card-value">$30,000</div>
+                  <div class="card-meta-row"><span class="card-meta">25% · 12 Jan</span></div>
+                  <div class="card-foot"><span class="card-contact"><svg class="icon"><use href="#i-user"/></svg><span>Ravi Menon</span></span></div>
+                </article>
+                <article class="card ledger">
+                  <div class="card-title-row"><h3 class="card-name">Mobile checkout</h3><button class="card-kebab" aria-label="Actions for Mobile checkout"><svg class="icon"><use href="#i-more"/></svg></button></div>
+                  <div class="card-org">Coho Vineyard</div>
+                  <div class="card-value">$20,000</div>
+                  <div class="card-meta-row"><span class="card-meta">25% · 26 Jan</span></div>
+                  <div class="card-foot"><span class="card-contact"><svg class="icon"><use href="#i-user"/></svg><span>Sofia Rossi</span></span></div>
+                </article>
+              </div>
+              <button class="add-card"><svg class="icon"><use href="#i-plus"/></svg>Add deal</button>
+            </section>
+
+            <section class="column">
+              <div class="col-head ledger">
+                <div class="col-title-row"><h2 class="col-name">Proposal</h2><span class="col-big">4</span></div>
+                <div class="col-value">$96,000</div>
+                <div class="col-expected">Expected $48,000</div>
+              </div>
+              <div class="cards">
+                <article class="card ledger">
+                  <div class="card-title-row"><h3 class="card-name">Website redesign</h3><button class="card-kebab" aria-label="Actions for Website redesign"><svg class="icon"><use href="#i-more"/></svg></button></div>
+                  <div class="card-org">Northwind Logistics</div>
+                  <div class="card-value">$24,000</div>
+                  <div class="card-meta-row"><span class="card-meta">50% · 15 Jan</span></div>
+                  <div class="card-foot"><span class="card-contact"><svg class="icon"><use href="#i-user"/></svg><span>Priya Shah</span></span></div>
+                </article>
+                <article class="card ledger">
+                  <div class="card-title-row"><h3 class="card-name">ERP selection</h3><button class="card-kebab" aria-label="Actions for ERP selection"><svg class="icon"><use href="#i-more"/></svg></button></div>
+                  <div class="card-org">Margie's Travel</div>
+                  <div class="card-value">$60,000</div>
+                  <div class="card-meta-row"><span class="card-meta">50% · 3 Jan</span></div>
+                  <div class="card-foot"><span class="card-contact"><svg class="icon"><use href="#i-user"/></svg><span>Lucas Meyer</span></span></div>
+                </article>
+                <article class="card ledger">
+                  <div class="card-title-row"><h3 class="card-name">Billing integration</h3><button class="card-kebab" aria-label="Actions for Billing integration"><svg class="icon"><use href="#i-more"/></svg></button></div>
+                  <div class="card-org">Litware</div>
+                  <div class="card-value">$8,000</div>
+                  <div class="card-meta-row"><span class="card-meta">50% · 27 Jan</span></div>
+                  <div class="card-foot"><span class="card-contact"><svg class="icon"><use href="#i-user"/></svg><span>Elena Petrova</span></span></div>
+                </article>
+                <article class="card ledger">
+                  <div class="card-title-row"><h3 class="card-name">Support portal</h3><button class="card-kebab" aria-label="Actions for Support portal"><svg class="icon"><use href="#i-more"/></svg></button></div>
+                  <div class="card-org">Lamna Healthcare</div>
+                  <div class="card-value">$4,000</div>
+                  <div class="card-meta-row"><span class="card-meta">50% · 9 Feb</span></div>
+                  <div class="card-foot"><span class="card-contact"><svg class="icon"><use href="#i-user"/></svg><span>Omar Haddad</span></span></div>
+                </article>
+              </div>
+              <button class="add-card"><svg class="icon"><use href="#i-plus"/></svg>Add deal</button>
+            </section>
+
+            <section class="column">
+              <div class="col-head ledger">
+                <div class="col-title-row"><h2 class="col-name">Negotiation</h2><span class="col-big">4</span></div>
+                <div class="col-value">$140,000</div>
+                <div class="col-expected">Expected $105,000</div>
+              </div>
+              <div class="cards">
+                <article class="card ledger">
+                  <div class="card-title-row"><h3 class="card-name">Contract renewal</h3><button class="card-kebab" aria-label="Actions for Contract renewal"><svg class="icon"><use href="#i-more"/></svg></button></div>
+                  <div class="card-org">Northwind Traders</div>
+                  <div class="card-value">$80,000</div>
+                  <div class="card-meta-row"><span class="card-meta">75% · 24 Dec</span></div>
+                  <div class="card-foot"><span class="card-contact"><svg class="icon"><use href="#i-user"/></svg><span>Priya Shah</span></span></div>
+                </article>
+                <article class="card ledger">
+                  <div class="card-title-row"><h3 class="card-name">Payroll migration</h3><button class="card-kebab" aria-label="Actions for Payroll migration"><svg class="icon"><use href="#i-more"/></svg></button></div>
+                  <div class="card-org">Trey Research</div>
+                  <div class="card-value">$32,000</div>
+                  <div class="card-meta-row"><span class="card-meta">75% · 18 Dec</span></div>
+                  <div class="card-foot"><span class="card-contact"><svg class="icon"><use href="#i-user"/></svg><span>Noah Williams</span></span></div>
+                </article>
+                <article class="card ledger">
+                  <div class="card-title-row"><h3 class="card-name">Analytics suite</h3><button class="card-kebab" aria-label="Actions for Analytics suite"><svg class="icon"><use href="#i-more"/></svg></button></div>
+                  <div class="card-org">Proseware</div>
+                  <div class="card-value">$18,000</div>
+                  <div class="card-meta-row"><span class="card-meta">75% · 8 Jan</span></div>
+                  <div class="card-foot"><span class="card-contact"><svg class="icon"><use href="#i-user"/></svg><span>Mei Lin</span></span></div>
+                </article>
+                <article class="card ledger">
+                  <div class="card-title-row"><h3 class="card-name">Asset tracking</h3><button class="card-kebab" aria-label="Actions for Asset tracking"><svg class="icon"><use href="#i-more"/></svg></button></div>
+                  <div class="card-org">Southridge Video</div>
+                  <div class="card-value">$10,000</div>
+                  <div class="card-meta-row"><span class="card-meta">75% · 20 Jan</span></div>
+                  <div class="card-foot"><span class="card-contact"><svg class="icon"><use href="#i-user"/></svg><span>No main contact</span></span></div>
+                </article>
+              </div>
+              <button class="add-card"><svg class="icon"><use href="#i-plus"/></svg>Add deal</button>
+            </section>
+
+            <section class="column closed">
+              <div class="col-head ledger">
+                <div class="col-title-row"><h2 class="col-name">Won</h2><span class="col-big">13</span></div>
+                <div class="col-value">$783,500</div>
+                <div class="col-expected">Closed deals</div>
+              </div>
+              <div class="cards">
+                <article class="card ledger">
+                  <div class="card-title-row"><h3 class="card-name">Warehouse rollout</h3><button class="card-kebab" aria-label="Actions for Warehouse rollout"><svg class="icon"><use href="#i-more"/></svg></button></div>
+                  <div class="card-org">Contoso</div>
+                  <div class="card-value">$80,000</div>
+                  <div class="card-meta-row"><span class="card-meta">100% · 18 Nov</span></div>
+                  <div class="card-foot"><span class="card-contact"><svg class="icon"><use href="#i-user"/></svg><span>Marcus Lee</span></span></div>
+                </article>
+                <article class="card ledger">
+                  <div class="card-title-row"><h3 class="card-name">Support renewal</h3><button class="card-kebab" aria-label="Actions for Support renewal"><svg class="icon"><use href="#i-more"/></svg></button></div>
+                  <div class="card-org">Litware</div>
+                  <div class="card-value">$4,000</div>
+                  <div class="card-meta-row"><span class="card-meta">100% · 9 Nov</span></div>
+                  <div class="card-foot"><span class="card-contact"><svg class="icon"><use href="#i-user"/></svg><span>Elena Petrova</span></span></div>
+                </article>
+                <article class="card ledger">
+                  <div class="card-title-row"><h3 class="card-name">ERP phase one</h3><button class="card-kebab" aria-label="Actions for ERP phase one"><svg class="icon"><use href="#i-more"/></svg></button></div>
+                  <div class="card-org">Woodgrove Bank</div>
+                  <div class="card-value">$91,000</div>
+                  <div class="card-meta-row"><span class="card-meta">100% · 21 Oct</span></div>
+                  <div class="card-foot"><span class="card-contact"><svg class="icon"><use href="#i-user"/></svg><span>Daniel Cho</span></span></div>
+                </article>
+              </div>
+              <button class="add-card"><svg class="icon"><use href="#i-plus"/></svg>Add deal</button>
+            </section>
+
+            <section class="column closed">
+              <div class="col-head ledger">
+                <div class="col-title-row"><h2 class="col-name">Lost</h2><span class="col-big">8</span></div>
+                <div class="col-value">$212,000</div>
+                <div class="col-expected">Closed deals</div>
+              </div>
+              <div class="cards">
+                <article class="card ledger">
+                  <div class="card-title-row"><h3 class="card-name">Website refresh</h3><button class="card-kebab" aria-label="Actions for Website refresh"><svg class="icon"><use href="#i-more"/></svg></button></div>
+                  <div class="card-org">Margie's Travel</div>
+                  <div class="card-value">$36,000</div>
+                  <div class="card-meta-row"><span class="card-meta">0% · 3 Nov</span></div>
+                  <div class="card-foot"><span class="card-contact"><svg class="icon"><use href="#i-user"/></svg><span>Lucas Meyer</span></span></div>
+                </article>
+              </div>
+              <button class="add-card"><svg class="icon"><use href="#i-plus"/></svg>Add deal</button>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

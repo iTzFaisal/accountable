@@ -761,7 +761,9 @@ Open pipeline $656,000 · Expected revenue $222,000 · 19 open deals
 
 ### 3.7 Visual design
 
-The brand skill wins over general design guidance. The app is light mode, with a Midnight sidebar to anchor the page and white panels on the light page background. The three mockups that follow explore composition within this system; the chosen one will be recorded here.
+The brand skill wins over general design guidance. The app is light mode, with a Midnight sidebar to anchor the page and white panels on the light page background.
+
+**Chosen composition: Signal.** The mockups are in `docs/mockups/`; Signal is `02-signal.html` with the screenshot `02-signal.png`. The dashboard opens on a Midnight banner holding the page title, the date and the four figures. The revenue line chart sits in a white panel that breaks the banner's lower edge. Below it, the deals-won chart and stage funnel sit side by side, then follow-ups and recent activity. The pipeline repeats the Midnight banner for its totals and gives each open stage a tinted header with an expected-revenue meter. The banner is a surface accent inside the light UI, not a dark mode; panels, tables and forms stay white. Desk and Ledger stay in the same folder as alternatives.
 
 **Colours.**
 

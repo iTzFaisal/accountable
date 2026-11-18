@@ -1,1 +1,1 @@
-The intent is agreed in `docs/intent.md` and the design is agreed in `docs/spec.md`. No app code exists yet; the three dashboard and pipeline mockups come next, then the build, and this file will then say how to run the app.
+The intent is agreed in `docs/intent.md` and the design is agreed in `docs/spec.md`. The chosen dashboard and pipeline direction is 02 Signal, recorded in section 3.7; its mockup and screenshot are in `docs/mockups/`. No app code exists yet. The next step is the build, after which this file will say how to run the app.
