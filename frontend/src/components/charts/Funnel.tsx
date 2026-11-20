@@ -29,15 +29,14 @@ export function Funnel({ funnel }: { funnel: FunnelStage[] }) {
       subtitle="Open deals only, cumulative"
       stat={
         <div className="text-right">
-          <span className="block text-[10.5px] uppercase tracking-[0.04em] text-ink-muted">
-            Open
-          </span>
+          <span className="block text-[10.5px] text-ink-muted">Open</span>
           <strong className="mono block text-[15px] font-medium">
             {formatMoney(total)}
           </strong>
         </div>
       }
       summary={funnelSummary(funnel)}
+      summaryClassName="sr-only"
       caption="Open pipeline by stage"
       columns={["Stage", "Deals", "Value", "Share of New value"]}
       rows={rows}
@@ -50,9 +49,10 @@ export function Funnel({ funnel }: { funnel: FunnelStage[] }) {
       }
     >
       <div className="space-y-3 pt-3">
-        {funnel.map((stage) => {
+        {funnel.map((stage, index) => {
           const info = stageInfo(stage.stage);
           const share = total > 0 ? stage.value_cents / total : 0;
+          const height = Math.max(35, 44 - index * 3);
           return (
             <div key={stage.stage}>
               <div className="flex items-center justify-between gap-2 text-[12px]">
@@ -72,15 +72,15 @@ export function Funnel({ funnel }: { funnel: FunnelStage[] }) {
                 </span>
               </div>
               <div
-                className="mt-1.5 h-[38px] overflow-hidden rounded-r-[8px]"
-                style={{ backgroundColor: "rgba(7,59,76,0.05)" }}
+                className="mt-1.5 overflow-hidden rounded-[8px]"
+                style={{ height }}
               >
                 <div
-                  className="flex h-full items-center rounded-r-[8px] px-3 text-[12px] font-semibold text-ink"
+                  className="flex h-full items-center justify-end rounded-[8px] px-3 text-[12.5px] font-semibold text-ink"
                   style={{
                     width: `${Math.max(share * 100, stage.value_cents === 0 ? 0 : 8)}%`,
                     backgroundColor: info.hex,
-                    minWidth: stage.value_cents > 0 ? 64 : 0,
+                    minWidth: stage.value_cents > 0 ? 78 : 0,
                   }}
                 >
                   <span className="mono whitespace-nowrap">

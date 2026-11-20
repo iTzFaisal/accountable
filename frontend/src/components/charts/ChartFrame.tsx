@@ -12,6 +12,7 @@ export function ChartFrame({
   children,
   empty,
   className,
+  summaryClassName,
 }: {
   title: string;
   subtitle?: string;
@@ -23,6 +24,7 @@ export function ChartFrame({
   children: ReactNode;
   empty?: ReactNode;
   className?: string;
+  summaryClassName?: string;
 }) {
   return (
     <section className={cn("panel flex h-full flex-col", className)}>
@@ -37,7 +39,12 @@ export function ChartFrame({
       </div>
       <div className="flex-1 px-6 pb-6">
         {empty ?? children}
-        <p className="mt-2 max-w-[74ch] text-[12px] leading-5 text-ink-muted">
+        <p
+          className={cn(
+            "mt-2 max-w-[74ch] text-[12px] leading-5 text-ink-muted",
+            summaryClassName,
+          )}
+        >
           {summary}
         </p>
         <table className="sr-only">

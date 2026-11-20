@@ -24,32 +24,31 @@ export function DealCardView({
   return (
     <article
       className={cn(
-        "rounded-[14px] bg-surface p-3.5 shadow-[0_1px_2px_rgba(7,59,76,0.05)] transition-shadow",
-        !deal.is_late && "border border-transparent",
-        deal.is_late && "border border-alert/30",
+        "rounded-[20px] bg-surface p-3.5 shadow-[0_1px_2px_rgba(7,59,76,0.05)] transition-shadow",
+        (deal.stage === "won" || deal.stage === "lost") && !overlay && "opacity-90",
         dragging && "opacity-35",
         overlay && "rotate-1 shadow-[0_18px_40px_rgba(7,59,76,0.18)]",
         "cursor-grab active:cursor-grabbing",
       )}
     >
       <div className="flex items-start justify-between gap-2">
-        <h3 className="text-[14px] font-semibold leading-5 text-ink">{deal.name}</h3>
+        <h3 className="text-[13.5px] font-semibold leading-[1.3] text-ink">{deal.name}</h3>
         {menu}
       </div>
-      <p className="mt-0.5 truncate text-[12px] text-ink-muted">
+      <p className="mt-0.5 truncate text-[11.5px] text-ink-muted">
         {deal.organization?.name ?? "—"}
       </p>
-      <p className="mono mt-2 text-[15px] font-medium text-ink">
+      <p className="mono mt-2.5 text-[15px] font-medium leading-none text-ink">
         {formatMoney(deal.value_cents)}
       </p>
-      <div className="mt-2 flex flex-wrap items-center gap-2">
+      <div className="mt-1.5 flex flex-wrap items-center gap-2">
         {deal.is_late ? <LatePill label={lateLabel(deal.close_date, today)} /> : null}
-        <span className="mono text-[12px] text-ink-muted">
+        <span className="mono text-[11px] text-ink-muted">
           {deal.probability}% · {formatTableDate(deal.close_date, today)}
         </span>
       </div>
-      <div className="mt-3 flex items-center gap-1.5 border-t border-line pt-2.5 text-[12px] text-ink-muted">
-        <User aria-hidden="true" className="h-3.5 w-3.5" />
+      <div className="mt-2.5 flex items-center gap-1.5 border-t border-line pt-2 text-[11px] text-ink-muted">
+        <User aria-hidden="true" className="h-3 w-3" />
         <span className="truncate">
           {deal.main_contact?.name ?? "No main contact"}
         </span>

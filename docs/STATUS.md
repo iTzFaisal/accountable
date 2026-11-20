@@ -63,6 +63,7 @@ npm run test:e2e
 
 ## Checks done
 
-- `npm test` green from a fresh install: 80 backend, 74 frontend, 24 end-to-end tests.
+- Signal parity pass on 2026-11-20: the dashboard and pipeline were compared side by side with `docs/mockups/02-signal.html` at 1024 px and 1880 px. The hero dividers and overlap, chart marks and latest-month callout, bar widths, funnel bars, follow-up count, activity links, pipeline stage headers, column totals and card radii were brought into line.
+- `npm test` green on 2026-11-20: 80 backend, 74 frontend, 24 end-to-end tests.
 - Manual pass in Chrome at 1024 px and 1280 px: every section and action used, dialogs submitted and cancelled, drag-and-drop, keyboard moves and follow-ups tried, browser console clean.
 - Fonts are bundled in `frontend/public/fonts`; no CDN or outbound request is used at runtime.

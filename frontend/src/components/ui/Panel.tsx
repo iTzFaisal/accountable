@@ -5,6 +5,7 @@ export function Panel({
   title,
   subtitle,
   count,
+  countPill = false,
   action,
   children,
   className,
@@ -13,6 +14,7 @@ export function Panel({
   title?: string;
   subtitle?: string;
   count?: number | string;
+  countPill?: boolean;
   action?: ReactNode;
   children: ReactNode;
   className?: string;
@@ -26,7 +28,14 @@ export function Panel({
             <h2 className="panel-title flex items-baseline gap-2">
               {title}
               {count !== undefined ? (
-                <span className="mono text-[13px] font-medium text-ink-muted">
+                <span
+                  className={cn(
+                    "mono font-medium text-ink-muted",
+                    countPill
+                      ? "rounded-full bg-surface-muted px-2 py-0.5 text-[10.5px] leading-4"
+                      : "text-[13px]",
+                  )}
+                >
                   {count}
                 </span>
               ) : null}

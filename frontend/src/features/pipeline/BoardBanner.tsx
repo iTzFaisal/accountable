@@ -16,7 +16,7 @@ export function BoardBanner({
   return (
     <section
       aria-label="Pipeline totals"
-      className="mb-5 rounded-[20px] bg-sidebar px-7 py-6 text-ink-on-dark shadow-panel"
+      className="mb-5 rounded-[24px] bg-sidebar px-7 py-6 text-ink-on-dark shadow-panel"
     >
       <div className="flex items-start justify-between gap-6">
         <div>
@@ -37,44 +37,44 @@ export function BoardBanner({
           </Button>
         </div>
       </div>
-      <div className="mt-6 flex flex-wrap items-end gap-x-12 gap-y-4">
+      <div className="mt-6 flex flex-wrap items-end gap-x-11 gap-y-4">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-on-dark/60">
+          <p className="text-[11px] font-semibold text-ink-on-dark/66">
             Open pipeline
           </p>
-          <p className="mono mt-1 text-[26px] font-medium leading-none text-white">
+          <p className="mono mt-1 text-[27px] font-medium leading-none text-white">
             {formatMoney(data.totals.open_value_cents)}
           </p>
         </div>
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-on-dark/60">
+          <p className="text-[11px] font-semibold text-ink-on-dark/66">
             Expected revenue
           </p>
-          <p className="mono mt-1 text-[26px] font-medium leading-none text-primary">
+          <p className="mono mt-1 text-[27px] font-medium leading-none text-primary">
             {formatMoney(data.totals.open_expected_cents)}
           </p>
         </div>
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-on-dark/60">
+          <p className="text-[11px] font-semibold text-ink-on-dark/66">
             Open deals
           </p>
-          <p className="mono mt-1 text-[26px] font-medium leading-none text-white">
+          <p className="mono mt-1 text-[27px] font-medium leading-none text-white">
             {data.totals.open_deals}
           </p>
         </div>
-        <div className="ml-auto flex items-center gap-6 rounded-[12px] bg-white/[0.06] px-4 py-2.5 text-[12px]">
-          <span>
-            Won{" "}
-            <strong className="mono ml-1 font-medium text-white">
+        <div className="ml-auto flex items-end gap-7">
+          <div className="text-right">
+            <p className="text-[11px] text-ink-on-dark/60">Won</p>
+            <p className="mono mt-0.5 text-[12px] font-medium text-ink-on-dark">
               {won?.deal_count ?? 0} · {formatMoney(won?.value_cents ?? 0)}
-            </strong>
-          </span>
-          <span>
-            Lost{" "}
-            <strong className="mono ml-1 font-medium text-white">
+            </p>
+          </div>
+          <div className="text-right">
+            <p className="text-[11px] text-ink-on-dark/60">Lost</p>
+            <p className="mono mt-0.5 text-[12px] font-medium text-ink-on-dark">
               {lost?.deal_count ?? 0} · {formatMoney(lost?.value_cents ?? 0)}
-            </strong>
-          </span>
+            </p>
+          </div>
         </div>
       </div>
     </section>

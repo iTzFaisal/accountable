@@ -58,24 +58,30 @@ export function RecentActivity({
               >
                 <span
                   className={cn(
-                    "mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full",
+                    "mt-0.5 grid h-[30px] w-[30px] shrink-0 place-items-center rounded-full",
                     style.className,
                   )}
                 >
-                  <Icon aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
+                  <Icon aria-hidden="true" className="h-[15px] w-[15px]" strokeWidth={1.75} />
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="text-[13px] leading-5 text-ink">
                     {item.kind === "activity" ? (
                       <>
                         {ACTIVITY_VERB[item.type]}{" "}
-                        <Link to={path} className="font-medium hover:underline">
+                        <Link
+                          to={path}
+                          className="font-semibold text-info-text hover:underline"
+                        >
                           {item.subject.name}
                         </Link>
                       </>
                     ) : (
                       <>
-                        <Link to={path} className="font-medium hover:underline">
+                        <Link
+                          to={path}
+                          className="font-semibold text-info-text hover:underline"
+                        >
                           {item.subject.name}
                         </Link>{" "}
                         {item.title.replace(/^Moved /, "moved ")}

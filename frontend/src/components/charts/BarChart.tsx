@@ -33,9 +33,7 @@ export function BarChart({ months }: { months: DashboardMonth[] }) {
       subtitle="Last 12 months"
       stat={
         <div className="text-right">
-          <span className="block text-[10.5px] uppercase tracking-[0.04em] text-ink-muted">
-            Total won
-          </span>
+          <span className="block text-[10.5px] text-ink-muted">Total won</span>
           <strong className="mono block text-[15px] font-medium">{total}</strong>
         </div>
       }
@@ -70,7 +68,7 @@ export function BarChart({ months }: { months: DashboardMonth[] }) {
               tick={{ fill: "#4E6A75", fontSize: 11, fontFamily: "JetBrains Mono" }}
             />
             <Tooltip content={<ChartTooltip />} cursor={{ fill: "rgba(7,59,76,0.04)" }} />
-            <Bar dataKey="deals_won" name="Deals won" fill="#118AB2" radius={[4, 4, 0, 0]} maxBarSize={32} isAnimationActive={false} />
+            <Bar dataKey="deals_won" name="Deals won" fill="#118AB2" radius={[4, 4, 0, 0]} maxBarSize={44} isAnimationActive={false} />
           </RechartsBarChart>
         </ResponsiveContainer>
       </div>

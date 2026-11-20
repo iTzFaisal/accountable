@@ -1,14 +1,18 @@
+import { cn } from "../../lib/cn";
+
 export function KpiTile({
   label,
   value,
   context,
+  className,
 }: {
   label: string;
   value: string;
   context?: string;
+  className?: string;
 }) {
   return (
-    <div className="relative px-1">
+    <div className={cn("relative", className)}>
       <p className="text-[12px] font-semibold leading-tight text-ink-on-dark/65">
         {label}
       </p>

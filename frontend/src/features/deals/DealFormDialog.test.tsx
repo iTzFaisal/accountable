@@ -84,7 +84,9 @@ describe("DealFormDialog", () => {
     renderDialog();
     expect(screen.getByLabelText(/^Stage/)).toHaveValue("new");
     expect(screen.getByLabelText(/^Probability/)).toHaveValue(10);
-    expect(screen.getByLabelText(/^Close date/)).toHaveValue("2026-11-18");
+    await waitFor(() =>
+      expect(screen.getByLabelText(/^Close date/)).toHaveValue("2026-11-18"),
+    );
     await screen.findByRole("option", { name: "Acme" });
   });
 

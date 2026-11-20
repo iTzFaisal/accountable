@@ -96,6 +96,7 @@ export function FollowUpList({
     <Panel
       title="Follow-ups"
       count={total}
+      countPill
       subtitle={`${overdue.length} overdue, ${upcoming.length} next 7 days`}
       bodyClassName="max-h-[492px] overflow-y-auto px-6 pb-4"
     >

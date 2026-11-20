@@ -56,7 +56,7 @@ export function DashboardPage() {
     <div>
       <section
         aria-label="Dashboard summary"
-        className="rounded-[20px] bg-sidebar px-7 pb-16 pt-7 text-ink-on-dark shadow-panel"
+        className="rounded-[24px] bg-sidebar px-7 pb-[88px] pt-7 text-ink-on-dark shadow-panel"
       >
         <div className="flex items-start justify-between gap-6">
           <div>
@@ -71,8 +71,9 @@ export function DashboardPage() {
             {formatDetailDate(data.today)}
           </span>
         </div>
-        <div className="mt-8 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-white/10 pt-6 min-[1180px]:grid-cols-4">
+        <div className="mt-7 grid grid-cols-2 gap-x-6 gap-y-5 min-[1180px]:grid-cols-4 min-[1180px]:gap-x-0">
           <KpiTile
+            className="min-[1180px]:border-l min-[1180px]:border-white/10 min-[1180px]:pl-6 min-[1180px]:pr-6 first:border-l-0 first:pl-0"
             label="Revenue won this month"
             value={formatMoney(data.kpis.revenue_won_this_month_cents)}
             context={`${data.kpis.deals_won_this_month} ${
@@ -80,6 +81,7 @@ export function DashboardPage() {
             } closed`}
           />
           <KpiTile
+            className="min-[1180px]:border-l min-[1180px]:border-white/10 min-[1180px]:pl-6 min-[1180px]:pr-6 first:border-l-0 first:pl-0"
             label="Deals won this month"
             value={String(data.kpis.deals_won_this_month)}
             context={
@@ -89,11 +91,13 @@ export function DashboardPage() {
             }
           />
           <KpiTile
+            className="min-[1180px]:border-l min-[1180px]:border-white/10 min-[1180px]:pl-6 min-[1180px]:pr-6 first:border-l-0 first:pl-0"
             label="Open pipeline"
             value={formatMoney(data.kpis.open_pipeline_cents)}
             context={`${data.funnel[0]?.deal_count ?? 0} open deals`}
           />
           <KpiTile
+            className="min-[1180px]:border-l min-[1180px]:border-white/10 min-[1180px]:pl-6 min-[1180px]:pr-6 first:border-l-0 first:pl-0"
             label="Expected revenue"
             value={formatMoney(data.kpis.expected_revenue_cents)}
             context={`${expectedShare}% of open value`}
@@ -101,7 +105,7 @@ export function DashboardPage() {
         </div>
       </section>
 
-      <div className="relative z-10 -mt-10 px-5">
+      <div className="relative z-10 -mt-16 px-5">
         <LineChart months={data.months} />
       </div>
 

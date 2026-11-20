@@ -2,6 +2,7 @@ import {
   Area,
   AreaChart,
   CartesianGrid,
+  LabelList,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -33,9 +34,7 @@ export function LineChart({ months }: { months: DashboardMonth[] }) {
       subtitle="Last 12 months"
       stat={
         <div className="text-right">
-          <span className="block text-[10.5px] uppercase tracking-[0.04em] text-ink-muted">
-            Total won
-          </span>
+          <span className="block text-[10.5px] text-ink-muted">Total won</span>
           <strong className="mono block text-[15px] font-medium">
             {formatMoney(total)}
           </strong>
@@ -78,7 +77,7 @@ export function LineChart({ months }: { months: DashboardMonth[] }) {
             />
             <Tooltip content={<LineTooltip />} cursor={{ stroke: "rgba(7,59,76,0.18)" }} />
             <Area
-              type="monotone"
+              type="linear"
               dataKey="revenue_cents"
               name="Revenue won"
               stroke="#06D6A0"
@@ -87,11 +86,52 @@ export function LineChart({ months }: { months: DashboardMonth[] }) {
               dot={{ r: 4, fill: "#ffffff", stroke: "#06D6A0", strokeWidth: 2 }}
               activeDot={{ r: 5, fill: "#06D6A0", stroke: "#ffffff", strokeWidth: 2 }}
               isAnimationActive={false}
-            />
+            >
+              <LabelList
+                dataKey="revenue_cents"
+                content={
+                  <LatestCallout
+                    lastIndex={months.length - 1}
+                    label={months[months.length - 1]?.label ?? ""}
+                  />
+                }
+              />
+            </Area>
           </AreaChart>
         </ResponsiveContainer>
       </div>
     </ChartFrame>
+  );
+}
+
+function LatestCallout({
+  x,
+  y,
+  index,
+  lastIndex,
+  label,
+  value,
+}: {
+  x?: number | string;
+  y?: number | string;
+  index?: number;
+  lastIndex: number;
+  label: string;
+  value?: number | string;
+}) {
+  if (index !== lastIndex || x === undefined || y === undefined) return null;
+  return (
+    <text
+      x={Number(x) - 8}
+      y={Number(y) + 22}
+      textAnchor="end"
+      fill="#4E6A75"
+      fontSize={10.5}
+      fontFamily="JetBrains Mono"
+      fontWeight={500}
+    >
+      {label} {formatMoney(Number(value ?? 0))}
+    </text>
   );
 }
 

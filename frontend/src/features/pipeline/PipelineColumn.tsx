@@ -50,37 +50,45 @@ export function PipelineColumn({
       ref={setNodeRef}
       aria-label={`${column.label} column`}
       className={cn(
-        "flex w-[300px] shrink-0 flex-col rounded-[18px] bg-surface-muted/70",
-        !column.is_open && "opacity-90",
-        isOver && "bg-surface-muted",
+        "flex w-[300px] shrink-0 flex-col rounded-[20px] bg-surface-muted p-3",
+        isOver && "bg-surface-muted/80",
       )}
     >
       <header
         className={cn(
-          "rounded-t-[18px] px-4 pb-3 pt-4",
-          !column.is_open && "bg-surface-muted",
+          "rounded-[12px] px-2.5 py-2.5",
+          !column.is_open && "bg-transparent",
         )}
         style={
-          column.is_open ? { backgroundColor: `${info.hex}14` } : undefined
+          column.is_open
+            ? {
+                backgroundColor: `color-mix(in srgb, ${info.hex} 13%, #ffffff)`,
+              }
+            : undefined
         }
       >
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-[14px] font-semibold text-ink">{column.label}</h2>
-          <span className="mono text-[12px] font-medium text-ink-muted">
+          <span className="mono rounded-full bg-surface px-2 py-0.5 text-[11px] font-medium text-ink-muted">
             {column.deal_count}
           </span>
         </div>
-        <p className="mono mt-1.5 text-[15px] font-medium text-ink">
+        <p
+          className={cn(
+            "mono mt-2 text-[21px] font-medium leading-none tracking-[-0.035em]",
+            column.is_open ? "text-ink" : "text-ink-muted",
+          )}
+        >
           {formatMoney(column.value_cents)}
         </p>
         {column.is_open ? (
           <>
-            <p className="mt-0.5 text-[11px] text-ink-muted">
+            <p className="mt-1 text-[11px] text-ink-muted">
               Expected {formatMoney(column.expected_cents)}
             </p>
             <div
               aria-hidden="true"
-              className="mt-2 h-1 overflow-hidden rounded-full bg-ink/[0.08]"
+              className="mt-2.5 h-1 overflow-hidden rounded-full bg-ink/[0.12]"
             >
               <span
                 className="block h-full rounded-full"
@@ -92,7 +100,7 @@ export function PipelineColumn({
             </div>
           </>
         ) : (
-          <p className="mt-0.5 text-[11px] text-ink-muted">Closed deals</p>
+          <p className="mt-1 text-[11px] text-ink-muted">Closed deals</p>
         )}
       </header>
 
@@ -100,7 +108,7 @@ export function PipelineColumn({
         items={column.deals.map((deal) => `deal-${deal.id}`)}
         strategy={verticalListSortingStrategy}
       >
-        <div className="flex min-h-[80px] flex-1 flex-col gap-2 px-2.5 py-3">
+        <div className="mt-2.5 flex min-h-[80px] flex-1 flex-col gap-2.5">
           {column.deals.map((deal, index) => (
             <Fragment key={deal.id}>
               {indicatorIndex === index ? <InsertionLine /> : null}
@@ -128,11 +136,11 @@ export function PipelineColumn({
         </div>
       </SortableContext>
 
-      <div className="px-2.5 pb-2.5">
+      <div className="pt-2.5">
         <Button
           variant="ghost"
           size="sm"
-          className="w-full justify-start text-ink-muted"
+          className="w-full justify-center text-info-text"
           onClick={onAdd}
         >
           <Plus aria-hidden="true" className="h-4 w-4" />
