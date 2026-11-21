@@ -1,12 +1,24 @@
-# Spec: the Accountable MVP
+# Accountable: product spec
 
-Agreed 18 November 2026. This turns `docs/intent.md` into requirements, data rules, an API and screens. Where the intent left a choice open, the confirmed decisions below record the answer; the rest of the document implements them.
+This is the description of the product as it stands today: what it is, how it behaves, its data rules, its API, its screens and the bar it is held to. It is the authority for what Accountable does. Code that does something this document doesn't describe is a gap, and `docs/REVIEW.md` says to flag it.
 
-Requirement IDs (`G`, `D`, `O`, `C`, `DL`, `P`, `A`, `S`, `Q`) are here so `docs/plan.md` and the tests can point at a line instead of a paragraph.
+Each change lives on its own branch, with a folder in `docs/changes/` named after the branch. That folder holds the change's `intent.md`, the case for the change, and its `plan.md`, the order of work. On its branch, a change updates this spec so it describes the product as it will be once the change merges. The intent and plan record one change; this spec describes the product.
 
-## Decisions confirmed
+Requirement IDs (`G`, `D`, `O`, `C`, `DL`, `P`, `A`, `S`, `Q`) let a change's plan and the tests point at a line instead of a paragraph.
 
-Confirmed with the product owner on 18 November 2026.
+## The problem
+
+A small business keeps track of its customers and sales in spreadsheets, inboxes and people's heads. Nobody can see at a glance which companies we deal with, who our contacts are, what's in the sales pipeline, what happened last with a customer or what needs doing next.
+
+## What Accountable is
+
+Accountable is a business management system: a sales CRM that will grow into a full Business OS, including ERP. This first version, the MVP, is a complete sales CRM for one person, running on their own computer. Think of it as a private Salesforce that does the everyday CRM essentials really well. It should feel sharp, modern and professional, and be a pleasure to use.
+
+One salesperson uses it every day, on their own computer. The rest of the sales team joins later. It is built on the stack in `docs/TECH_STACK.md`, runs locally with one documented command, and works on Mac, Linux and Windows.
+
+## Decisions
+
+These were confirmed with the product owner on 18 November 2026 and pin down choices the requirements leave open. They are part of the product.
 
 1. **Funnel.** The open pipeline only, cumulative by stage position: an open deal counts in New and in every stage up to where it sits. Won and Lost are excluded. There is no historical period.
 2. **Close date on closed stages.** Entering Won or Lost stamps the close date to today every time, including a correction between Won and Lost. A reorder within a closed column does not stamp it.
@@ -18,9 +30,7 @@ Confirmed with the product owner on 18 November 2026.
 8. **Required fields.** Organization name; contact name; deal name, organization, stage, value and close date; activity type, description and time. Everything else is optional, and probability defaults from the stage.
 9. **Adding from the deals table.** The form opens with New preselected, and the user may choose another stage before saving.
 
-## 1. What we are building
-
-A local sales CRM for one salesperson: organizations, contacts, deals, a drag-and-drop pipeline, activities and follow-ups, and a dashboard that shows how sales are going. It is the Week 1 Day 3 MVP from `docs/intent.md`, built on the stack in `docs/TECH_STACK.md`.
+## 1. What the product does
 
 ### 1.1 Jobs it does
 
@@ -30,13 +40,15 @@ A local sales CRM for one salesperson: organizations, contacts, deals, a drag-an
 - Remember what happened with a contact or deal, and what to do next.
 - Correct mistakes, including deleting records and everything attached to them, without leaving orphans.
 
-### 1.2 In scope
+### 1.2 In the product
 
-Everything in `docs/intent.md`. Five sections, four record types, activities and follow-ups, sample data, reset, one-command local start, brand-led light UI, tests. The build has one day of agent time; when extra polish and a success criterion pull against each other, the criterion wins.
+Five sections: Dashboard, Organizations, Contacts, Deals and Pipeline. Four record types: organizations, contacts, deals and activities. Activities and follow-ups, timelines, sample data, reset, a one-command local start, a brand-led light UI and tests.
 
-### 1.3 Out of scope
+The app is light mode, designed for a laptop or desktop screen in the latest Chrome. Keyboard reachability, labelled controls and readable contrast are part of the bar; a formal accessibility audit is not. The technology is the one in `docs/TECH_STACK.md`.
 
-Sign-in and user accounts; more than one user; a shared server; an audit trail of who did what; dark mode or a phone layout; AI; email, calendar or phone integrations; currencies other than USD; reports beyond the dashboard; tags or custom fields; editable pipeline stages; import or export; a global search across sections. These stay in the intent's open questions.
+### 1.3 Not in the product
+
+Sign-in and user accounts; more than one user; a shared server; an audit trail of who did what; dark mode or a phone layout; AI; email, calendar or phone integrations; currencies other than USD; reports beyond the dashboard; tags or custom fields; editable pipeline stages; import or export; a global search across sections. Later changes may add some of these, each with its own folder under `docs/changes/`.
 
 ## 2. Requirements
 
@@ -125,22 +137,8 @@ Sign-in and user accounts; more than one user; a shared server; an audit trail o
 - **Q2** Every control is reachable and usable by keyboard, every input has a visible label, focus is always visible, and text meets a readable contrast. Status and stage are never conveyed by colour alone.
 - **Q3** The dashboard has a line chart, a bar chart and a pipeline visual that render at laptop widths.
 - **Q4** No errors appear in the browser console during normal use.
-- **Q5** Before done, the app is used end to end in Chrome, every section and action, by eye.
+- **Q5** Before a change is done, the app is used end to end in Chrome, every section and action, by eye.
 - **Q6** `npm test` runs backend unit tests, frontend unit tests and Playwright end-to-end tests, and fails if any fail. Tests use their own database.
-
-### 2.1 Mapping to the intent's success criteria
-
-| Intent | Covered by |
-|---|---|
-| 1. Start and land on a dashboard with sample data | G1, G2, S1–S3, Q5 |
-| 2. CRUD, search, sort, paging, cascade deletes, reset | G3–G7, O1–O4, C1–C4, DL1–DL3, DL7, S4 |
-| 3. Status filter, optional links, linked records | C1–C4, O3, DL6 |
-| 4. Drag changes stage and probability, order persists, totals live | P1–P6, DL4, DL8 |
-| 5. Timelines and dashboard follow-ups | A1–A8, D6, D7 |
-| 6. Dashboard matches data | D2–D8 |
-| 7. Brand, Chrome, keyboard, labels, contrast, charts | G9, Q1–Q4 |
-| 8. Used end to end, console clean | Q4, Q5 |
-| 9. Won stamps close date and promotes contact | C5, DL5 |
 
 ## 3. Design
 
@@ -162,7 +160,7 @@ SQLite  data/accountable.db
 - `npm run dev` starts both processes with `concurrently`. The frontend calls relative `/api` paths, which Vite proxies to the backend, so there is no CORS configuration and no second origin. The proxy target comes from `ACCOUNTABLE_API_URL`, defaulting to `http://127.0.0.1:8000`; the end-to-end run points it at 8001.
 - The backend uses synchronous endpoints and a connection per request. Mutations run in a transaction; a failure rolls back.
 - SQLite foreign keys are enabled on every connection, so the cascade and `SET NULL` rules in 3.2 are real database behaviour, not only application code.
-- No Alembic. On startup, create any missing tables, then seed only if the `organizations` table was absent before that. An existing database is never re-seeded, even when empty. Schema changes during the one-day build are handled by reseeding.
+- No Alembic. On startup, create any missing tables, then seed only if the `organizations` table was absent before that. An existing database is never re-seeded, even when empty. Schema changes are applied by reseeding with `npm run seed`.
 - The app binds to loopback only. There is no auth because there is no network exposure.
 - SQL is built with SQLAlchemy expressions, never string concatenation. User text renders as text, never HTML. Outbound website links use `rel="noopener noreferrer"`. The database file and environment files are gitignored, and no secrets sit in the repo or the client bundle. The app makes no outbound API calls of its own.
 
@@ -956,6 +954,8 @@ Startup seeds only when the `organizations` table was absent before schema creat
 - The pipeline's Won and Lost columns show all closed deals, seeded newest close date first and then ordered by position like every other column.
 - The funnel is the current open pipeline, counted cumulatively by stage, not a historical conversion report.
 
-## 4. What done looks like
+## 4. Done
 
 A person can run `npm run dev`, land on a dashboard that looks like the product, and use every section without instructions: add a company, a person and a deal, drag the deal through the pipeline, log a call, set a follow-up, mark it done, search and sort the tables, delete a record and see exactly what goes with it, refresh and find everything still there, and run `npm run seed` to start again. `npm test` passes, the console is clean, and the screens match this spec and the brand.
+
+A change is done when the same holds with the change in place, `docs/spec.md` describes everything it adds, and `docs/STATUS.md` says what changed.

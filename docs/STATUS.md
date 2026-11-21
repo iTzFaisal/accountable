@@ -1,6 +1,6 @@
 # Accountable: status
 
-The MVP is built: a local sales CRM with a FastAPI + SQLite backend and a React + Vite frontend. The five sections, the four record types, drag-and-drop pipeline, activities and follow-ups, timelines, the dashboard, sample data and reset all work. The intent is in `docs/intent.md`, the design in `docs/spec.md` and the build plan in `docs/plan.md`.
+The MVP is built: a local sales CRM with a FastAPI + SQLite backend and a React + Vite frontend. The five sections, the four record types, drag-and-drop pipeline, activities and follow-ups, timelines, the dashboard, sample data and reset all work. `docs/spec.md` describes the whole product; the MVP's intent and plan are in `docs/changes/mvp/`.
 
 ## Run it
 

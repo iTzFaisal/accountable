@@ -4,7 +4,7 @@ The repo has no application code yet. This plan turns `docs/spec.md` into an ord
 
 ## 1. Files that change
 
-Everything below is new. The only existing files edited are `docs/STATUS.md` (at the end) and `docs/plan.md` itself. `README.md` stays untouched, and `.gitignore` already covers the database, virtualenvs, build output and Playwright artefacts.
+Everything below is new. The only existing files edited are `docs/STATUS.md` (at the end) and this plan itself. `README.md` stays untouched, and `.gitignore` already covers the database, virtualenvs, build output and Playwright artefacts.
 
 ```text
 package.json                     npm scripts, frontend workspace, Node >= 24
