@@ -37,15 +37,7 @@ import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
 import { Badge } from "../../components/ui/Badge";
 import { ContactFormDialog } from "./ContactFormDialog";
 
-const SORTS = [
-  "name",
-  "organization_name",
-  "job_title",
-  "email",
-  "phone",
-  "status",
-  "created_at",
-];
+const SORTS = ["name", "organization_name", "job_title", "email", "phone", "status", "created_at"];
 const OPTIONS = {
   sorts: SORTS,
   defaultSort: "name",
@@ -67,8 +59,7 @@ export function ContactsPage() {
   };
   const contacts = useQuery({
     queryKey: queryKeys.contacts(params),
-    queryFn: () =>
-      apiRequest<ListEnvelope<Contact>>(`/contacts${buildQuery(params)}`),
+    queryFn: () => apiRequest<ListEnvelope<Contact>>(`/contacts${buildQuery(params)}`),
   });
 
   const update = (next: typeof state) => {
@@ -90,9 +81,7 @@ export function ContactsPage() {
   const preview = useQuery({
     queryKey: queryKeys.contactDeletion(deleting?.id ?? 0),
     queryFn: () =>
-      apiRequest<Parameters<typeof contactDeleteMessage>[0]>(
-        `/contacts/${deleting?.id}/deletion`,
-      ),
+      apiRequest<Parameters<typeof contactDeleteMessage>[0]>(`/contacts/${deleting?.id}/deletion`),
     enabled: Boolean(deleting),
   });
 
@@ -199,9 +188,7 @@ export function ContactsPage() {
       label: "Status",
       sortKey: "status",
       render: (contact) => (
-        <Badge className={statusBadgeClass(contact.status)}>
-          {statusLabel(contact.status)}
-        </Badge>
+        <Badge className={statusBadgeClass(contact.status)}>{statusLabel(contact.status)}</Badge>
       ),
     },
     {
@@ -275,10 +262,7 @@ export function ContactsPage() {
           />
         </div>
         {contacts.isError ? (
-          <ErrorPanel
-            message="Couldn't load contacts."
-            onRetry={() => contacts.refetch()}
-          />
+          <ErrorPanel message="Couldn't load contacts." onRetry={() => contacts.refetch()} />
         ) : (
           <DataTable
             caption="Contacts"

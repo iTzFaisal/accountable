@@ -29,9 +29,7 @@ export function FormField({
         ) : null}
       </label>
       {children}
-      {hint && !error ? (
-        <p className="text-[12px] leading-5 text-ink-muted">{hint}</p>
-      ) : null}
+      {hint && !error ? <p className="text-[12px] leading-5 text-ink-muted">{hint}</p> : null}
       <FormError message={error} />
     </div>
   );

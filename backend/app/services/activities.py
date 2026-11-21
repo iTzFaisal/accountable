@@ -9,13 +9,14 @@ from fastapi import HTTPException
 from sqlalchemy import delete, select, update
 from sqlalchemy.engine import Connection
 
+from ..db import inserted_id
 from ..schema import activities, contacts, deals, stage_changes
 from .deals import stage_label
 
-ACTIVITY_SELECT = select(
-    activities, contacts.c.name.label("contact_name"), deals.c.name.label("deal_name")
-).outerjoin(contacts, activities.c.contact_id == contacts.c.id).outerjoin(
-    deals, activities.c.deal_id == deals.c.id
+ACTIVITY_SELECT = (
+    select(activities, contacts.c.name.label("contact_name"), deals.c.name.label("deal_name"))
+    .outerjoin(contacts, activities.c.contact_id == contacts.c.id)
+    .outerjoin(deals, activities.c.deal_id == deals.c.id)
 )
 
 
@@ -46,9 +47,7 @@ def activity_payload(row: Any) -> dict[str, Any]:
 
 
 def fetch_activity(connection: Connection, activity_id: int) -> dict[str, Any]:
-    row = connection.execute(
-        ACTIVITY_SELECT.where(activities.c.id == activity_id)
-    ).first()
+    row = connection.execute(ACTIVITY_SELECT.where(activities.c.id == activity_id)).first()
     if row is None:
         raise HTTPException(status_code=404, detail="Activity not found")
     return dict(row._mapping)
@@ -96,9 +95,7 @@ def create_activity(
             updated_at=timestamp,
         )
     )
-    return activity_payload(
-        fetch_activity(connection, int(result.inserted_primary_key[0]))
-    )
+    return activity_payload(fetch_activity(connection, inserted_id(result)))
 
 
 def patch_activity(
@@ -119,9 +116,7 @@ def patch_activity(
         values["description"] = updates["description"]
     if "occurred_at" in updates:
         if updates["occurred_at"] is None:
-            raise HTTPException(
-                status_code=400, detail="Choose when this happened."
-            )
+            raise HTTPException(status_code=400, detail="Choose when this happened.")
         values["occurred_at"] = _timestamp(updates["occurred_at"])
 
     follow_up = existing["follow_up_date"]
@@ -197,8 +192,7 @@ def deal_timeline(connection: Connection, deal_id: int) -> list[dict[str, Any]]:
                 "from_stage": row.from_stage,
                 "to_stage": row.to_stage,
                 "title": (
-                    f"Moved from {stage_label(row.from_stage)} "
-                    f"to {stage_label(row.to_stage)}"
+                    f"Moved from {stage_label(row.from_stage)} to {stage_label(row.to_stage)}"
                 ),
                 "changed_at": row.changed_at,
             }

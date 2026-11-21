@@ -34,10 +34,7 @@ export function DashboardPage() {
   if (dashboard.isError || !dashboard.data) {
     return (
       <div className="panel">
-        <ErrorPanel
-          message="Couldn't load the dashboard."
-          onRetry={() => dashboard.refetch()}
-        />
+        <ErrorPanel message="Couldn't load the dashboard." onRetry={() => dashboard.refetch()} />
       </div>
     );
   }
@@ -46,9 +43,7 @@ export function DashboardPage() {
   const previous = data.months[data.months.length - 2];
   const expectedShare =
     data.kpis.open_pipeline_cents > 0
-      ? Math.round(
-          (data.kpis.expected_revenue_cents / data.kpis.open_pipeline_cents) * 100,
-        )
+      ? Math.round((data.kpis.expected_revenue_cents / data.kpis.open_pipeline_cents) * 100)
       : 0;
   const now = new Date().toISOString();
 
@@ -63,9 +58,7 @@ export function DashboardPage() {
             <h1 className="text-[28px] font-semibold leading-tight tracking-[-0.025em] text-white">
               Dashboard
             </h1>
-            <p className="serif mt-1 text-[20px] text-ink-on-dark/75">
-              Your sales at a glance.
-            </p>
+            <p className="serif mt-1 text-[20px] text-ink-on-dark/75">Your sales at a glance.</p>
           </div>
           <span className="mono pt-2 text-[11.5px] text-ink-on-dark/60">
             {formatDetailDate(data.today)}
@@ -84,11 +77,7 @@ export function DashboardPage() {
             className="min-[1180px]:border-l min-[1180px]:border-white/10 min-[1180px]:pl-6 min-[1180px]:pr-6 first:border-l-0 first:pl-0"
             label="Deals won this month"
             value={String(data.kpis.deals_won_this_month)}
-            context={
-              previous
-                ? `${previous.deals_won} closed in ${previous.label}`
-                : undefined
-            }
+            context={previous ? `${previous.deals_won} closed in ${previous.label}` : undefined}
           />
           <KpiTile
             className="min-[1180px]:border-l min-[1180px]:border-white/10 min-[1180px]:pl-6 min-[1180px]:pr-6 first:border-l-0 first:pl-0"

@@ -16,10 +16,7 @@ export interface MoveVariables {
 function renumber(columns: PipelineData["columns"]) {
   for (const column of columns) {
     column.deal_count = column.deals.length;
-    column.value_cents = column.deals.reduce(
-      (total, deal) => total + deal.value_cents,
-      0,
-    );
+    column.value_cents = column.deals.reduce((total, deal) => total + deal.value_cents, 0);
     column.expected_cents = column.deals.reduce(
       (total, deal) => total + deal.expected_revenue_cents,
       0,
@@ -77,10 +74,8 @@ export function optimisticallyMove(
     .filter((column) => column.is_open)
     .reduce(
       (accumulator, column) => ({
-        open_value_cents:
-          accumulator.open_value_cents + column.value_cents,
-        open_expected_cents:
-          accumulator.open_expected_cents + column.expected_cents,
+        open_value_cents: accumulator.open_value_cents + column.value_cents,
+        open_expected_cents: accumulator.open_expected_cents + column.expected_cents,
         open_deals: accumulator.open_deals + column.deal_count,
       }),
       { open_value_cents: 0, open_expected_cents: 0, open_deals: 0 },
@@ -114,12 +109,7 @@ export function usePipelineMove() {
 
       queryClient.setQueryData<PipelineData>(["pipeline"], (current) =>
         current
-          ? optimisticallyMove(
-              current,
-              variables.dealId,
-              variables.stage,
-              variables.position,
-            )
+          ? optimisticallyMove(current, variables.dealId, variables.stage, variables.position)
           : current,
       );
       return { snapshot };

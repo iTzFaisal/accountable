@@ -3,23 +3,11 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import type {
-  ActivityTimelineItem,
-  DealDetail,
-} from "../../api/types";
-import {
-  apiRequest,
-  errorMessage,
-  isNotFound,
-  invalidateEverything,
-} from "../../api/client";
+import type { ActivityTimelineItem, DealDetail } from "../../api/types";
+import { apiRequest, errorMessage, isNotFound, invalidateEverything } from "../../api/client";
 import { queryKeys } from "../../api/queryKeys";
 import { useToday } from "../../api/hooks";
-import {
-  formatDetailDate,
-  formatDetailStamp,
-  lateLabel,
-} from "../../lib/dates";
+import { formatDetailDate, formatDetailStamp, lateLabel } from "../../lib/dates";
 import { formatMoney, formatPercent } from "../../lib/money";
 import { stageInfo } from "../../lib/stages";
 import { activityDeleteMessage, dealDeleteMessage } from "../../lib/deleteMessages";
@@ -41,10 +29,8 @@ export function DealDetailPage() {
   const today = useToday();
   const [editOpen, setEditOpen] = useState(false);
   const [activityOpen, setActivityOpen] = useState(false);
-  const [editingActivity, setEditingActivity] =
-    useState<ActivityTimelineItem | null>(null);
-  const [deletingActivity, setDeletingActivity] =
-    useState<ActivityTimelineItem | null>(null);
+  const [editingActivity, setEditingActivity] = useState<ActivityTimelineItem | null>(null);
+  const [deletingActivity, setDeletingActivity] = useState<ActivityTimelineItem | null>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [activityBusy, setActivityBusy] = useState(false);
@@ -57,8 +43,7 @@ export function DealDetailPage() {
 
   const preview = useQuery({
     queryKey: queryKeys.dealDeletion(dealId),
-    queryFn: () =>
-      apiRequest<Parameters<typeof dealDeleteMessage>[0]>(`/deals/${dealId}/deletion`),
+    queryFn: () => apiRequest<Parameters<typeof dealDeleteMessage>[0]>(`/deals/${dealId}/deletion`),
     enabled: deleteOpen && Number.isInteger(dealId),
   });
 
@@ -228,9 +213,7 @@ export function DealDetailPage() {
                   Stage
                 </dt>
                 <dd className="mt-1">
-                  <Badge className={stageInfo(data.stage).badgeClass}>
-                    {data.stage_label}
-                  </Badge>
+                  <Badge className={stageInfo(data.stage).badgeClass}>{data.stage_label}</Badge>
                 </dd>
               </div>
               <div className="grid grid-cols-2 gap-4">
@@ -238,17 +221,13 @@ export function DealDetailPage() {
                   <dt className="text-[12px] font-semibold uppercase tracking-[0.04em] text-ink-muted">
                     Value
                   </dt>
-                  <dd className="mono mt-0.5 text-[15px]">
-                    {formatMoney(data.value_cents)}
-                  </dd>
+                  <dd className="mono mt-0.5 text-[15px]">{formatMoney(data.value_cents)}</dd>
                 </div>
                 <div>
                   <dt className="text-[12px] font-semibold uppercase tracking-[0.04em] text-ink-muted">
                     Probability
                   </dt>
-                  <dd className="mono mt-0.5 text-[15px]">
-                    {formatPercent(data.probability)}
-                  </dd>
+                  <dd className="mono mt-0.5 text-[15px]">{formatPercent(data.probability)}</dd>
                 </div>
               </div>
               <div>
@@ -267,29 +246,21 @@ export function DealDetailPage() {
                   <span className={data.is_late ? "text-alert-text" : ""}>
                     {formatDetailDate(data.close_date)}
                   </span>
-                  {data.is_late ? (
-                    <LatePill label={lateLabel(data.close_date, today)} />
-                  ) : null}
+                  {data.is_late ? <LatePill label={lateLabel(data.close_date, today)} /> : null}
                 </dd>
               </div>
               <div>
                 <dt className="text-[12px] font-semibold uppercase tracking-[0.04em] text-ink-muted">
                   Added
                 </dt>
-                <dd className="mono mt-0.5 text-[13px]">
-                  {formatDetailStamp(data.created_at)}
-                </dd>
+                <dd className="mono mt-0.5 text-[13px]">{formatDetailStamp(data.created_at)}</dd>
               </div>
             </dl>
           </Panel>
         </div>
       </div>
 
-      <DealFormDialog
-        open={editOpen}
-        onOpenChange={setEditOpen}
-        deal={data}
-      />
+      <DealFormDialog open={editOpen} onOpenChange={setEditOpen} deal={data} />
       <ActivityDialog
         open={activityOpen}
         onOpenChange={(open) => {

@@ -1,10 +1,4 @@
-export type StageKey =
-  | "new"
-  | "qualified"
-  | "proposal"
-  | "negotiation"
-  | "won"
-  | "lost";
+export type StageKey = "new" | "qualified" | "proposal" | "negotiation" | "won" | "lost";
 
 export type ContactStatus = "lead" | "qualified" | "customer";
 export type ActivityType = "note" | "call" | "email";
@@ -203,9 +197,7 @@ export interface DashboardRecentStageChange {
   subject: Subject;
 }
 
-export type DashboardRecent =
-  | DashboardRecentActivity
-  | DashboardRecentStageChange;
+export type DashboardRecent = DashboardRecentActivity | DashboardRecentStageChange;
 
 export interface DashboardData {
   today: string;

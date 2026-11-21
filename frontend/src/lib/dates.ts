@@ -1,9 +1,4 @@
-import {
-  differenceInCalendarDays,
-  format,
-  isSameYear,
-  parseISO,
-} from "date-fns";
+import { differenceInCalendarDays, format, isSameYear, parseISO } from "date-fns";
 
 function parse(value: string | Date): Date {
   return typeof value === "string" ? parseISO(value) : value;
@@ -13,9 +8,7 @@ function parse(value: string | Date): Date {
 export function formatTableDate(value: string, today: string | Date): string {
   const date = parse(value);
   const reference = parse(today);
-  return isSameYear(date, reference)
-    ? format(date, "d MMM")
-    : format(date, "d MMM yyyy");
+  return isSameYear(date, reference) ? format(date, "d MMM") : format(date, "d MMM yyyy");
 }
 
 /** Detail dates: Friday 15 January 2027. */

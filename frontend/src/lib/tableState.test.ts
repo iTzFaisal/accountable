@@ -28,9 +28,7 @@ describe("parseTableState", () => {
   });
 
   it("parses a full URL", () => {
-    const params = new URLSearchParams(
-      "q=acme&sort=stage&dir=desc&page=3&status=customer",
-    );
+    const params = new URLSearchParams("q=acme&sort=stage&dir=desc&page=3&status=customer");
     expect(parseTableState(params, OPTIONS)).toEqual({
       q: "acme",
       sort: "stage",
@@ -41,9 +39,7 @@ describe("parseTableState", () => {
   });
 
   it("silently falls back on invalid values", () => {
-    const params = new URLSearchParams(
-      "sort=nonsense&dir=sideways&page=0&status=prospect",
-    );
+    const params = new URLSearchParams("sort=nonsense&dir=sideways&page=0&status=prospect");
     expect(parseTableState(params, OPTIONS)).toEqual({
       q: "",
       sort: "name",
@@ -55,9 +51,7 @@ describe("parseTableState", () => {
 
   it("ignores a status when the table has no status filter", () => {
     const params = new URLSearchParams("status=customer");
-    expect(
-      parseTableState(params, { sorts: ["name"], defaultSort: "name" }).status,
-    ).toBe("all");
+    expect(parseTableState(params, { sorts: ["name"], defaultSort: "name" }).status).toBe("all");
   });
 });
 

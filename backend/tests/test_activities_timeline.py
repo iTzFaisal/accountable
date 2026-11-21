@@ -29,9 +29,7 @@ def log(client, parent_type, parent_id, description, when, **extra):
         "occurred_at": when,
     }
     payload.update(extra)
-    return client.post(
-        f"/api/{parent_type}s/{parent_id}/activities", json=payload
-    )
+    return client.post(f"/api/{parent_type}s/{parent_id}/activities", json=payload)
 
 
 def test_create_on_each_parent_and_edit_delete(client):
@@ -69,9 +67,7 @@ def test_follow_up_done_from_the_edit_path(client):
         "2026-11-18T09:00:00",
         follow_up_date="2026-11-20",
     ).json()
-    done = client.patch(
-        f"/api/activities/{activity['id']}", json={"follow_up_done": True}
-    ).json()
+    done = client.patch(f"/api/activities/{activity['id']}", json={"follow_up_done": True}).json()
     assert done["follow_up_done"] is True
     assert done["follow_up_date"] == "2026-11-20"
 
@@ -172,9 +168,12 @@ def test_stage_entries_are_not_activities(client):
     client.patch(f"/api/deals/{deal['id']}", json={"stage": "qualified"})
     item = client.get(f"/api/deals/{deal['id']}").json()["timeline"][0]
     assert item["kind"] == "stage_change"
-    assert client.patch(
-        f"/api/activities/{item['id']}", json={"description": "Edited history"}
-    ).status_code == 404
+    assert (
+        client.patch(
+            f"/api/activities/{item['id']}", json={"description": "Edited history"}
+        ).status_code
+        == 404
+    )
     assert client.delete(f"/api/activities/{item['id']}").status_code == 404
 
 

@@ -1,0 +1,124 @@
+import { describe, expect, it, vi } from "vitest";
+import { QueryClient } from "@tanstack/react-query";
+import {
+  ApiError,
+  apiRequest,
+  buildQuery,
+  errorMessage,
+  fieldErrors,
+  invalidateEverything,
+  isNotFound,
+} from "./client";
+
+function json(body: unknown, status = 200) {
+  return {
+    ok: status < 400,
+    status,
+    json: async () => body,
+  } as Response;
+}
+
+describe("api client", () => {
+  it("turns a string detail into an ApiError", () => {
+    const error = new ApiError(400, { detail: "Bad request" });
+    expect(error.message).toBe("Bad request");
+    expect(error.status).toBe(400);
+    expect(error.fieldErrors).toEqual({});
+  });
+
+  it("maps validation details to field errors and keeps the first message", () => {
+    const error = new ApiError(422, {
+      detail: [
+        { loc: ["body", "name"], msg: "Enter a name." },
+        { loc: ["query", "page"], msg: "Bad page." },
+      ],
+    });
+    expect(error.detail).toBe("Enter a name.");
+    expect(error.fieldErrors).toEqual({ name: "Enter a name.", page: "Bad page." });
+  });
+
+  it("falls back to a clear message for unknown payloads", () => {
+    const error = new ApiError(500, null);
+    expect(error.message).toBe("Something went wrong. Please try again.");
+    expect(error.fieldErrors).toEqual({});
+  });
+
+  it("requests JSON and sends the body when one is given", async () => {
+    const fetchMock = vi.fn(async () => json({ id: 1 }));
+    vi.stubGlobal("fetch", fetchMock);
+    await expect(apiRequest("/deals", { method: "POST", body: { name: "One" } })).resolves.toEqual({
+      id: 1,
+    });
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/deals",
+      expect.objectContaining({
+        method: "POST",
+        body: '{"name":"One"}',
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
+  });
+
+  it("returns undefined for 204 responses", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => json(null, 204)),
+    );
+    await expect(apiRequest("/deals/1", { method: "DELETE" })).resolves.toBeUndefined();
+  });
+
+  it("throws an ApiError with the parsed payload for an error status", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => json({ detail: [{ loc: ["body", "value"], msg: "Too low." }] }, 422)),
+    );
+    await expect(apiRequest("/deals", { method: "POST", body: {} })).rejects.toMatchObject({
+      status: 422,
+      detail: "Too low.",
+      fieldErrors: { value: "Too low." },
+    });
+  });
+
+  it("handles a response that is not JSON", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({
+        ok: false,
+        status: 502,
+        json: async () => {
+          throw new Error("not json");
+        },
+      })),
+    );
+    await expect(apiRequest("/deals")).rejects.toMatchObject({
+      status: 502,
+      detail: "Something went wrong. Please try again.",
+    });
+  });
+
+  it("reads errors and not-found state", () => {
+    const apiError = new ApiError(404, { detail: "Missing" });
+    expect(errorMessage(apiError)).toBe("Missing");
+    expect(errorMessage(new Error("Network down"))).toBe("Network down");
+    expect(errorMessage("nope", "Fallback")).toBe("Fallback");
+    expect(fieldErrors(apiError)).toEqual({});
+    expect(fieldErrors(new Error("no"))).toEqual({});
+    expect(isNotFound(apiError)).toBe(true);
+    expect(isNotFound(new ApiError(500, { detail: "No" }))).toBe(false);
+    expect(isNotFound(new Error("No"))).toBe(false);
+  });
+
+  it("builds a query string and skips empty values", () => {
+    expect(buildQuery({ q: "acme", page: 2, status: "", sort: null, dir: undefined })).toBe(
+      "?q=acme&page=2",
+    );
+    expect(buildQuery({})).toBe("");
+  });
+
+  it("invalidates every cached query", async () => {
+    const queryClient = new QueryClient();
+    const invalidate = vi.spyOn(queryClient, "invalidateQueries").mockResolvedValue();
+    invalidateEverything(queryClient);
+    expect(invalidate).toHaveBeenCalledOnce();
+  });
+});

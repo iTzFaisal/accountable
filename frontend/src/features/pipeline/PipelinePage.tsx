@@ -13,12 +13,7 @@ import {
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import type { Deal, PipelineData, StageKey } from "../../api/types";
-import {
-  apiRequest,
-  errorMessage,
-  isNotFound,
-  invalidateEverything,
-} from "../../api/client";
+import { apiRequest, errorMessage, isNotFound, invalidateEverything } from "../../api/client";
 import { queryKeys } from "../../api/queryKeys";
 import { stageLabel } from "../../lib/stages";
 import { dealDeleteMessage } from "../../lib/deleteMessages";
@@ -42,14 +37,10 @@ export function PipelinePage() {
     queryFn: () => apiRequest<PipelineData>("/pipeline"),
   });
   const move = usePipelineMove();
-  const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
-  );
+  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
 
   const [activeDeal, setActiveDeal] = useState<Deal | null>(null);
-  const [indicator, setIndicator] = useState<{ stage: StageKey; index: number } | null>(
-    null,
-  );
+  const [indicator, setIndicator] = useState<{ stage: StageKey; index: number } | null>(null);
   const [announcement, setAnnouncement] = useState("");
   const [addStage, setAddStage] = useState<StageKey | null>(null);
   const [editingDeal, setEditingDeal] = useState<Deal | null>(null);
@@ -61,19 +52,14 @@ export function PipelinePage() {
   const preview = useQuery({
     queryKey: queryKeys.dealDeletion(deletingDeal?.id ?? 0),
     queryFn: () =>
-      apiRequest<Parameters<typeof dealDeleteMessage>[0]>(
-        `/deals/${deletingDeal?.id}/deletion`,
-      ),
+      apiRequest<Parameters<typeof dealDeleteMessage>[0]>(`/deals/${deletingDeal?.id}/deletion`),
     enabled: Boolean(deletingDeal),
   });
 
   const findDeal = (dealId: number) =>
-    data?.columns
-      .flatMap((column) => column.deals)
-      .find((deal) => deal.id === dealId) ?? null;
+    data?.columns.flatMap((column) => column.deals).find((deal) => deal.id === dealId) ?? null;
 
-  const columnFor = (stage: StageKey) =>
-    data?.columns.find((column) => column.stage === stage);
+  const columnFor = (stage: StageKey) => data?.columns.find((column) => column.stage === stage);
 
   const performMove = async (deal: Deal, stage: StageKey, position: number) => {
     try {
@@ -209,12 +195,7 @@ export function PipelinePage() {
   return (
     <div>
       <BoardBanner data={data} onNew={() => setAddStage("new")} />
-      <p
-        role="status"
-        aria-live="polite"
-        data-testid="pipeline-announcer"
-        className="sr-only"
-      >
+      <p role="status" aria-live="polite" data-testid="pipeline-announcer" className="sr-only">
         {announcement}
       </p>
 

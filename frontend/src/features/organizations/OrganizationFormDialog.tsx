@@ -5,12 +5,7 @@ import { z } from "zod";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 import type { Organization } from "../../api/types";
-import {
-  apiRequest,
-  errorMessage,
-  fieldErrors,
-  invalidateEverything,
-} from "../../api/client";
+import { apiRequest, errorMessage, fieldErrors, invalidateEverything } from "../../api/client";
 import { Dialog } from "../../components/ui/Dialog";
 import { Button } from "../../components/ui/Button";
 import { FormField } from "../../components/forms/FormField";
@@ -39,10 +34,7 @@ const schema = z.object({
     .trim()
     .max(200, "Keep the website to 200 characters or fewer.")
     .refine(validWebsite, "Enter a valid website address."),
-  industry: z
-    .string()
-    .trim()
-    .max(80, "Keep the industry to 80 characters or fewer."),
+  industry: z.string().trim().max(80, "Keep the industry to 80 characters or fewer."),
   notes: z.string().max(2000, "Keep the notes to 2000 characters or fewer."),
 });
 
@@ -139,18 +131,8 @@ export function OrganizationFormDialog({
       }
     >
       <form id="organization-form" className="space-y-4" onSubmit={onSubmit} noValidate>
-        <FormField
-          label="Name"
-          htmlFor="organization-name"
-          error={errors.name?.message}
-          required
-        >
-          <Input
-            id="organization-name"
-            autoFocus
-            invalid={Boolean(errors.name)}
-            {...register("name")}
-          />
+        <FormField label="Name" htmlFor="organization-name" error={errors.name?.message} required>
+          <Input id="organization-name" invalid={Boolean(errors.name)} {...register("name")} />
         </FormField>
         <FormField
           label="Website"
@@ -177,11 +159,7 @@ export function OrganizationFormDialog({
             {...register("industry")}
           />
         </FormField>
-        <FormField
-          label="Notes"
-          htmlFor="organization-notes"
-          error={errors.notes?.message}
-        >
+        <FormField label="Notes" htmlFor="organization-notes" error={errors.notes?.message}>
           <Textarea
             id="organization-notes"
             placeholder="Anything worth remembering."

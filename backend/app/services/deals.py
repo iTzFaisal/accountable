@@ -13,6 +13,7 @@ from fastapi import HTTPException
 from sqlalchemy import case, func, select, update
 from sqlalchemy.engine import Connection
 
+from ..db import inserted_id
 from ..schema import activities, contacts, deals, organizations, stage_changes
 from .list_query import paged_envelope, search_clause
 
@@ -115,16 +116,13 @@ def deal_from_row(row: Any, today: date) -> dict[str, Any]:
     }
 
 
-DEAL_SELECT = (
-    select(
-        deals,
-        organizations.c.name.label("organization_name"),
-        contacts.c.name.label("main_contact_name"),
-    )
-    .select_from(
-        deals.join(organizations, deals.c.organization_id == organizations.c.id).outerjoin(
-            contacts, deals.c.main_contact_id == contacts.c.id
-        )
+DEAL_SELECT = select(
+    deals,
+    organizations.c.name.label("organization_name"),
+    contacts.c.name.label("main_contact_name"),
+).select_from(
+    deals.join(organizations, deals.c.organization_id == organizations.c.id).outerjoin(
+        contacts, deals.c.main_contact_id == contacts.c.id
     )
 )
 
@@ -168,9 +166,7 @@ def list_deals(
         .outerjoin(contacts, deals.c.main_contact_id == contacts.c.id)
     )
 
-    clause = search_clause(
-        [deals.c.name, organizations.c.name, contacts.c.name], q
-    )
+    clause = search_clause([deals.c.name, organizations.c.name, contacts.c.name], q)
     if clause is not None:
         statement = statement.where(clause)
         count_statement = count_statement.where(clause)
@@ -192,7 +188,6 @@ def list_deals(
     )
 
 
-
 def fetch_deal_row(connection: Connection, deal_id: int) -> dict[str, Any]:
     row = connection.execute(select(deals).where(deals.c.id == deal_id)).first()
     if row is None:
@@ -207,9 +202,7 @@ def promote_contact(
     if contact_id is None:
         return None
     row = connection.execute(
-        select(contacts.c.id, contacts.c.name, contacts.c.status).where(
-            contacts.c.id == contact_id
-        )
+        select(contacts.c.id, contacts.c.name, contacts.c.status).where(contacts.c.id == contact_id)
     ).first()
     if row is None:
         raise HTTPException(status_code=400, detail="Choose a valid main contact.")
@@ -234,16 +227,12 @@ def _require_organization(connection: Connection, organization_id: int) -> None:
 def _require_contact(connection: Connection, contact_id: int | None) -> None:
     if contact_id is None:
         return
-    exists = connection.execute(
-        select(contacts.c.id).where(contacts.c.id == contact_id)
-    ).first()
+    exists = connection.execute(select(contacts.c.id).where(contacts.c.id == contact_id)).first()
     if exists is None:
         raise HTTPException(status_code=400, detail="Choose a valid main contact.")
 
 
-def _stage_ids(
-    connection: Connection, stage: str, exclude_id: int | None = None
-) -> list[int]:
+def _stage_ids(connection: Connection, stage: str, exclude_id: int | None = None) -> list[int]:
     statement = select(deals.c.id).where(deals.c.stage == stage)
     if exclude_id is not None:
         statement = statement.where(deals.c.id != exclude_id)
@@ -251,9 +240,7 @@ def _stage_ids(
     return [row.id for row in connection.execute(statement).all()]
 
 
-def _renumber(
-    connection: Connection, stage: str, ordered_ids: list[int], now: datetime
-) -> None:
+def _renumber(connection: Connection, stage: str, ordered_ids: list[int], now: datetime) -> None:
     for position, deal_id in enumerate(ordered_ids, start=1):
         connection.execute(
             update(deals)
@@ -322,7 +309,7 @@ def create_deal(
             updated_at=timestamp,
         )
     )
-    deal_id = int(result.inserted_primary_key[0])
+    deal_id = inserted_id(result)
     promoted = promote_contact(connection, main_contact_id, now) if stage == "won" else None
     return {"id": deal_id}, promoted
 
@@ -368,9 +355,7 @@ def patch_deal(
         values["close_date"] = today.isoformat()
     elif submitted_close is not None:
         values["close_date"] = (
-            submitted_close.isoformat()
-            if isinstance(submitted_close, date)
-            else submitted_close
+            submitted_close.isoformat() if isinstance(submitted_close, date) else submitted_close
         )
 
     if stage_changed:
@@ -386,14 +371,11 @@ def patch_deal(
     else:
         if values:
             values["updated_at"] = now.isoformat(timespec="seconds")
-            connection.execute(
-                update(deals).where(deals.c.id == deal_id).values(**values)
-            )
+            connection.execute(update(deals).where(deals.c.id == deal_id).values(**values))
 
     promoted = None
     contact_changed = (
-        "main_contact_id" in updates
-        and updates["main_contact_id"] != old["main_contact_id"]
+        "main_contact_id" in updates and updates["main_contact_id"] != old["main_contact_id"]
     )
     if new_stage == "won" and (
         (stage_changed and old_stage != "won")
@@ -466,9 +448,7 @@ def deal_activity_count(connection: Connection, deal_id: int) -> int:
 
     return int(
         connection.execute(
-            select(func.count()).select_from(activities).where(
-                activities.c.deal_id == deal_id
-            )
+            select(func.count()).select_from(activities).where(activities.c.deal_id == deal_id)
         ).scalar_one()
     )
 

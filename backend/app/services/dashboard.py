@@ -48,8 +48,7 @@ def dashboard(connection: Connection, today: date) -> dict[str, Any]:
     ).all()
     open_value = sum(int(row.value_cents) for row in open_rows)
     expected_total = sum(
-        expected_revenue(int(row.value_cents), int(row.probability))
-        for row in open_rows
+        expected_revenue(int(row.value_cents), int(row.probability)) for row in open_rows
     )
 
     kpis = {
@@ -92,9 +91,7 @@ def dashboard(connection: Connection, today: date) -> dict[str, Any]:
         if not stage["is_open"]:
             continue
         at_or_past = [
-            row
-            for row in open_rows
-            if stage_order(row.stage) >= stage_order(stage["key"])
+            row for row in open_rows if stage_order(row.stage) >= stage_order(stage["key"])
         ]
         funnel.append(
             {
@@ -170,8 +167,9 @@ def dashboard(connection: Connection, today: date) -> dict[str, Any]:
             }
         )
     change_rows = connection.execute(
-        select(stage_changes, deals.c.name.label("deal_name"))
-        .join(deals, stage_changes.c.deal_id == deals.c.id)
+        select(stage_changes, deals.c.name.label("deal_name")).join(
+            deals, stage_changes.c.deal_id == deals.c.id
+        )
     ).all()
     for row in change_rows:
         recent.append(
@@ -181,8 +179,7 @@ def dashboard(connection: Connection, today: date) -> dict[str, Any]:
                 "from_stage": row.from_stage,
                 "to_stage": row.to_stage,
                 "title": (
-                    f"Moved from {stage_label(row.from_stage)} "
-                    f"to {stage_label(row.to_stage)}"
+                    f"Moved from {stage_label(row.from_stage)} to {stage_label(row.to_stage)}"
                 ),
                 "changed_at": row.changed_at,
                 "subject": {"type": "deal", "id": row.deal_id, "name": row.deal_name},

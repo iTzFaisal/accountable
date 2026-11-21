@@ -55,10 +55,7 @@ export function PipelineColumn({
       )}
     >
       <header
-        className={cn(
-          "rounded-[12px] px-2.5 py-2.5",
-          !column.is_open && "bg-transparent",
-        )}
+        className={cn("rounded-[12px] px-2.5 py-2.5", !column.is_open && "bg-transparent")}
         style={
           column.is_open
             ? {
@@ -129,9 +126,7 @@ export function PipelineColumn({
             <InsertionLine />
           ) : null}
           {column.deals.length === 0 && indicatorIndex === null ? (
-            <p className="px-2 py-4 text-center text-[12px] text-ink-muted">
-              No deals
-            </p>
+            <p className="px-2 py-4 text-center text-[12px] text-ink-muted">No deals</p>
           ) : null}
         </div>
       </SortableContext>

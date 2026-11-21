@@ -26,10 +26,7 @@ def make_deal(client, org_id, **overrides):
 def test_organization_required_trimmed_and_lengths(client):
     assert client.post("/api/organizations", json={}).status_code == 422
     assert client.post("/api/organizations", json={"name": "   "}).status_code == 422
-    assert (
-        client.post("/api/organizations", json={"name": "x" * 121}).status_code
-        == 422
-    )
+    assert client.post("/api/organizations", json={"name": "x" * 121}).status_code == 422
     created = client.post("/api/organizations", json={"name": "  Acme  "})
     assert created.status_code == 201
     assert created.json()["name"] == "Acme"
@@ -64,9 +61,7 @@ def test_website_normalisation_and_rejection(client):
     assert secure.json()["website"] == "https://secure.example/path"
 
     for website in ("not a website", "ftp://files.example", "https://", "x" * 201):
-        response = client.post(
-            "/api/organizations", json={"name": "Bad", "website": website}
-        )
+        response = client.post("/api/organizations", json={"name": "Bad", "website": website})
         assert response.status_code == 422, website
         message = response.json()["detail"][0]["msg"]
         assert "website" in message.lower() or "200" in message
@@ -75,21 +70,11 @@ def test_website_normalisation_and_rejection(client):
 def test_email_and_contact_fields(client):
     assert client.post("/api/contacts", json={}).status_code == 422
     assert (
-        client.post(
-            "/api/contacts", json={"name": "A", "email": "not-an-email"}
-        ).status_code
-        == 422
+        client.post("/api/contacts", json={"name": "A", "email": "not-an-email"}).status_code == 422
     )
+    assert client.post("/api/contacts", json={"name": "A", "status": "prospect"}).status_code == 422
     assert (
-        client.post(
-            "/api/contacts", json={"name": "A", "status": "prospect"}
-        ).status_code
-        == 422
-    )
-    assert (
-        client.post(
-            "/api/contacts", json={"name": "A", "email": "x" * 250 + "@a.io"}
-        ).status_code
+        client.post("/api/contacts", json={"name": "A", "email": "x" * 250 + "@a.io"}).status_code
         == 422
     )
     good = client.post(
@@ -199,9 +184,7 @@ def test_follow_up_done_rules(client):
     activity = created.json()
     assert activity["follow_up_done"] is True
 
-    cleared = client.patch(
-        f"/api/activities/{activity['id']}", json={"follow_up_date": None}
-    )
+    cleared = client.patch(f"/api/activities/{activity['id']}", json={"follow_up_date": None})
     assert cleared.status_code == 200
     assert cleared.json()["follow_up_date"] is None
     assert cleared.json()["follow_up_done"] is False
@@ -231,9 +214,10 @@ def test_unknown_records_are_404(client):
     assert client.delete("/api/contacts/9999").status_code == 404
     assert client.get("/api/deals/9999").status_code == 404
     assert client.patch("/api/deals/9999", json={"name": "X"}).status_code == 404
-    assert client.patch(
-        "/api/deals/9999/move", json={"stage": "won", "position": 0}
-    ).status_code == 404
+    assert (
+        client.patch("/api/deals/9999/move", json={"stage": "won", "position": 0}).status_code
+        == 404
+    )
     assert client.delete("/api/deals/9999").status_code == 404
     assert client.patch("/api/activities/9999", json={"description": "X"}).status_code == 404
     assert client.delete("/api/activities/9999").status_code == 404
@@ -256,33 +240,17 @@ def test_422_versus_400(client):
     assert make_deal(client, organization["id"], probability=101).status_code == 422
     assert make_deal(client, 99999).status_code == 400
     contact = make_contact(client)
+    assert client.patch("/api/activities/9999", json={"description": "x"}).status_code == 404
     assert (
-        client.patch(
-            f"/api/activities/9999", json={"description": "x"}
-        ).status_code
-        == 404
-    )
-    assert (
-        client.patch(
-            f"/api/contacts/{contact['id']}", json={"status": "nope"}
-        ).status_code
-        == 422
+        client.patch(f"/api/contacts/{contact['id']}", json={"status": "nope"}).status_code == 422
     )
 
 
 def test_required_patch_fields_cannot_be_nulled(client):
     organization = make_org(client)
     contact = make_contact(client)
-    assert (
-        client.patch(
-            f"/api/contacts/{contact['id']}", json={"status": None}
-        ).status_code
-        == 400
-    )
+    assert client.patch(f"/api/contacts/{contact['id']}", json={"status": None}).status_code == 400
     deal = make_deal(client, organization["id"]).json()
     assert (
-        client.patch(
-            f"/api/deals/{deal['id']}", json={"organization_id": None}
-        ).status_code
-        == 400
+        client.patch(f"/api/deals/{deal['id']}", json={"organization_id": None}).status_code == 400
     )

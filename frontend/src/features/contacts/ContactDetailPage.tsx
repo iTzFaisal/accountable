@@ -3,16 +3,8 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import type {
-  ActivityTimelineItem,
-  ContactDetail,
-} from "../../api/types";
-import {
-  apiRequest,
-  errorMessage,
-  isNotFound,
-  invalidateEverything,
-} from "../../api/client";
+import type { ActivityTimelineItem, ContactDetail } from "../../api/types";
+import { apiRequest, errorMessage, isNotFound, invalidateEverything } from "../../api/client";
 import { queryKeys } from "../../api/queryKeys";
 import { useToday } from "../../api/hooks";
 import { formatDetailStamp, formatTableDate } from "../../lib/dates";
@@ -38,10 +30,8 @@ export function ContactDetailPage() {
   const today = useToday();
   const [editOpen, setEditOpen] = useState(false);
   const [activityOpen, setActivityOpen] = useState(false);
-  const [editingActivity, setEditingActivity] =
-    useState<ActivityTimelineItem | null>(null);
-  const [deletingActivity, setDeletingActivity] =
-    useState<ActivityTimelineItem | null>(null);
+  const [editingActivity, setEditingActivity] = useState<ActivityTimelineItem | null>(null);
+  const [deletingActivity, setDeletingActivity] = useState<ActivityTimelineItem | null>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [activityBusy, setActivityBusy] = useState(false);
@@ -55,9 +45,7 @@ export function ContactDetailPage() {
   const preview = useQuery({
     queryKey: queryKeys.contactDeletion(contactId),
     queryFn: () =>
-      apiRequest<Parameters<typeof contactDeleteMessage>[0]>(
-        `/contacts/${contactId}/deletion`,
-      ),
+      apiRequest<Parameters<typeof contactDeleteMessage>[0]>(`/contacts/${contactId}/deletion`),
     enabled: deleteOpen && Number.isInteger(contactId),
   });
 
@@ -73,10 +61,7 @@ export function ContactDetailPage() {
   if (contact.isError || !contact.data) {
     return (
       <Panel>
-        <ErrorPanel
-          message="Couldn't load this contact."
-          onRetry={() => contact.refetch()}
-        />
+        <ErrorPanel message="Couldn't load this contact." onRetry={() => contact.refetch()} />
       </Panel>
     );
   }
@@ -143,9 +128,7 @@ export function ContactDetailPage() {
         }
         title={data.name}
         titleAdornment={
-          <Badge className={statusBadgeClass(data.status)}>
-            {statusLabel(data.status)}
-          </Badge>
+          <Badge className={statusBadgeClass(data.status)}>{statusLabel(data.status)}</Badge>
         }
         tagline={data.job_title ?? undefined}
         actions={
@@ -195,10 +178,7 @@ export function ContactDetailPage() {
             ) : (
               <ul className="divide-y divide-line">
                 {data.deals_led.map((deal) => (
-                  <li
-                    key={deal.id}
-                    className="flex items-center justify-between gap-4 px-6 py-3"
-                  >
+                  <li key={deal.id} className="flex items-center justify-between gap-4 px-6 py-3">
                     <Link
                       to={`/deals/${deal.id}`}
                       className="font-medium text-ink hover:text-info-text hover:underline"
@@ -206,9 +186,7 @@ export function ContactDetailPage() {
                       {deal.name}
                     </Link>
                     <div className="flex items-center gap-4">
-                      <Badge className={stageInfo(deal.stage).badgeClass}>
-                        {deal.stage_label}
-                      </Badge>
+                      <Badge className={stageInfo(deal.stage).badgeClass}>{deal.stage_label}</Badge>
                       <span className="mono w-20 text-right text-[13px]">
                         {formatMoney(deal.value_cents)}
                       </span>
@@ -232,10 +210,7 @@ export function ContactDetailPage() {
                 </dt>
                 <dd className="mt-0.5">
                   {data.email ? (
-                    <a
-                      href={`mailto:${data.email}`}
-                      className="text-info-text hover:underline"
-                    >
+                    <a href={`mailto:${data.email}`} className="text-info-text hover:underline">
                       {data.email}
                     </a>
                   ) : (
@@ -284,20 +259,14 @@ export function ContactDetailPage() {
                 <dt className="text-[12px] font-semibold uppercase tracking-[0.04em] text-ink-muted">
                   Added
                 </dt>
-                <dd className="mono mt-0.5 text-[13px]">
-                  {formatDetailStamp(data.created_at)}
-                </dd>
+                <dd className="mono mt-0.5 text-[13px]">{formatDetailStamp(data.created_at)}</dd>
               </div>
             </dl>
           </Panel>
         </div>
       </div>
 
-      <ContactFormDialog
-        open={editOpen}
-        onOpenChange={setEditOpen}
-        contact={data}
-      />
+      <ContactFormDialog open={editOpen} onOpenChange={setEditOpen} contact={data} />
       <ActivityDialog
         open={activityOpen}
         onOpenChange={(open) => {

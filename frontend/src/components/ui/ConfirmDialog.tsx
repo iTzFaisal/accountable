@@ -33,11 +33,7 @@ export function ConfirmDialog({
       testId="confirm-dialog"
       footer={
         <div className="flex items-center justify-end gap-3">
-          <Button
-            variant="secondary"
-            onClick={() => onOpenChange(false)}
-            disabled={busy}
-          >
+          <Button variant="secondary" onClick={() => onOpenChange(false)} disabled={busy}>
             Cancel
           </Button>
           <Button
@@ -51,9 +47,7 @@ export function ConfirmDialog({
       }
     >
       {loading ? (
-        <p className="text-[14px] leading-6 text-ink-muted">
-          Checking what goes with it…
-        </p>
+        <p className="text-[14px] leading-6 text-ink-muted">Checking what goes with it…</p>
       ) : error ? (
         <p role="alert" className="text-[14px] leading-6 text-alert-text">
           {error}

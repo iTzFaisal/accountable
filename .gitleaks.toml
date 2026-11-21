@@ -1,0 +1,6 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Local environment files are gitignored and may hold real secrets."
+paths = ['''^\.env$''', '''^\.env\..+$''']

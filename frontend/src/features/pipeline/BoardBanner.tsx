@@ -4,13 +4,7 @@ import { formatDetailDate } from "../../lib/dates";
 import { formatMoney } from "../../lib/money";
 import { Button } from "../../components/ui/Button";
 
-export function BoardBanner({
-  data,
-  onNew,
-}: {
-  data: PipelineData;
-  onNew: () => void;
-}) {
+export function BoardBanner({ data, onNew }: { data: PipelineData; onNew: () => void }) {
   const won = data.columns.find((column) => column.stage === "won");
   const lost = data.columns.find((column) => column.stage === "lost");
   return (
@@ -39,25 +33,19 @@ export function BoardBanner({
       </div>
       <div className="mt-6 flex flex-wrap items-end gap-x-11 gap-y-4">
         <div>
-          <p className="text-[11px] font-semibold text-ink-on-dark/66">
-            Open pipeline
-          </p>
+          <p className="text-[11px] font-semibold text-ink-on-dark/66">Open pipeline</p>
           <p className="mono mt-1 text-[27px] font-medium leading-none text-white">
             {formatMoney(data.totals.open_value_cents)}
           </p>
         </div>
         <div>
-          <p className="text-[11px] font-semibold text-ink-on-dark/66">
-            Expected revenue
-          </p>
+          <p className="text-[11px] font-semibold text-ink-on-dark/66">Expected revenue</p>
           <p className="mono mt-1 text-[27px] font-medium leading-none text-primary">
             {formatMoney(data.totals.open_expected_cents)}
           </p>
         </div>
         <div>
-          <p className="text-[11px] font-semibold text-ink-on-dark/66">
-            Open deals
-          </p>
+          <p className="text-[11px] font-semibold text-ink-on-dark/66">Open deals</p>
           <p className="mono mt-1 text-[27px] font-medium leading-none text-white">
             {data.totals.open_deals}
           </p>

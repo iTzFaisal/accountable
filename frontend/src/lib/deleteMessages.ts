@@ -1,8 +1,4 @@
-import type {
-  ContactDeletion,
-  DealDeletion,
-  OrganizationDeletion,
-} from "../api/types";
+import type { ContactDeletion, DealDeletion, OrganizationDeletion } from "../api/types";
 
 function count(value: number, singular: string, plural = `${singular}s`): string {
   return `${value} ${value === 1 ? singular : plural}`;
@@ -38,9 +34,7 @@ export function organizationDeleteMessage(preview: OrganizationDeletion): string
   if (preview.deals > 0) parts.push(count(preview.deals, "deal"));
   if (preview.activities > 0) parts.push(count(preview.activities, "activity", "activities"));
   const first =
-    parts.length === 0
-      ? "This deletes this organization."
-      : `This deletes ${joinParts(parts)}.`;
+    parts.length === 0 ? "This deletes this organization." : `This deletes ${joinParts(parts)}.`;
   return sentence(first, unlinkedSentence(preview.unlinked_deals));
 }
 

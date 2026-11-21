@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "sonner";
@@ -57,7 +57,7 @@ export function ActivityDialog({
     reset,
     setError,
     setValue,
-    watch,
+    control,
     formState: { errors },
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
@@ -70,7 +70,8 @@ export function ActivityDialog({
     },
   });
 
-  const followUpDate = watch("follow_up_date");
+  const followUpDate = useWatch({ control, name: "follow_up_date" });
+  const selectedType = useWatch({ control, name: "type" });
 
   useEffect(() => {
     if (!open) return;
@@ -165,17 +166,12 @@ export function ActivityDialog({
                 key={entry.key}
                 className={cn(
                   "cursor-pointer rounded-[9px] px-3 py-1.5 text-[13px] font-semibold transition-colors focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-info",
-                  watch("type") === entry.key
+                  selectedType === entry.key
                     ? "bg-surface text-ink shadow-[0_1px_2px_rgba(7,59,76,0.10)]"
                     : "text-ink-muted hover:text-ink",
                 )}
               >
-                <input
-                  type="radio"
-                  value={entry.key}
-                  className="sr-only"
-                  {...register("type")}
-                />
+                <input type="radio" value={entry.key} className="sr-only" {...register("type")} />
                 {entry.label}
               </label>
             ))}

@@ -4,12 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import type { OrganizationDetail } from "../../api/types";
-import {
-  apiRequest,
-  errorMessage,
-  isNotFound,
-  invalidateEverything,
-} from "../../api/client";
+import { apiRequest, errorMessage, isNotFound, invalidateEverything } from "../../api/client";
 import { queryKeys } from "../../api/queryKeys";
 import { useToday } from "../../api/hooks";
 import { PageHeader } from "../../components/layout/PageHeader";
@@ -41,8 +36,7 @@ export function OrganizationDetailPage() {
 
   const organization = useQuery({
     queryKey: queryKeys.organization(organizationId),
-    queryFn: () =>
-      apiRequest<OrganizationDetail>(`/organizations/${organizationId}`),
+    queryFn: () => apiRequest<OrganizationDetail>(`/organizations/${organizationId}`),
     enabled: Number.isInteger(organizationId) && organizationId > 0,
   });
 
@@ -205,10 +199,7 @@ export function OrganizationDetailPage() {
             ) : (
               <ul className="divide-y divide-line">
                 {data.deals.map((deal) => (
-                  <li
-                    key={deal.id}
-                    className="flex items-center justify-between gap-4 px-6 py-3"
-                  >
+                  <li key={deal.id} className="flex items-center justify-between gap-4 px-6 py-3">
                     <div className="min-w-0">
                       <Link
                         to={`/deals/${deal.id}`}
@@ -221,12 +212,8 @@ export function OrganizationDetailPage() {
                       </p>
                     </div>
                     <div className="flex items-center gap-3 text-right">
-                      {deal.is_late ? (
-                        <LatePill label={lateLabel(deal.close_date, today)} />
-                      ) : null}
-                      <Badge className={stageInfo(deal.stage).badgeClass}>
-                        {deal.stage_label}
-                      </Badge>
+                      {deal.is_late ? <LatePill label={lateLabel(deal.close_date, today)} /> : null}
+                      <Badge className={stageInfo(deal.stage).badgeClass}>{deal.stage_label}</Badge>
                       <span className="mono w-20 text-[13px] text-ink">
                         {formatMoney(deal.value_cents)}
                       </span>
@@ -281,38 +268,26 @@ export function OrganizationDetailPage() {
                 <dt className="text-[12px] font-semibold uppercase tracking-[0.04em] text-ink-muted">
                   Added
                 </dt>
-                <dd className="mono mt-0.5 text-[13px]">
-                  {formatDetailStamp(data.created_at)}
-                </dd>
+                <dd className="mono mt-0.5 text-[13px]">{formatDetailStamp(data.created_at)}</dd>
               </div>
               <div>
                 <dt className="text-[12px] font-semibold uppercase tracking-[0.04em] text-ink-muted">
                   Last updated
                 </dt>
-                <dd className="mono mt-0.5 text-[13px]">
-                  {formatDetailDate(data.updated_at)}
-                </dd>
+                <dd className="mono mt-0.5 text-[13px]">{formatDetailDate(data.updated_at)}</dd>
               </div>
             </dl>
           </Panel>
         </div>
       </div>
 
-      <OrganizationFormDialog
-        open={editOpen}
-        onOpenChange={setEditOpen}
-        organization={data}
-      />
+      <OrganizationFormDialog open={editOpen} onOpenChange={setEditOpen} organization={data} />
       <ContactFormDialog
         open={contactOpen}
         onOpenChange={setContactOpen}
         defaultOrganizationId={data.id}
       />
-      <DealFormDialog
-        open={dealOpen}
-        onOpenChange={setDealOpen}
-        defaultOrganizationId={data.id}
-      />
+      <DealFormDialog open={dealOpen} onOpenChange={setDealOpen} defaultOrganizationId={data.id} />
       <ConfirmDialog
         open={deleteOpen}
         onOpenChange={setDeleteOpen}

@@ -14,7 +14,17 @@ const meta = {
 };
 
 const organizations = {
-  items: [{ id: 1, name: "Acme", website: null, industry: null, notes: null, created_at: "", updated_at: "" }],
+  items: [
+    {
+      id: 1,
+      name: "Acme",
+      website: null,
+      industry: null,
+      notes: null,
+      created_at: "",
+      updated_at: "",
+    },
+  ],
   page: 1,
   page_size: 20,
   total: 1,
@@ -84,9 +94,7 @@ describe("DealFormDialog", () => {
     renderDialog();
     expect(screen.getByLabelText(/^Stage/)).toHaveValue("new");
     expect(screen.getByLabelText(/^Probability/)).toHaveValue(10);
-    await waitFor(() =>
-      expect(screen.getByLabelText(/^Close date/)).toHaveValue("2026-11-18"),
-    );
+    await waitFor(() => expect(screen.getByLabelText(/^Close date/)).toHaveValue("2026-11-18"));
     await screen.findByRole("option", { name: "Acme" });
   });
 
@@ -121,9 +129,7 @@ describe("DealFormDialog", () => {
     renderDialog();
     await user.selectOptions(screen.getByLabelText(/^Stage/), "won");
     expect(screen.getByLabelText(/^Close date/)).toBeDisabled();
-    expect(
-      screen.getByText("The close date will be set to today."),
-    ).toBeInTheDocument();
+    expect(screen.getByText("The close date will be set to today.")).toBeInTheDocument();
     expect(screen.getByLabelText(/^Probability/)).toHaveValue(100);
   });
 
@@ -131,9 +137,7 @@ describe("DealFormDialog", () => {
     renderDialog({ deal: wonDeal });
     expect(screen.getByLabelText(/^Stage/)).toHaveValue("won");
     expect(screen.getByLabelText(/^Close date/)).toBeEnabled();
-    expect(
-      screen.queryByText("The close date will be set to today."),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByText("The close date will be set to today.")).not.toBeInTheDocument();
     await screen.findByRole("option", { name: "Acme" });
   });
 
@@ -164,8 +168,6 @@ describe("DealFormDialog", () => {
     await user.selectOptions(screen.getByLabelText(/^Organization/), "1");
     await user.type(screen.getByLabelText(/^Value/), "24000");
     await user.click(screen.getByRole("button", { name: "Create deal" }));
-    await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Saving…" })).toBeDisabled(),
-    );
+    await waitFor(() => expect(screen.getByRole("button", { name: "Saving…" })).toBeDisabled());
   });
 });

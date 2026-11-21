@@ -31,9 +31,7 @@ def test_organization_crud_and_partial_patch(client):
     assert patched.json()["name"] == "Northwind"
     assert patched.json()["website"] == "https://northwind.example"
 
-    cleared = client.patch(
-        f"/api/organizations/{organization['id']}", json={"website": None}
-    )
+    cleared = client.patch(f"/api/organizations/{organization['id']}", json={"website": None})
     assert cleared.json()["website"] is None
     assert cleared.json()["notes"] == "Line one\nLine two"
 
@@ -58,9 +56,7 @@ def test_contact_defaults_to_lead_and_allows_no_organization(client):
 
 
 def test_contact_with_organization_and_status(client):
-    organization = client.post(
-        "/api/organizations", json={"name": "Contoso"}
-    ).json()
+    organization = client.post("/api/organizations", json={"name": "Contoso"}).json()
     created = client.post(
         "/api/contacts",
         json={
@@ -78,16 +74,12 @@ def test_contact_with_organization_and_status(client):
     }
     assert contact["status"] == "customer"
 
-    patched = client.patch(
-        f"/api/contacts/{contact['id']}", json={"phone": "+1 555 0100"}
-    )
+    patched = client.patch(f"/api/contacts/{contact['id']}", json={"phone": "+1 555 0100"})
     assert patched.json()["phone"] == "+1 555 0100"
     assert patched.json()["name"] == "Marcus Lee"
     assert patched.json()["status"] == "customer"
 
-    unlinked = client.patch(
-        f"/api/contacts/{contact['id']}", json={"organization_id": None}
-    )
+    unlinked = client.patch(f"/api/contacts/{contact['id']}", json={"organization_id": None})
     assert unlinked.json()["organization"] is None
 
 
@@ -119,16 +111,12 @@ def test_deal_crud_and_optional_main_contact(client):
     detail = client.get(f"/api/deals/{deal['id']}").json()
     assert detail["timeline"] == []
 
-    with_contact = client.patch(
-        f"/api/deals/{deal['id']}", json={"main_contact_id": contact["id"]}
-    )
+    with_contact = client.patch(f"/api/deals/{deal['id']}", json={"main_contact_id": contact["id"]})
     assert with_contact.json()["main_contact"] == {
         "id": contact["id"],
         "name": "Zara Khan",
     }
-    cleared = client.patch(
-        f"/api/deals/{deal['id']}", json={"main_contact_id": None}
-    )
+    cleared = client.patch(f"/api/deals/{deal['id']}", json={"main_contact_id": None})
     assert cleared.json()["main_contact"] is None
 
     patched = client.patch(

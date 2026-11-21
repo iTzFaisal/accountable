@@ -36,9 +36,7 @@ organizations = Table(
     Column("notes", Text),
     Column("created_at", Text, nullable=False),
     Column("updated_at", Text, nullable=False),
-    CheckConstraint(
-        "length(trim(name)) BETWEEN 1 AND 120", name="ck_organizations_name"
-    ),
+    CheckConstraint("length(trim(name)) BETWEEN 1 AND 120", name="ck_organizations_name"),
 )
 
 contacts = Table(
@@ -57,9 +55,7 @@ contacts = Table(
     Column("status", Text, nullable=False, server_default="lead"),
     Column("created_at", Text, nullable=False),
     Column("updated_at", Text, nullable=False),
-    CheckConstraint(
-        "length(trim(name)) BETWEEN 1 AND 120", name="ck_contacts_name"
-    ),
+    CheckConstraint("length(trim(name)) BETWEEN 1 AND 120", name="ck_contacts_name"),
     CheckConstraint(f"status IN ({STATUS_LIST})", name="ck_contacts_status"),
 )
 
@@ -123,9 +119,7 @@ activities = Table(
         "(contact_id IS NULL) != (deal_id IS NULL)",
         name="ck_activities_one_parent",
     ),
-    CheckConstraint(
-        "follow_up_done IN (0, 1)", name="ck_activities_follow_up_done"
-    ),
+    CheckConstraint("follow_up_done IN (0, 1)", name="ck_activities_follow_up_done"),
     CheckConstraint(
         "follow_up_date IS NOT NULL OR follow_up_done = 0",
         name="ck_activities_done_needs_date",

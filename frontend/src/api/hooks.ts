@@ -2,12 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { apiRequest } from "./client";
 import { todayLocal } from "../lib/dates";
 import { queryKeys } from "./queryKeys";
-import type {
-  Contact,
-  ListEnvelope,
-  Meta,
-  Organization,
-} from "./types";
+import type { Contact, ListEnvelope, Meta, Organization } from "./types";
 
 async function fetchAllPages<T>(path: string): Promise<T[]> {
   const first = await apiRequest<ListEnvelope<T>>(`${path}?page=1`);

@@ -14,15 +14,29 @@ Every change has its own branch and its own folder under `docs/changes/`, named 
 
 Update `docs/STATUS.md` when you finish a piece of work
 
-## Testing
+## Checks
 
-Run the full suite before calling work done:
+Run every check before calling work done:
 
 ```sh
-npm test
+npm run check
 ```
 
-It runs, in order, the backend unit tests (pytest), the frontend unit and component tests (Vitest), and the end-to-end tests (Playwright in Google Chrome). It exits non-zero if any test fails. The E2E run starts its own backend and frontend on ports `8001` and `5174` with a temporary database, so nothing else needs to be running.
+It runs:
+
+- Prettier and ESLint for the frontend, with the recommended TypeScript, React Hooks and accessibility rules, and a maximum cyclomatic complexity of 15
+- `ruff format --check` and `ruff check` for the backend, also with a maximum cyclomatic complexity of 15
+- `tsc` for the frontend and `ty` for the backend
+- gitleaks across the repo; the git-ignored `.env` is allowed
+- `npm test`, with unit-test coverage of at least 80%
+
+Every check runs even when an earlier one fails, and the command exits non-zero if any of them failed.
+
+`npm run check:quick` runs the same checks without the end-to-end tests. `npm run format` fixes the formatting in both the frontend and the backend.
+
+## Testing
+
+`npm test` runs, in order, the backend unit tests (pytest), the frontend unit and component tests (Vitest), and the end-to-end tests (Playwright in Google Chrome). It exits non-zero if any test fails or if unit-test coverage is below 80%. The E2E run starts its own backend and frontend on ports `8001` and `5174` with a temporary database, so nothing else needs to be running.
 
 Run one layer directly:
 

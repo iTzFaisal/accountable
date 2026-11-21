@@ -4,12 +4,8 @@ import { Button } from "../components/ui/Button";
 export function NotFoundPage() {
   return (
     <div className="panel mx-auto mt-16 max-w-[520px] p-10 text-center">
-      <p className="mono text-[12px] font-medium uppercase tracking-[0.08em] text-ink-muted">
-        404
-      </p>
-      <p className="serif mt-2 text-[26px] italic text-ink">
-        This page does not exist.
-      </p>
+      <p className="mono text-[12px] font-medium uppercase tracking-[0.08em] text-ink-muted">404</p>
+      <p className="serif mt-2 text-[26px] italic text-ink">This page does not exist.</p>
       <p className="mt-2 text-[13px] leading-6 text-ink-muted">
         Check the address, or head back to the dashboard.
       </p>

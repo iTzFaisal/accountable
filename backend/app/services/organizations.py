@@ -9,11 +9,12 @@ from fastapi import HTTPException
 from sqlalchemy import delete, func, or_, select, update
 from sqlalchemy.engine import Connection
 
+from ..db import inserted_id
 from ..schema import activities, contacts, deals, organizations
 from .deals import DEAL_SELECT, deal_from_row
 from .list_query import paged_envelope, search_clause
 
-SORT_FIELDS = {
+SORT_FIELDS: dict[str, Any] = {
     "name": organizations.c.name,
     "industry": organizations.c.industry,
     "website": organizations.c.website,
@@ -152,7 +153,7 @@ def create_organization(
             updated_at=timestamp,
         )
     )
-    return fetch_organization(connection, int(result.inserted_primary_key[0]))
+    return fetch_organization(connection, inserted_id(result))
 
 
 def patch_organization(
@@ -167,35 +168,27 @@ def patch_organization(
         return fetch_organization(connection, organization_id)
     values["updated_at"] = now.isoformat(timespec="seconds")
     connection.execute(
-        update(organizations)
-        .where(organizations.c.id == organization_id)
-        .values(**values)
+        update(organizations).where(organizations.c.id == organization_id).values(**values)
     )
     return fetch_organization(connection, organization_id)
 
 
 def _deletion_scope(organization_id: int):
-    contact_ids = select(contacts.c.id).where(
-        contacts.c.organization_id == organization_id
-    )
+    contact_ids = select(contacts.c.id).where(contacts.c.organization_id == organization_id)
     deal_ids = select(deals.c.id).where(deals.c.organization_id == organization_id)
     return contact_ids, deal_ids
 
 
-def organization_deletion_preview(
-    connection: Connection, organization_id: int
-) -> dict[str, Any]:
+def organization_deletion_preview(connection: Connection, organization_id: int) -> dict[str, Any]:
     organization = fetch_organization(connection, organization_id)
     contact_ids, deal_ids = _deletion_scope(organization_id)
     contact_count = connection.execute(
-        select(func.count()).select_from(contacts).where(
-            contacts.c.organization_id == organization_id
-        )
+        select(func.count())
+        .select_from(contacts)
+        .where(contacts.c.organization_id == organization_id)
     ).scalar_one()
     deal_count = connection.execute(
-        select(func.count()).select_from(deals).where(
-            deals.c.organization_id == organization_id
-        )
+        select(func.count()).select_from(deals).where(deals.c.organization_id == organization_id)
     ).scalar_one()
     activity_count = connection.execute(
         select(func.count())

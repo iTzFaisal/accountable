@@ -11,8 +11,7 @@ const VARIANTS: Record<Variant, string> = {
     "bg-surface text-ink border border-control-line hover:bg-[#f7fafa] disabled:hover:bg-surface",
   ghost:
     "bg-transparent text-ink-muted hover:bg-ink/[0.06] hover:text-ink disabled:hover:bg-transparent",
-  destructive:
-    "bg-alert-button text-white hover:bg-[#a92543] disabled:hover:bg-alert-button",
+  destructive: "bg-alert-button text-white hover:bg-[#a92543] disabled:hover:bg-alert-button",
 };
 
 const SIZES: Record<Size, string> = {

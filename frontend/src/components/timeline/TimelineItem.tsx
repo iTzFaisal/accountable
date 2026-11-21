@@ -34,8 +34,7 @@ export function TimelineIcon({
   kind: "activity" | "stage_change";
   type?: "note" | "call" | "email";
 }) {
-  const style =
-    kind === "stage_change" ? TYPE_STYLE.stage_change : TYPE_STYLE[type ?? "note"];
+  const style = kind === "stage_change" ? TYPE_STYLE.stage_change : TYPE_STYLE[type ?? "note"];
   const Icon = style.icon;
   return (
     <span
@@ -65,10 +64,7 @@ export function TimelineItemRow({
         aria-hidden="true"
         className="absolute left-[13px] top-7 h-[calc(100%-14px)] w-0.5 bg-line"
       />
-      <TimelineIcon
-        kind={item.kind}
-        type={item.kind === "activity" ? item.type : undefined}
-      />
+      <TimelineIcon kind={item.kind} type={item.kind === "activity" ? item.type : undefined} />
       <div className="min-w-0 flex-1 pt-0.5">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
@@ -90,10 +86,7 @@ export function TimelineItemRow({
               {item.kind === "activity" && item.follow_up_date ? (
                 <>
                   <span aria-hidden="true">·</span>
-                  <span>
-                    Follow-up{" "}
-                    {item.follow_up_done ? "done" : item.follow_up_date}
-                  </span>
+                  <span>Follow-up {item.follow_up_done ? "done" : item.follow_up_date}</span>
                 </>
               ) : null}
             </p>

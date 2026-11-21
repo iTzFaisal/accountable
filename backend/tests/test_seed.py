@@ -4,14 +4,13 @@ from __future__ import annotations
 
 from datetime import date, timedelta
 
-from fastapi.testclient import TestClient
-from sqlalchemy import func, select, text
-
 from app.clock import FixedClock
 from app.db import create_schema, create_sqlite_engine
 from app.main import create_app
 from app.schema import activities, contacts, deals, organizations, stage_changes
 from app.seed import build_seed, reset_database, seed_database
+from fastapi.testclient import TestClient
+from sqlalchemy import func, select, text
 
 
 def _count(connection, table) -> int:
@@ -39,9 +38,7 @@ def test_seed_exact_counts_and_distributions(seeded, fixed_today):
         assert statuses == {"lead": 14, "qualified": 14, "customer": 22}
 
         stages = dict(
-            connection.execute(
-                select(deals.c.stage, func.count()).group_by(deals.c.stage)
-            ).all()
+            connection.execute(select(deals.c.stage, func.count()).group_by(deals.c.stage)).all()
         )
         assert stages == {
             "new": 6,
@@ -60,16 +57,12 @@ def test_seed_exact_counts_and_distributions(seeded, fixed_today):
         assert types == {"note": 30, "call": 22, "email": 18}
 
         contact_activities = connection.execute(
-            select(func.count()).select_from(activities).where(
-                activities.c.contact_id.is_not(None)
-            )
+            select(func.count()).select_from(activities).where(activities.c.contact_id.is_not(None))
         ).scalar_one()
         assert contact_activities == 30
 
         unlinked = connection.execute(
-            select(func.count()).select_from(contacts).where(
-                contacts.c.organization_id.is_(None)
-            )
+            select(func.count()).select_from(contacts).where(contacts.c.organization_id.is_(None))
         ).scalar_one()
         assert unlinked == 8
 
@@ -88,9 +81,7 @@ def test_seed_exact_counts_and_distributions(seeded, fixed_today):
             select(func.count())
             .select_from(organizations)
             .where(
-                ~select(deals.c.id)
-                .where(deals.c.organization_id == organizations.c.id)
-                .exists()
+                ~select(deals.c.id).where(deals.c.organization_id == organizations.c.id).exists()
             )
         ).scalar_one()
         assert no_deals == 1
@@ -105,7 +96,9 @@ def test_seed_exact_counts_and_distributions(seeded, fixed_today):
 
         open_stages = ("new", "qualified", "proposal", "negotiation")
         late = connection.execute(
-            select(func.count()).select_from(deals).where(
+            select(func.count())
+            .select_from(deals)
+            .where(
                 deals.c.stage.in_(open_stages),
                 deals.c.close_date < fixed_today.isoformat(),
             )
@@ -113,7 +106,9 @@ def test_seed_exact_counts_and_distributions(seeded, fixed_today):
         assert late == 5
 
         closes_today = connection.execute(
-            select(func.count()).select_from(deals).where(
+            select(func.count())
+            .select_from(deals)
+            .where(
                 deals.c.stage.in_(open_stages),
                 deals.c.close_date == fixed_today.isoformat(),
             )
@@ -121,16 +116,16 @@ def test_seed_exact_counts_and_distributions(seeded, fixed_today):
         assert closes_today == 1
 
         open_no_contact = connection.execute(
-            select(func.count()).select_from(deals).where(
-                deals.c.stage.in_(open_stages), deals.c.main_contact_id.is_(None)
-            )
+            select(func.count())
+            .select_from(deals)
+            .where(deals.c.stage.in_(open_stages), deals.c.main_contact_id.is_(None))
         ).scalar_one()
         assert open_no_contact == 4
 
         open_zero = connection.execute(
-            select(func.count()).select_from(deals).where(
-                deals.c.stage.in_(open_stages), deals.c.value_cents == 0
-            )
+            select(func.count())
+            .select_from(deals)
+            .where(deals.c.stage.in_(open_stages), deals.c.value_cents == 0)
         ).scalar_one()
         assert open_zero == 2
 
@@ -161,11 +156,7 @@ def test_seed_close_dates_and_columns(seeded, fixed_today):
         ]
         assert max(won_dates) <= fixed_today.isoformat()
 
-        current_month = [
-            value
-            for value in won_dates
-            if value[:7] == fixed_today.strftime("%Y-%m")
-        ]
+        current_month = [value for value in won_dates if value[:7] == fixed_today.strftime("%Y-%m")]
         assert len(current_month) >= 2
 
         # At least one win in each of the last twelve calendar months.
@@ -182,9 +173,7 @@ def test_seed_close_dates_and_columns(seeded, fixed_today):
             ).all()
         ]
         assert max(lost_dates) <= fixed_today.isoformat()
-        quarters = {
-            (int(value[:4]), (int(value[5:7]) - 1) // 3 + 1) for value in lost_dates
-        }
+        quarters = {(int(value[:4]), (int(value[5:7]) - 1) // 3 + 1) for value in lost_dates}
         assert len(quarters) >= 4
 
         for stage in ("won", "lost"):
@@ -193,9 +182,7 @@ def test_seed_close_dates_and_columns(seeded, fixed_today):
                 .where(deals.c.stage == stage)
                 .order_by(deals.c.position)
             ).all()
-            assert [row.position for row in positions] == list(
-                range(1, len(positions) + 1)
-            )
+            assert [row.position for row in positions] == list(range(1, len(positions) + 1))
             dates = [row.close_date for row in positions]
             assert dates == sorted(dates, reverse=True)
 
@@ -230,9 +217,7 @@ def test_seed_activity_and_stage_change_times(seeded, fixed_now, fixed_today):
         ).scalar_one()
         assert latest_activity < fixed_now.isoformat(timespec="seconds")
         today_activity = connection.execute(
-            select(func.count()).where(
-                activities.c.occurred_at.like(f"{fixed_today.isoformat()}%")
-            )
+            select(func.count()).where(activities.c.occurred_at.like(f"{fixed_today.isoformat()}%"))
         ).scalar_one()
         assert today_activity == 4
 
@@ -242,21 +227,19 @@ def test_seed_activity_and_stage_change_times(seeded, fixed_now, fixed_today):
             .order_by(stage_changes.c.changed_at)
         ).all()
         assert len(changes) == 80
-        assert all(
-            row.changed_at < fixed_now.isoformat(timespec="seconds") for row in changes
-        )
+        assert all(row.changed_at < fixed_now.isoformat(timespec="seconds") for row in changes)
         by_deal: dict[int, list] = {}
         for row in changes:
             by_deal.setdefault(row.deal_id, []).append(row)
-        for deal_id, rows in by_deal.items():
+        for rows in by_deal.values():
             current = rows[-1].to_stage
             assert current == rows[-1].stage
             signatures = {(row.from_stage, row.to_stage) for row in rows}
             assert all(a != b for a, b in signatures)
 
-        new_deals = connection.execute(
-            select(deals.c.id).where(deals.c.stage == "new")
-        ).scalars().all()
+        new_deals = (
+            connection.execute(select(deals.c.id).where(deals.c.stage == "new")).scalars().all()
+        )
         for deal_id in new_deals:
             assert deal_id not in by_deal
 
@@ -309,16 +292,12 @@ def test_reset_works_from_absent_empty_partial_and_old_databases(tmp_path, fixed
 
 def test_startup_seeds_a_new_database_and_not_an_existing_empty_one(tmp_path, fixed_now):
     fresh_path = tmp_path / "fresh.db"
-    app = create_app(
-        db_path=fresh_path, clock=FixedClock(fixed_now), initialize=True
-    )
+    app = create_app(db_path=fresh_path, clock=FixedClock(fixed_now), initialize=True)
     with TestClient(app) as client:
         assert client.get("/api/organizations").json()["total"] == 20
 
     # The same database is left alone on the next start.
-    app = create_app(
-        db_path=fresh_path, clock=FixedClock(fixed_now), initialize=True
-    )
+    app = create_app(db_path=fresh_path, clock=FixedClock(fixed_now), initialize=True)
     with TestClient(app) as client:
         assert client.get("/api/organizations").json()["total"] == 20
 
@@ -326,9 +305,7 @@ def test_startup_seeds_a_new_database_and_not_an_existing_empty_one(tmp_path, fi
     engine = create_sqlite_engine(existing_path)
     create_schema(engine)
     engine.dispose()
-    app = create_app(
-        db_path=existing_path, clock=FixedClock(fixed_now), initialize=True
-    )
+    app = create_app(db_path=existing_path, clock=FixedClock(fixed_now), initialize=True)
     with TestClient(app) as client:
         assert client.get("/api/organizations").json()["total"] == 0
 

@@ -50,10 +50,7 @@ export function OrganizationsPage() {
   };
   const organizations = useQuery({
     queryKey: queryKeys.organizations(params),
-    queryFn: () =>
-      apiRequest<ListEnvelope<Organization>>(
-        `/organizations${buildQuery(params)}`,
-      ),
+    queryFn: () => apiRequest<ListEnvelope<Organization>>(`/organizations${buildQuery(params)}`),
   });
 
   const update = (next: typeof state) => {
@@ -121,8 +118,7 @@ export function OrganizationsPage() {
       id: "industry",
       label: "Industry",
       sortKey: "industry",
-      render: (organization) =>
-        organization.industry ?? <span className="text-ink-muted">—</span>,
+      render: (organization) => organization.industry ?? <span className="text-ink-muted">—</span>,
     },
     {
       id: "website",
@@ -149,9 +145,7 @@ export function OrganizationsPage() {
       sortKey: "contact_count",
       className: "w-24",
       render: (organization) => (
-        <span className="mono text-[13px] text-ink">
-          {organization.contact_count ?? 0}
-        </span>
+        <span className="mono text-[13px] text-ink">{organization.contact_count ?? 0}</span>
       ),
     },
     {
@@ -160,9 +154,7 @@ export function OrganizationsPage() {
       sortKey: "deal_count",
       className: "w-20",
       render: (organization) => (
-        <span className="mono text-[13px] text-ink">
-          {organization.deal_count ?? 0}
-        </span>
+        <span className="mono text-[13px] text-ink">{organization.deal_count ?? 0}</span>
       ),
     },
     {
@@ -223,11 +215,7 @@ export function OrganizationsPage() {
           </Button>
         }
       />
-      <Panel
-        title="All organizations"
-        count={organizations.data?.total}
-        bodyClassName=""
-      >
+      <Panel title="All organizations" count={organizations.data?.total} bodyClassName="">
         <div className="px-6 pb-4">
           <SearchInput
             value={state.q}
@@ -308,9 +296,7 @@ export function OrganizationsPage() {
           if (!open) setDeleting(null);
         }}
         title="Delete organization?"
-        message={
-          preview.data ? organizationDeleteMessage(preview.data) : undefined
-        }
+        message={preview.data ? organizationDeleteMessage(preview.data) : undefined}
         loading={preview.isPending}
         error={
           preview.isError

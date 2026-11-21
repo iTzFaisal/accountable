@@ -207,14 +207,13 @@ def test_dashboard_follow_up_window_and_subjects(client, factory, fixed_today):
     }
 
     # Marking done removes it without a reload of the database.
-    activity = client.get(f"/api/deals/{deal}").json()["timeline"][0]
+    client.get(f"/api/deals/{deal}").json()["timeline"][0]
     day_seven = next(
-        item for item in client.get(f"/api/deals/{deal}").json()["timeline"]
+        item
+        for item in client.get(f"/api/deals/{deal}").json()["timeline"]
         if item["description"] == "Day seven"
     )
-    client.patch(
-        f"/api/activities/{day_seven['id']}", json={"follow_up_done": True}
-    )
+    client.patch(f"/api/activities/{day_seven['id']}", json={"follow_up_done": True})
     follow = client.get("/api/dashboard").json()["follow_ups"]
     assert [item["description"] for item in follow["upcoming"]] == ["Due today"]
 
@@ -229,9 +228,7 @@ def test_dashboard_recent_events_and_ties(client, factory):
             description=f"Activity {day}",
             occurred_at=datetime(2026, 11, 5, 10, day),
         )
-    factory.stage_change(
-        deal, "new", "qualified", changed_at=datetime(2026, 11, 5, 11, 0)
-    )
+    factory.stage_change(deal, "new", "qualified", changed_at=datetime(2026, 11, 5, 11, 0))
     recent = client.get("/api/dashboard").json()["recent"]
     assert len(recent) == 8
     assert recent[0]["kind"] == "stage_change"
@@ -244,9 +241,7 @@ def test_dashboard_recent_events_and_ties(client, factory):
     assert [item["description"] for item in recent[1:]] == [
         f"Activity {day}" for day in range(10, 3, -1)
     ]
-    timestamps = [
-        item.get("occurred_at") or item.get("changed_at") for item in recent
-    ]
+    timestamps = [item.get("occurred_at") or item.get("changed_at") for item in recent]
     assert timestamps == sorted(timestamps, reverse=True)
 
 
@@ -254,9 +249,7 @@ def test_dashboard_ties_favour_the_newer_id(client, factory):
     contact = factory.contact("Tie")
     moment = datetime(2026, 11, 18, 9, 0)
     ids = [
-        factory.activity(
-            contact_id=contact, description=f"Same time {index}", occurred_at=moment
-        )
+        factory.activity(contact_id=contact, description=f"Same time {index}", occurred_at=moment)
         for index in range(10)
     ]
     recent = client.get("/api/dashboard").json()["recent"]

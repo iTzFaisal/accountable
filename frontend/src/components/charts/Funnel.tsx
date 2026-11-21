@@ -30,9 +30,7 @@ export function Funnel({ funnel }: { funnel: FunnelStage[] }) {
       stat={
         <div className="text-right">
           <span className="block text-[10.5px] text-ink-muted">Open</span>
-          <strong className="mono block text-[15px] font-medium">
-            {formatMoney(total)}
-          </strong>
+          <strong className="mono block text-[15px] font-medium">{formatMoney(total)}</strong>
         </div>
       }
       summary={funnelSummary(funnel)}
@@ -42,9 +40,7 @@ export function Funnel({ funnel }: { funnel: FunnelStage[] }) {
       rows={rows}
       empty={
         total === 0 ? (
-          <p className="py-16 text-center text-[13px] text-ink-muted">
-            No open deals yet.
-          </p>
+          <p className="py-16 text-center text-[13px] text-ink-muted">No open deals yet.</p>
         ) : undefined
       }
     >
@@ -71,10 +67,7 @@ export function Funnel({ funnel }: { funnel: FunnelStage[] }) {
                   {total > 0 ? `${Math.round(share * 100)}%` : "—"}
                 </span>
               </div>
-              <div
-                className="mt-1.5 overflow-hidden rounded-[8px]"
-                style={{ height }}
-              >
+              <div className="mt-1.5 overflow-hidden rounded-[8px]" style={{ height }}>
                 <div
                   className="flex h-full items-center justify-end rounded-[8px] px-3 text-[12.5px] font-semibold text-ink"
                   style={{
@@ -83,9 +76,7 @@ export function Funnel({ funnel }: { funnel: FunnelStage[] }) {
                     minWidth: stage.value_cents > 0 ? 78 : 0,
                   }}
                 >
-                  <span className="mono whitespace-nowrap">
-                    {formatMoney(stage.value_cents)}
-                  </span>
+                  <span className="mono whitespace-nowrap">{formatMoney(stage.value_cents)}</span>
                 </div>
               </div>
             </div>

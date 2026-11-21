@@ -26,9 +26,7 @@ def test_organization_search_is_case_insensitive_and_literal(client):
     def names(query: str) -> list[str]:
         return [
             item["name"]
-            for item in client.get("/api/organizations", params={"q": query}).json()[
-                "items"
-            ]
+            for item in client.get("/api/organizations", params={"q": query}).json()["items"]
         ]
 
     assert names("alpha") == ["Alpha Corp"]
@@ -89,8 +87,7 @@ def test_organization_sort_fields_and_nulls_last(client, engine):
 
     def names(**params):
         return [
-            item["name"]
-            for item in client.get("/api/organizations", params=params).json()["items"]
+            item["name"] for item in client.get("/api/organizations", params=params).json()["items"]
         ]
 
     assert names(sort="name", dir="asc") == ["Alpha", "Mike", "Zulu"]
@@ -190,21 +187,11 @@ def test_contact_status_filter_and_search(client):
         },
     )
     assert client.get("/api/contacts").json()["total"] == 3
-    assert (
-        client.get("/api/contacts", params={"status": "qualified"}).json()["total"] == 1
-    )
-    assert (
-        client.get("/api/contacts", params={"status": "customer"}).json()["total"] == 1
-    )
-    assert (
-        client.get("/api/contacts", params={"status": "nonsense"}).json()["total"] == 3
-    )
-    assert (
-        client.get("/api/contacts", params={"q": "contoso"}).json()["total"] == 2
-    )
-    assert (
-        client.get("/api/contacts", params={"q": "qualified"}).json()["total"] == 1
-    )
+    assert client.get("/api/contacts", params={"status": "qualified"}).json()["total"] == 1
+    assert client.get("/api/contacts", params={"status": "customer"}).json()["total"] == 1
+    assert client.get("/api/contacts", params={"status": "nonsense"}).json()["total"] == 3
+    assert client.get("/api/contacts", params={"q": "contoso"}).json()["total"] == 2
+    assert client.get("/api/contacts", params={"q": "qualified"}).json()["total"] == 1
 
 
 def test_contact_sort_nulls_last_and_organization_name(client):
@@ -215,14 +202,14 @@ def test_contact_sort_nulls_last_and_organization_name(client):
         json={"name": "Amy", "organization_id": organization["id"]},
     )
     client.post("/api/contacts", json={"name": "Bob"})
-    items = client.get(
-        "/api/contacts", params={"sort": "organization_name", "dir": "asc"}
-    ).json()["items"]
+    items = client.get("/api/contacts", params={"sort": "organization_name", "dir": "asc"}).json()[
+        "items"
+    ]
     assert items[0]["name"] == "Amy"
     assert {item["name"] for item in items[1:]} == {"Bob", "Zed"}
-    items = client.get(
-        "/api/contacts", params={"sort": "organization_name", "dir": "desc"}
-    ).json()["items"]
+    items = client.get("/api/contacts", params={"sort": "organization_name", "dir": "desc"}).json()[
+        "items"
+    ]
     assert items[0]["name"] == "Amy"
     assert {item["name"] for item in items[1:]} == {"Bob", "Zed"}
 
@@ -245,9 +232,7 @@ def test_deal_sort_stage_order_and_joined_names(client):
                 "main_contact_id": contact["id"],
             },
         )
-    items = client.get(
-        "/api/deals", params={"sort": "stage", "dir": "asc"}
-    ).json()["items"]
+    items = client.get("/api/deals", params={"sort": "stage", "dir": "asc"}).json()["items"]
     assert [item["stage"] for item in items] == [
         "new",
         "qualified",
@@ -256,9 +241,7 @@ def test_deal_sort_stage_order_and_joined_names(client):
         "won",
         "lost",
     ]
-    items = client.get(
-        "/api/deals", params={"sort": "stage", "dir": "desc"}
-    ).json()["items"]
+    items = client.get("/api/deals", params={"sort": "stage", "dir": "desc"}).json()["items"]
     assert [item["stage"] for item in items] == [
         "lost",
         "won",
@@ -273,9 +256,7 @@ def test_deal_sort_stage_order_and_joined_names(client):
 
     # Default order is name ascending.
     items = client.get("/api/deals").json()["items"]
-    assert [item["name"] for item in items] == sorted(
-        item["name"] for item in items
-    )
+    assert [item["name"] for item in items] == sorted(item["name"] for item in items)
 
     # Null main contacts sort last both ways.
     client.post(
@@ -288,13 +269,13 @@ def test_deal_sort_stage_order_and_joined_names(client):
             "close_date": "2026-11-01",
         },
     )
-    items = client.get(
-        "/api/deals", params={"sort": "main_contact_name", "dir": "asc"}
-    ).json()["items"]
+    items = client.get("/api/deals", params={"sort": "main_contact_name", "dir": "asc"}).json()[
+        "items"
+    ]
     assert items[-1]["name"] == "No contact"
-    items = client.get(
-        "/api/deals", params={"sort": "main_contact_name", "dir": "desc"}
-    ).json()["items"]
+    items = client.get("/api/deals", params={"sort": "main_contact_name", "dir": "desc"}).json()[
+        "items"
+    ]
     assert items[-1]["name"] == "No contact"
 
 
@@ -311,7 +292,5 @@ def test_deal_value_and_probability_sort(client):
                 "close_date": "2026-11-01",
             },
         )
-    items = client.get(
-        "/api/deals", params={"sort": "value_cents", "dir": "desc"}
-    ).json()["items"]
+    items = client.get("/api/deals", params={"sort": "value_cents", "dir": "desc"}).json()["items"]
     assert [item["name"] for item in items] == ["High", "Mid", "Low"]

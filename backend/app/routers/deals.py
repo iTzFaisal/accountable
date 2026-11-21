@@ -2,10 +2,10 @@ from __future__ import annotations
 
 from datetime import date
 
-from fastapi import APIRouter, Depends, Query, Request, Response
+from fastapi import APIRouter, Query, Request, Response
 from sqlalchemy.engine import Connection
 
-from ..db import connection_dependency
+from ..db import ConnectionDep
 from ..models import ActivityCreate, DealCreate, DealMove, DealPatch
 from ..services import activities as activity_service
 from ..services import deals as service
@@ -27,22 +27,20 @@ def _response(
 @router.get("")
 def list_deals(
     request: Request,
-    connection: Connection = Depends(connection_dependency),
+    connection: ConnectionDep,
     q: str | None = None,
     sort: str | None = None,
     dir: str | None = Query(default=None),
     page: int | None = None,
 ) -> dict:
-    return service.list_deals(
-        connection, q, sort, dir, page, request.app.state.clock.today()
-    )
+    return service.list_deals(connection, q, sort, dir, page, request.app.state.clock.today())
 
 
 @router.post("", status_code=201)
 def create_deal(
     payload: DealCreate,
     request: Request,
-    connection: Connection = Depends(connection_dependency),
+    connection: ConnectionDep,
 ) -> dict:
     today = request.app.state.clock.today()
     with connection.begin():
@@ -56,7 +54,7 @@ def create_deal(
 def get_deal(
     deal_id: int,
     request: Request,
-    connection: Connection = Depends(connection_dependency),
+    connection: ConnectionDep,
 ) -> dict:
     today = request.app.state.clock.today()
     payload = service.deal_from_row(service.fetch_deal(connection, deal_id), today)
@@ -69,7 +67,7 @@ def patch_deal(
     deal_id: int,
     payload: DealPatch,
     request: Request,
-    connection: Connection = Depends(connection_dependency),
+    connection: ConnectionDep,
 ) -> dict:
     today = request.app.state.clock.today()
     with connection.begin():
@@ -88,7 +86,7 @@ def move_deal(
     deal_id: int,
     payload: DealMove,
     request: Request,
-    connection: Connection = Depends(connection_dependency),
+    connection: ConnectionDep,
 ) -> dict:
     today = request.app.state.clock.today()
     with connection.begin():
@@ -107,7 +105,7 @@ def move_deal(
 def preview_deal_deletion(
     deal_id: int,
     request: Request,
-    connection: Connection = Depends(connection_dependency),
+    connection: ConnectionDep,
 ) -> dict:
     payload = service.deal_from_row(
         service.fetch_deal(connection, deal_id), request.app.state.clock.today()
@@ -122,12 +120,10 @@ def preview_deal_deletion(
 def delete_deal(
     deal_id: int,
     request: Request,
-    connection: Connection = Depends(connection_dependency),
+    connection: ConnectionDep,
 ) -> Response:
     with connection.begin():
-        service.delete_deal(
-            connection, deal_id, request.app.state.clock.now()
-        )
+        service.delete_deal(connection, deal_id, request.app.state.clock.now())
     return Response(status_code=204)
 
 
@@ -136,7 +132,7 @@ def log_deal_activity(
     deal_id: int,
     payload: ActivityCreate,
     request: Request,
-    connection: Connection = Depends(connection_dependency),
+    connection: ConnectionDep,
 ) -> dict:
     with connection.begin():
         service.fetch_deal(connection, deal_id)

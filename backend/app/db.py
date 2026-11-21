@@ -6,9 +6,11 @@ import os
 from collections.abc import Iterator
 from datetime import datetime
 from pathlib import Path
+from typing import Annotated, Any
 
-from fastapi import Request
+from fastapi import Depends, Request
 from sqlalchemy import Engine, create_engine, event, inspect
+from sqlalchemy.engine import Connection, CursorResult
 from sqlalchemy.sql import text
 
 from .schema import metadata
@@ -90,3 +92,14 @@ def connection_dependency(request: Request) -> Iterator:
     engine: Engine = request.app.state.engine
     with engine.connect() as connection:
         yield connection
+
+
+ConnectionDep = Annotated[Connection, Depends(connection_dependency)]
+
+
+def inserted_id(result: CursorResult[Any]) -> int:
+    """The primary key from an insert, which SQLAlchemy types as optional."""
+    primary_key = result.inserted_primary_key
+    if primary_key is None:
+        raise RuntimeError("Insert did not return a primary key")
+    return int(primary_key[0])

@@ -29,8 +29,7 @@ function parsePayload(payload: unknown): {
       const fieldErrors: Record<string, string> = {};
       const messages: string[] = [];
       for (const entry of detail) {
-        const message =
-          typeof entry?.msg === "string" ? entry.msg : "Please check this value.";
+        const message = typeof entry?.msg === "string" ? entry.msg : "Please check this value.";
         const location = entry?.loc ?? [];
         const field = [...location]
           .reverse()

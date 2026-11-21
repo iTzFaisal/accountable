@@ -25,6 +25,7 @@ export function Dialog({
   testId,
 }: DialogProps) {
   const returnFocus = useRef<HTMLElement | null>(null);
+  const content = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const remember = (event: FocusEvent) => {
@@ -41,8 +42,16 @@ export function Dialog({
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-ink/[0.32]" />
         <DialogPrimitive.Content
+          ref={content}
           data-testid={testId}
           data-accountable-dialog=""
+          onOpenAutoFocus={(event) => {
+            const field = content.current?.querySelector<HTMLElement>("input, select, textarea");
+            if (field) {
+              event.preventDefault();
+              field.focus();
+            }
+          }}
           onCloseAutoFocus={(event) => {
             event.preventDefault();
             const target = returnFocus.current;

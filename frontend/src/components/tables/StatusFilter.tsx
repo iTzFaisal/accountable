@@ -17,9 +17,7 @@ export function StatusFilter({
 }) {
   return (
     <div>
-      <span className="mb-1.5 block text-[13px] font-semibold text-ink">
-        Status
-      </span>
+      <span className="mb-1.5 block text-[13px] font-semibold text-ink">Status</span>
       <div
         role="group"
         aria-label="Filter by status"

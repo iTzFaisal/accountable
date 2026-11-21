@@ -1,16 +1,13 @@
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, Request
-from sqlalchemy.engine import Connection
+from fastapi import APIRouter, Request
 
-from ..db import connection_dependency
+from ..db import ConnectionDep
 from ..services.dashboard import dashboard
 
 router = APIRouter(tags=["dashboard"])
 
 
 @router.get("/dashboard")
-def get_dashboard(
-    request: Request, connection: Connection = Depends(connection_dependency)
-) -> dict:
+def get_dashboard(request: Request, connection: ConnectionDep) -> dict:
     return dashboard(connection, request.app.state.clock.today())

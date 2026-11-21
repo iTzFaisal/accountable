@@ -5,11 +5,7 @@ import {
   dealDeleteMessage,
   organizationDeleteMessage,
 } from "./deleteMessages";
-import type {
-  ContactDeletion,
-  DealDeletion,
-  OrganizationDeletion,
-} from "../api/types";
+import type { ContactDeletion, DealDeletion, OrganizationDeletion } from "../api/types";
 
 const organizationPreview = (
   overrides: Partial<OrganizationDeletion> = {},
@@ -25,9 +21,7 @@ const organizationPreview = (
   ...overrides,
 });
 
-const contactPreview = (
-  overrides: Partial<ContactDeletion> = {},
-): ContactDeletion => ({
+const contactPreview = (overrides: Partial<ContactDeletion> = {}): ContactDeletion => ({
   contact: { id: 1, name: "Priya" },
   activities: 5,
   unlinked_deals: [{ id: 1, name: "Fleet upgrade" }],
@@ -62,9 +56,9 @@ describe("organizationDeleteMessage", () => {
   });
 
   it("uses only the first sentence when nothing is unlinked", () => {
-    expect(
-      organizationDeleteMessage(organizationPreview({ unlinked_deals: [] })),
-    ).toBe("This deletes 3 contacts, 4 deals and 9 activities.");
+    expect(organizationDeleteMessage(organizationPreview({ unlinked_deals: [] }))).toBe(
+      "This deletes 3 contacts, 4 deals and 9 activities.",
+    );
   });
 
   it("shortens more than three names with and N more", () => {
@@ -96,9 +90,9 @@ describe("contactDeleteMessage", () => {
   });
 
   it("handles a contact with no activity", () => {
-    expect(
-      contactDeleteMessage(contactPreview({ activities: 0, unlinked_deals: [] })),
-    ).toBe("This deletes this contact.");
+    expect(contactDeleteMessage(contactPreview({ activities: 0, unlinked_deals: [] }))).toBe(
+      "This deletes this contact.",
+    );
   });
 
   it("names one, two and three unlinked deals", () => {
@@ -108,19 +102,13 @@ describe("contactDeleteMessage", () => {
       { id: 3, name: "Gamma" },
     ];
     expect(
-      contactDeleteMessage(
-        contactPreview({ activities: 1, unlinked_deals: names.slice(0, 1) }),
-      ),
+      contactDeleteMessage(contactPreview({ activities: 1, unlinked_deals: names.slice(0, 1) })),
     ).toContain("Alpha.");
     expect(
-      contactDeleteMessage(
-        contactPreview({ activities: 1, unlinked_deals: names.slice(0, 2) }),
-      ),
+      contactDeleteMessage(contactPreview({ activities: 1, unlinked_deals: names.slice(0, 2) })),
     ).toContain("Alpha and Beta.");
     expect(
-      contactDeleteMessage(
-        contactPreview({ activities: 1, unlinked_deals: names }),
-      ),
+      contactDeleteMessage(contactPreview({ activities: 1, unlinked_deals: names })),
     ).toContain("Alpha, Beta and Gamma.");
   });
 });
@@ -135,8 +123,6 @@ describe("dealDeleteMessage", () => {
 
 describe("activityDeleteMessage", () => {
   it("is the single activity confirmation", () => {
-    expect(activityDeleteMessage()).toBe(
-      "Delete this activity? This cannot be undone.",
-    );
+    expect(activityDeleteMessage()).toBe("Delete this activity? This cannot be undone.");
   });
 });

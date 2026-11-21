@@ -6,9 +6,6 @@ from datetime import date, datetime, time
 from typing import Any
 
 import pytest
-from fastapi.testclient import TestClient
-from sqlalchemy import func, select
-
 from app.clock import FixedClock
 from app.db import create_schema, create_sqlite_engine
 from app.main import create_app
@@ -20,6 +17,8 @@ from app.schema import (
     stage_changes,
 )
 from app.seed import seed_database
+from fastapi.testclient import TestClient
+from sqlalchemy import func, select
 
 FIXED_NOW = datetime(2026, 11, 18, 12, 0, 0)
 FIXED_TODAY = date(2026, 11, 18)
@@ -82,8 +81,14 @@ class Factory:
         position: int | None = None,
         **values: Any,
     ) -> int:
-        defaults = {"new": 10, "qualified": 25, "proposal": 50,
-                    "negotiation": 75, "won": 100, "lost": 0}
+        defaults = {
+            "new": 10,
+            "qualified": 25,
+            "proposal": 50,
+            "negotiation": 75,
+            "won": 100,
+            "lost": 0,
+        }
         with self.engine.begin() as connection:
             if position is None:
                 position = (

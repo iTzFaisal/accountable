@@ -2,9 +2,8 @@
 
 from __future__ import annotations
 
-from sqlalchemy import func, select
-
 from app.schema import activities, contacts, deals, organizations, stage_changes
+from sqlalchemy import func, select
 
 
 def _count(engine, table, where=None) -> int:
@@ -21,18 +20,10 @@ def test_organization_preview_delete_and_external_unlink(client, engine, factory
     contact_a = factory.contact("Alice Inside", organization_id=inside)
     contact_b = factory.contact("Bob Inside", organization_id=inside)
     contact_c = factory.contact("Cara Outside", organization_id=outside)
-    deal_one = factory.deal(
-        "Inside one", organization_id=inside, main_contact_id=contact_a
-    )
-    deal_two = factory.deal(
-        "Inside two", organization_id=inside, main_contact_id=contact_b
-    )
-    external = factory.deal(
-        "External deal", organization_id=outside, main_contact_id=contact_a
-    )
-    untouched = factory.deal(
-        "Untouched deal", organization_id=outside, main_contact_id=contact_c
-    )
+    deal_one = factory.deal("Inside one", organization_id=inside, main_contact_id=contact_a)
+    deal_two = factory.deal("Inside two", organization_id=inside, main_contact_id=contact_b)
+    external = factory.deal("External deal", organization_id=outside, main_contact_id=contact_a)
+    untouched = factory.deal("Untouched deal", organization_id=outside, main_contact_id=contact_c)
     factory.activity(contact_id=contact_a)
     factory.activity(contact_id=contact_b)
     factory.activity(deal_id=deal_one)
@@ -66,27 +57,17 @@ def test_organization_preview_delete_and_external_unlink(client, engine, factory
             (external, None),
             (untouched, contact_c),
         ]
-        assert connection.execute(
-            select(func.count()).select_from(contacts)
-        ).scalar_one() == 1
-        assert connection.execute(
-            select(func.count()).select_from(activities)
-        ).scalar_one() == 2
-        assert connection.execute(
-            select(func.count()).select_from(stage_changes)
-        ).scalar_one() == 1
+        assert connection.execute(select(func.count()).select_from(contacts)).scalar_one() == 1
+        assert connection.execute(select(func.count()).select_from(activities)).scalar_one() == 2
+        assert connection.execute(select(func.count()).select_from(stage_changes)).scalar_one() == 1
 
 
 def test_contact_preview_and_delete_keeps_deals(client, engine, factory):
     organization = factory.org()
     contact = factory.contact("Priya", organization_id=organization)
     other = factory.contact("Other", organization_id=organization)
-    first = factory.deal(
-        "Fleet upgrade", organization_id=organization, main_contact_id=contact
-    )
-    second = factory.deal(
-        "Route planning", organization_id=organization, main_contact_id=contact
-    )
+    first = factory.deal("Fleet upgrade", organization_id=organization, main_contact_id=contact)
+    second = factory.deal("Route planning", organization_id=organization, main_contact_id=contact)
     factory.activity(contact_id=contact)
     factory.activity(contact_id=contact)
     factory.activity(deal_id=first)
@@ -110,12 +91,8 @@ def test_contact_preview_and_delete_keeps_deals(client, engine, factory):
             (first, None),
             (second, None),
         ]
-        assert connection.execute(
-            select(func.count()).select_from(contacts)
-        ).scalar_one() == 1
-        assert connection.execute(
-            select(func.count()).select_from(activities)
-        ).scalar_one() == 2
+        assert connection.execute(select(func.count()).select_from(contacts)).scalar_one() == 1
+        assert connection.execute(select(func.count()).select_from(activities)).scalar_one() == 2
 
 
 def test_deal_preview_counts_only_activities(client, engine, factory):
@@ -162,12 +139,6 @@ def test_deleting_a_contact_leaves_no_orphan_activities(client, engine, factory)
 
     assert client.delete(f"/api/contacts/{contact}").status_code == 204
     with engine.connect() as connection:
-        assert connection.execute(
-            select(func.count()).select_from(activities)
-        ).scalar_one() == 1
-        assert connection.execute(
-            select(activities.c.deal_id)
-        ).scalar_one() == deal
-        assert connection.execute(
-            select(deals.c.main_contact_id)
-        ).scalar_one() is None
+        assert connection.execute(select(func.count()).select_from(activities)).scalar_one() == 1
+        assert connection.execute(select(activities.c.deal_id)).scalar_one() == deal
+        assert connection.execute(select(deals.c.main_contact_id)).scalar_one() is None

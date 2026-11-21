@@ -20,9 +20,7 @@ def positions(client, stage):
 
 
 def move(client, deal_id, stage, position):
-    return client.patch(
-        f"/api/deals/{deal_id}/move", json={"stage": stage, "position": position}
-    )
+    return client.patch(f"/api/deals/{deal_id}/move", json={"stage": stage, "position": position})
 
 
 def test_move_within_a_column_uses_the_index_after_removal(client, factory):
@@ -56,11 +54,11 @@ def test_move_within_a_column_uses_the_index_after_removal(client, factory):
 
 def test_move_across_columns_renumbers_both(client, factory):
     organization = factory.org()
-    a = factory.deal("A", organization_id=organization, position=1)
-    b = factory.deal("B", organization_id=organization, position=2)
+    factory.deal("A", organization_id=organization, position=1)
+    factory.deal("B", organization_id=organization, position=2)
     c = factory.deal("C", organization_id=organization, position=3)
-    q1 = factory.deal("Q1", organization_id=organization, stage="qualified", position=1)
-    q2 = factory.deal("Q2", organization_id=organization, stage="qualified", position=2)
+    factory.deal("Q1", organization_id=organization, stage="qualified", position=1)
+    factory.deal("Q2", organization_id=organization, stage="qualified", position=2)
 
     response = move(client, c, "qualified", 1)
     assert response.status_code == 200
@@ -86,9 +84,7 @@ def test_move_across_columns_renumbers_both(client, factory):
 def test_move_clamps_beyond_the_target_length(client, factory):
     organization = factory.org()
     deal = factory.deal("Only", organization_id=organization)
-    target = factory.deal(
-        "Target", organization_id=organization, stage="proposal", position=1
-    )
+    factory.deal("Target", organization_id=organization, stage="proposal", position=1)
     move(client, deal, "proposal", 100)
     assert names(client, "proposal") == ["Target", "Only"]
     assert positions(client, "proposal") == [1, 2]
@@ -142,7 +138,7 @@ def test_reorder_inside_won_keeps_manual_probability(client, factory, fixed_toda
         close_date="2026-06-01",
         position=1,
     )
-    other = factory.deal(
+    factory.deal(
         "Other",
         organization_id=organization,
         stage="won",
@@ -155,9 +151,7 @@ def test_reorder_inside_won_keeps_manual_probability(client, factory, fixed_toda
     assert refreshed["close_date"] == "2026-06-01"
 
 
-def test_move_between_closed_stages_stamps_and_leaves_date_on_exit(
-    client, factory, fixed_today
-):
+def test_move_between_closed_stages_stamps_and_leaves_date_on_exit(client, factory, fixed_today):
     organization = factory.org()
     won = factory.deal(
         "A win",
@@ -213,7 +207,7 @@ def test_move_updates_board_totals_immediately(client, factory):
 
 def test_keyboard_style_moves_work_without_a_pointer(client, factory):
     organization = factory.org()
-    first = factory.deal("First", organization_id=organization, position=1)
+    factory.deal("First", organization_id=organization, position=1)
     second = factory.deal("Second", organization_id=organization, position=2)
 
     assert move(client, second, "new", 0).status_code == 200

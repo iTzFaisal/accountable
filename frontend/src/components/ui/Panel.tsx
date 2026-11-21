@@ -40,9 +40,7 @@ export function Panel({
                 </span>
               ) : null}
             </h2>
-            {subtitle ? (
-              <p className="mt-0.5 text-[12px] text-ink-muted">{subtitle}</p>
-            ) : null}
+            {subtitle ? <p className="mt-0.5 text-[12px] text-ink-muted">{subtitle}</p> : null}
           </div>
           {action}
         </div>

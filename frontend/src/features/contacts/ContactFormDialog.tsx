@@ -5,12 +5,7 @@ import { z } from "zod";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 import type { Contact } from "../../api/types";
-import {
-  apiRequest,
-  errorMessage,
-  fieldErrors,
-  invalidateEverything,
-} from "../../api/client";
+import { apiRequest, errorMessage, fieldErrors, invalidateEverything } from "../../api/client";
 import { useAllOrganizations } from "../../api/hooks";
 import { Dialog } from "../../components/ui/Dialog";
 import { Button } from "../../components/ui/Button";
@@ -90,9 +85,7 @@ export function ContactFormDialog({
             email: "",
             phone: "",
             job_title: "",
-            organization_id: defaultOrganizationId
-              ? String(defaultOrganizationId)
-              : "",
+            organization_id: defaultOrganizationId ? String(defaultOrganizationId) : "",
             status: "lead",
           },
     );
@@ -105,9 +98,7 @@ export function ContactFormDialog({
       email: values.email || null,
       phone: values.phone || null,
       job_title: values.job_title || null,
-      organization_id: values.organization_id
-        ? Number(values.organization_id)
-        : null,
+      organization_id: values.organization_id ? Number(values.organization_id) : null,
       status: values.status,
     };
     try {
@@ -158,25 +149,11 @@ export function ContactFormDialog({
       }
     >
       <form id="contact-form" className="space-y-4" onSubmit={onSubmit} noValidate>
-        <FormField
-          label="Name"
-          htmlFor="contact-name"
-          error={errors.name?.message}
-          required
-        >
-          <Input
-            id="contact-name"
-            autoFocus
-            invalid={Boolean(errors.name)}
-            {...register("name")}
-          />
+        <FormField label="Name" htmlFor="contact-name" error={errors.name?.message} required>
+          <Input id="contact-name" invalid={Boolean(errors.name)} {...register("name")} />
         </FormField>
         <div className="grid grid-cols-2 gap-4">
-          <FormField
-            label="Email"
-            htmlFor="contact-email"
-            error={errors.email?.message}
-          >
+          <FormField label="Email" htmlFor="contact-email" error={errors.email?.message}>
             <Input
               id="contact-email"
               type="email"
@@ -184,23 +161,11 @@ export function ContactFormDialog({
               {...register("email")}
             />
           </FormField>
-          <FormField
-            label="Phone"
-            htmlFor="contact-phone"
-            error={errors.phone?.message}
-          >
-            <Input
-              id="contact-phone"
-              invalid={Boolean(errors.phone)}
-              {...register("phone")}
-            />
+          <FormField label="Phone" htmlFor="contact-phone" error={errors.phone?.message}>
+            <Input id="contact-phone" invalid={Boolean(errors.phone)} {...register("phone")} />
           </FormField>
         </div>
-        <FormField
-          label="Job title"
-          htmlFor="contact-job-title"
-          error={errors.job_title?.message}
-        >
+        <FormField label="Job title" htmlFor="contact-job-title" error={errors.job_title?.message}>
           <Input
             id="contact-job-title"
             invalid={Boolean(errors.job_title)}
@@ -226,11 +191,7 @@ export function ContactFormDialog({
               ))}
             </Select>
           </FormField>
-          <FormField
-            label="Status"
-            htmlFor="contact-status"
-            error={errors.status?.message}
-          >
+          <FormField label="Status" htmlFor="contact-status" error={errors.status?.message}>
             <Select id="contact-status" {...register("status")}>
               {CONTACT_STATUSES.map((status) => (
                 <option key={status.key} value={status.key}>

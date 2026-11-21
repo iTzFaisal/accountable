@@ -24,10 +24,7 @@ function defaultStatus(options: TableStateOptions): ContactStatusFilter {
   return options.defaultStatus ?? "all";
 }
 
-export function parseTableState(
-  params: URLSearchParams,
-  options: TableStateOptions,
-): TableState {
+export function parseTableState(params: URLSearchParams, options: TableStateOptions): TableState {
   const sort = params.get("sort");
   const dir = params.get("dir");
   const page = Number(params.get("page"));
@@ -67,10 +64,7 @@ export function withSearch(state: TableState, q: string): TableState {
   return { ...state, q, page: 1 };
 }
 
-export function withStatus(
-  state: TableState,
-  status: ContactStatusFilter,
-): TableState {
+export function withStatus(state: TableState, status: ContactStatusFilter): TableState {
   return { ...state, status, page: 1 };
 }
 

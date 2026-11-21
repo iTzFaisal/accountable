@@ -63,11 +63,7 @@ export function CardMenu({
             Delete
           </DropdownMenu.Item>
           <DropdownMenu.Separator className="my-1 h-px bg-line" />
-          <DropdownMenu.Item
-            onSelect={onMoveUp}
-            disabled={index <= 0}
-            className={itemClass}
-          >
+          <DropdownMenu.Item onSelect={onMoveUp} disabled={index <= 0} className={itemClass}>
             <ArrowUp aria-hidden="true" className="h-3.5 w-3.5" />
             Move up
           </DropdownMenu.Item>

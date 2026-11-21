@@ -26,11 +26,13 @@ npm test
 
 This runs, in order and stops on the first failure:
 
-1. Backend unit tests with pytest (80 tests)
-2. Frontend unit and component tests with Vitest and Testing Library (74 tests)
+1. Backend unit tests with pytest and pytest-cov (80 tests, 96% of `app`)
+2. Frontend unit and component tests with Vitest, Testing Library and V8 coverage (141 tests, 94% statements/lines, 88% branches, 87% functions)
 3. End-to-end tests with Playwright in the installed Google Chrome (24 tests)
 
 Every suite uses its own database and ports `8001` and `5174`, so tests never read or write `data/accountable.db` and do not need anything else running. Playwright starts both servers itself, seeds a temporary database, uses one worker, and fails a test on a JavaScript console error or any request that leaves localhost.
+
+Both unit layers enforce an 80% coverage floor.
 
 Run one layer directly:
 
@@ -39,6 +41,16 @@ npm run test:backend
 npm run test:frontend
 npm run test:e2e
 ```
+
+## Check it
+
+```sh
+npm run check
+```
+
+`npm run check` runs Prettier and ESLint (recommended TypeScript, React Hooks and accessibility rules, complexity 15) for the frontend; ruff format and ruff check (complexity 15) for the backend; `tsc` and `ty`; gitleaks across the repo, with the git-ignored `.env` allowed; then `npm test`. Every gate runs even when an earlier one fails, and the command exits non-zero if any failed.
+
+`npm run check:quick` is the same without the end-to-end tests. `npm run format` fixes Prettier and ruff formatting. gitleaks must be installed on the machine.
 
 ## What is where
 
@@ -50,6 +62,7 @@ npm run test:e2e
 - `frontend/src/components/`: the shell, UI primitives, tables, charts and timeline.
 - `frontend/src/lib/`: money, dates, stages, URL table state, delete copy and follow-up grouping.
 - `e2e/`: the browser journeys, plus the console-error and external-request guards.
+- `scripts/check.mjs`, `frontend/eslint.config.js`, `frontend/.prettierrc.json`, `pyproject.toml` and `.gitleaks.toml`: the quality gates, complexity limits, coverage thresholds and the `.env` allowlist.
 - `docs/mockups/02-signal.html`: the chosen Signal composition the dashboard and pipeline follow.
 
 ## Known limits
@@ -63,6 +76,7 @@ npm run test:e2e
 
 ## Checks done
 
+- `npm run check` green on 2026-11-21: Prettier, ESLint, ruff format, ruff check, `tsc`, `ty`, gitleaks and `npm test` all passed; 80 backend and 141 frontend unit tests, 24 end-to-end tests, coverage above 80% in both unit layers.
 - Signal parity pass on 2026-11-20: the dashboard and pipeline were compared side by side with `docs/mockups/02-signal.html` at 1024 px and 1880 px. The hero dividers and overlap, chart marks and latest-month callout, bar widths, funnel bars, follow-up count, activity links, pipeline stage headers, column totals and card radii were brought into line.
 - `npm test` green on 2026-11-20: 80 backend, 74 frontend, 24 end-to-end tests.
 - Manual pass in Chrome at 1024 px and 1280 px: every section and action used, dialogs submitted and cancelled, drag-and-drop, keyboard moves and follow-ups tried, browser console clean.

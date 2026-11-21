@@ -138,7 +138,8 @@ Sign-in and user accounts; more than one user; a shared server; an audit trail o
 - **Q3** The dashboard has a line chart, a bar chart and a pipeline visual that render at laptop widths.
 - **Q4** No errors appear in the browser console during normal use.
 - **Q5** Before a change is done, the app is used end to end in Chrome, every section and action, by eye.
-- **Q6** `npm test` runs backend unit tests, frontend unit tests and Playwright end-to-end tests, and fails if any fail. Tests use their own database.
+- **Q6** `npm test` runs backend unit tests, frontend unit tests and Playwright end-to-end tests, and fails if any fail or if unit-test coverage is below 80%. Tests use their own database.
+- **Q7** `npm run check` runs every quality gate and fails if any fails: Prettier and ESLint with the recommended TypeScript, React Hooks and accessibility rules, ruff format and ruff check, `tsc`, `ty`, gitleaks, and `npm test`. ESLint and ruff reject any function with a cyclomatic complexity above 15. `npm run check:quick` omits the end-to-end tests, and `npm run format` fixes formatting.
 
 ## 3. Design
 
@@ -167,6 +168,8 @@ SQLite  data/accountable.db
 **Frontend libraries.** React Router for routes, TanStack Query for server state, TanStack Table for tables in manual mode, React Hook Form with Zod for forms, Radix Dialog, Select and Dropdown Menu for accessible overlays, dnd-kit for the board, Recharts for charts, date-fns for dates, Lucide for icons, Sonner for toasts, and Tailwind CSS v4 with the brand tokens. Fonts are local files, not a CDN.
 
 **Backend libraries.** FastAPI, Pydantic v2, SQLAlchemy Core, uvicorn and pytest. `pyproject.toml` and `uv.lock` sit at the repo root; `.python-version` pins 3.12.
+
+**Quality tooling.** Prettier and ESLint with typescript-eslint, React Hooks and jsx-a11y for the frontend; ruff, ty and pytest-cov for the backend; Vitest coverage for the frontend; Playwright for the end-to-end tests; gitleaks for secrets. The root `npm run check` script runs them together.
 
 The root `package.json` holds the scripts and a `frontend` workspace, and declares Node 24 or later. Python dependencies live in the root `pyproject.toml` and `uv.lock`.
 
@@ -199,10 +202,13 @@ data/                the SQLite file, gitignored
 | Command | What it does |
 |---|---|
 | `npm run dev` | Backend on 8000 and Vite on 5173, both watching |
-| `npm test` | Backend tests, frontend tests, then Playwright; fails on any failure |
+| `npm test` | Backend tests, frontend tests, then Playwright; fails on any failure or coverage below 80% |
+| `npm run check` | Formatting, lint, complexity, types, secrets and `npm test`, with every gate's result |
+| `npm run check:quick` | The same checks without the Playwright end-to-end tests |
+| `npm run format` | Prettier for the frontend and ruff format for the backend |
 | `npm run seed` | Drops the schema, recreates it, seeds sample data, prints counts |
 
-`npm test` sets `ACCOUNTABLE_DB_PATH` to a temporary file and uses ports 8001 and 5174, so it never touches `data/accountable.db`. Run `npm run seed` with the app stopped, then start it again.
+`npm test` sets `ACCOUNTABLE_DB_PATH` to a temporary file and uses ports 8001 and 5174, so it never touches `data/accountable.db`. Run `npm run seed` with the app stopped, then start it again. `npm run check` needs gitleaks on the machine; it scans the whole repo and allows the git-ignored `.env`.
 
 ### 3.2 Data model
 
@@ -939,6 +945,10 @@ Startup seeds only when the `organizations` table was absent before schema creat
 - Keyboard smoke test: tab to the nav, open a dialog, submit a form, close with Esc. Focus is always visible.
 
 `npm test` runs the three layers in order and fails on the first failure. Playwright uses one worker, a temp database and its own ports, and starts both servers itself. Tests never read or write the user's database.
+
+Unit-test coverage has an 80% floor. pytest-cov measures the backend's `app` package; Vitest coverage measures `src/` with 80% thresholds for statements, branches, functions and lines.
+
+`npm run check` runs Prettier's check and ESLint for the frontend, ruff format and ruff check for the backend, `tsc`, `ty`, gitleaks, then `npm test`. ESLint uses the recommended TypeScript, React Hooks and accessibility rules; both linters limit cyclomatic complexity to 15. Every gate runs even if an earlier one fails, and the command exits non-zero if any failed. `npm run check:quick` is the same without the Playwright layer, and `npm run format` fixes Prettier and ruff formatting.
 
 ### 3.11 Decisions and assumptions
 

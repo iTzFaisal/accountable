@@ -19,13 +19,7 @@ const ACTIVITY_VERB = {
   email: "Email logged on",
 } as const;
 
-export function RecentActivity({
-  items,
-  now,
-}: {
-  items: DashboardRecent[];
-  now: string;
-}) {
+export function RecentActivity({ items, now }: { items: DashboardRecent[]; now: string }) {
   return (
     <Panel
       title="Recent activity"
@@ -41,16 +35,13 @@ export function RecentActivity({
         <ul>
           {items.map((item) => {
             const style =
-              item.kind === "stage_change"
-                ? ACTIVITY_ICON.stage_change
-                : ACTIVITY_ICON[item.type];
+              item.kind === "stage_change" ? ACTIVITY_ICON.stage_change : ACTIVITY_ICON[item.type];
             const Icon = style.icon;
             const path =
               item.subject.type === "contact"
                 ? `/contacts/${item.subject.id}`
                 : `/deals/${item.subject.id}`;
-            const timestamp =
-              item.kind === "activity" ? item.occurred_at : item.changed_at;
+            const timestamp = item.kind === "activity" ? item.occurred_at : item.changed_at;
             return (
               <li
                 key={`${item.kind}-${item.id}`}
@@ -69,19 +60,13 @@ export function RecentActivity({
                     {item.kind === "activity" ? (
                       <>
                         {ACTIVITY_VERB[item.type]}{" "}
-                        <Link
-                          to={path}
-                          className="font-semibold text-info-text hover:underline"
-                        >
+                        <Link to={path} className="font-semibold text-info-text hover:underline">
                           {item.subject.name}
                         </Link>
                       </>
                     ) : (
                       <>
-                        <Link
-                          to={path}
-                          className="font-semibold text-info-text hover:underline"
-                        >
+                        <Link to={path} className="font-semibold text-info-text hover:underline">
                           {item.subject.name}
                         </Link>{" "}
                         {item.title.replace(/^Moved /, "moved ")}

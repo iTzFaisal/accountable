@@ -5,7 +5,7 @@ from __future__ import annotations
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import APIRouter, FastAPI
+from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
@@ -58,9 +58,7 @@ def create_app(
     app.state.clock = resolved_clock
 
     @app.exception_handler(RequestValidationError)
-    async def validation_handler(
-        _request, exc: RequestValidationError
-    ) -> JSONResponse:
+    async def validation_handler(_request, exc: RequestValidationError) -> JSONResponse:
         details = [
             {
                 "loc": [str(part) for part in error.get("loc", ())],

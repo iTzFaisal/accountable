@@ -205,9 +205,7 @@ def _add_months(first_of_month: date, months: int) -> date:
 def _month_date(today: date, months_ago: int, day: int = 12) -> date:
     first = today.replace(day=1)
     target = _add_months(first, -months_ago)
-    last_day = (
-        _add_months(target, 1) - timedelta(days=1)
-    ).day
+    last_day = (_add_months(target, 1) - timedelta(days=1)).day
     return target.replace(day=min(day, last_day))
 
 
@@ -266,20 +264,22 @@ def _timeline_for(stage: str) -> list[str]:
 
 def build_seed(now: datetime) -> dict[str, list[dict[str, Any]]]:
     """Build every row without touching the database. Deterministic per ``now``."""
-    rng = random.Random(SEED)
     today = now.date()
-    rows: dict[str, list[dict[str, Any]]] = {
-        "organizations": [],
-        "contacts": [],
-        "deals": [],
-        "activities": [],
-        "stage_changes": [],
+    deals = _deal_rows(now, today)
+    return {
+        "organizations": _organization_rows(now),
+        "contacts": _contact_rows(now),
+        "deals": deals,
+        "activities": _activity_rows(now, today),
+        "stage_changes": _stage_change_rows(now, deals),
     }
 
-    # Organizations -------------------------------------------------------
+
+def _organization_rows(now: datetime) -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = []
     for index, (name, industry, domain, notes) in enumerate(ORGANIZATIONS):
         created = now - timedelta(days=420 - index * 7, hours=3)
-        rows["organizations"].append(
+        rows.append(
             {
                 "name": name,
                 "website": f"https://{domain}" if domain else None,
@@ -289,14 +289,15 @@ def build_seed(now: datetime) -> dict[str, list[dict[str, Any]]]:
                 "updated_at": _iso(created + timedelta(days=30)),
             }
         )
+    return rows
 
-    # Contacts ------------------------------------------------------------
+
+def _contact_rows(now: datetime) -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = []
     for index, (name, local, job_title, org_index, status) in enumerate(CONTACTS):
-        domain = (
-            ORGANIZATIONS[org_index - 1][2] if org_index is not None else "example.com"
-        )
+        domain = ORGANIZATIONS[org_index - 1][2] if org_index is not None else "example.com"
         created = now - timedelta(days=380 - index * 5, hours=5)
-        rows["contacts"].append(
+        rows.append(
             {
                 "name": name,
                 "email": f"{local}@{domain}",
@@ -308,17 +309,21 @@ def build_seed(now: datetime) -> dict[str, list[dict[str, Any]]]:
                 "updated_at": _iso(created + timedelta(days=14)),
             }
         )
+    return rows
 
-    contact_id = {name: position + 1 for position, (name, *_) in enumerate(CONTACTS)}
-    org_id = {entry[0]: position + 1 for position, entry in enumerate(ORGANIZATIONS)}
 
-    # Deals ---------------------------------------------------------------
+def _contact_ids() -> dict[str, int]:
+    return {name: position + 1 for position, (name, *_) in enumerate(CONTACTS)}
+
+
+def _deal_rows(now: datetime, today: date) -> list[dict[str, Any]]:
+    contact_id = _contact_ids()
     stage_positions: dict[str, int] = {stage: 0 for stage in STAGE_ORDER}
     closed_by_date: dict[str, list[dict[str, Any]]] = {"won": [], "lost": []}
+    rows: list[dict[str, Any]] = []
 
-    for index, (name, org_index, main_name, stage, value_cents, spec) in enumerate(
-        DEALS
-    ):
+    for name, org_index, main_name, stage, value_cents, spec in DEALS:
+        close = _close_date(spec, today)
         if stage in ("won", "lost"):
             closed_by_date[stage].append(
                 {
@@ -327,117 +332,137 @@ def build_seed(now: datetime) -> dict[str, list[dict[str, Any]]]:
                     "main_name": main_name,
                     "stage": stage,
                     "value_cents": value_cents,
-                    "close_date": _close_date(spec, today),
+                    "close_date": close,
                 }
             )
             continue
         stage_positions[stage] += 1
-        close = _close_date(spec, today)
-        created = now - timedelta(days=150, hours=2)
-        rows["deals"].append(
+        rows.append(
             {
                 "name": name,
                 "organization_id": org_index,
-                "main_contact_id": (
-                    contact_id[main_name] if main_name is not None else None
-                ),
+                "main_contact_id": contact_id[main_name] if main_name is not None else None,
                 "stage": stage,
                 "value_cents": value_cents,
                 "probability": STAGE_DEFAULT[stage],
                 "close_date": _date_label(close),
                 "position": stage_positions[stage],
-                "created_at": _iso(created),
+                "created_at": _iso(now - timedelta(days=150, hours=2)),
                 "updated_at": _iso(now - timedelta(days=3, hours=1)),
             }
         )
 
-    # Closed columns: newest close date first, then position 1..n.
     for stage in ("won", "lost"):
-        ordered = sorted(
-            closed_by_date[stage],
-            key=lambda entry: entry["close_date"],
-            reverse=True,
-        )
-        for position, entry in enumerate(ordered, start=1):
-            close = entry["close_date"]
-            close_dt = datetime.combine(close, time(12, 0))
-            created_dt = close_dt - timedelta(days=140)
-            rows["deals"].append(
-                {
-                    "name": entry["name"],
-                    "organization_id": entry["org_index"],
-                    "main_contact_id": (
-                        contact_id[entry["main_name"]]
-                        if entry["main_name"] is not None
-                        else None
-                    ),
-                    "stage": stage,
-                    "value_cents": entry["value_cents"],
-                    "probability": STAGE_DEFAULT[stage],
-                    "close_date": _date_label(close),
-                    "position": position,
-                    "created_at": _iso(created_dt),
-                    "updated_at": _iso(close_dt),
-                }
-            )
+        rows.extend(_closed_deal_rows(stage, closed_by_date[stage], contact_id))
 
     # Reorder deal rows into a stable, readable order by stage then position.
-    rows["deals"].sort(
-        key=lambda row: (
-            STAGE_ORDER.index(row["stage"]),
-            row["position"],
+    rows.sort(key=lambda row: (STAGE_ORDER.index(row["stage"]), row["position"]))
+    return rows
+
+
+def _closed_deal_rows(
+    stage: str, entries: list[dict[str, Any]], contact_id: dict[str, int]
+) -> list[dict[str, Any]]:
+    ordered = sorted(entries, key=lambda entry: entry["close_date"], reverse=True)
+    rows: list[dict[str, Any]] = []
+    for position, entry in enumerate(ordered, start=1):
+        close_dt = datetime.combine(entry["close_date"], time(12, 0))
+        rows.append(
+            {
+                "name": entry["name"],
+                "organization_id": entry["org_index"],
+                "main_contact_id": (
+                    contact_id[entry["main_name"]] if entry["main_name"] is not None else None
+                ),
+                "stage": stage,
+                "value_cents": entry["value_cents"],
+                "probability": STAGE_DEFAULT[stage],
+                "close_date": _date_label(entry["close_date"]),
+                "position": position,
+                "created_at": _iso(close_dt - timedelta(days=140)),
+                "updated_at": _iso(close_dt),
+            }
         )
-    )
-    deal_id = {row["name"]: position + 1 for position, row in enumerate(rows["deals"])}
-    deal_by_name = {row["name"]: row for row in rows["deals"]}
+    return rows
 
-    # Stage changes -------------------------------------------------------
+
+def _stage_change_moments(now: datetime, name: str, row: dict[str, Any]) -> list[datetime]:
+    path = _timeline_for(row["stage"])
+    if not path:
+        return []
+    if row["stage"] in ("won", "lost"):
+        close_dt = datetime.combine(date.fromisoformat(row["close_date"]), time(15, 30))
+        offsets = [60, 2] if len(path) == 2 else [90, 45, 2]
+        return [close_dt - timedelta(days=offset) for offset in offsets]
+
+    offsets = {1: [80], 2: [100, 40]}.get(len(path), [120, 70, 20])
+    moments = [now - timedelta(days=offset, hours=2) for offset in offsets]
     recent_open = {"Contract renewal": 1, "Analytics suite": 2}
-    for name in [row["name"] for row in rows["deals"]]:
-        row = deal_by_name[name]
-        stage = row["stage"]
-        path = _timeline_for(stage)
-        if not path:
-            continue
-        if stage in ("won", "lost"):
-            close_dt = datetime.combine(
-                date.fromisoformat(row["close_date"]), time(15, 30)
-            )
-            if len(path) == 2:
-                offsets = [60, 2]
-            else:
-                offsets = [90, 45, 2]
-            moments = [close_dt - timedelta(days=offset) for offset in offsets]
-        else:
-            if len(path) == 1:
-                offsets = [80]
-            elif len(path) == 2:
-                offsets = [100, 40]
-            else:
-                offsets = [120, 70, 20]
-            moments = [now - timedelta(days=offset, hours=2) for offset in offsets]
-            if name in recent_open:
-                moments[-1] = now - timedelta(days=recent_open[name])
+    if name in recent_open:
+        moments[-1] = now - timedelta(days=recent_open[name])
+    return moments
 
+
+def _stage_change_rows(now: datetime, deals: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    deal_id = {row["name"]: position + 1 for position, row in enumerate(deals)}
+    rows: list[dict[str, Any]] = []
+    for row in deals:
+        path = _timeline_for(row["stage"])
+        moments = _stage_change_moments(now, row["name"], row)
         from_stage = "new"
         for to_stage, changed_at in zip(path, moments, strict=True):
-            rows["stage_changes"].append(
+            rows.append(
                 {
-                    "deal_id": deal_id[name],
+                    "deal_id": deal_id[row["name"]],
                     "from_stage": from_stage,
                     "to_stage": to_stage,
                     "changed_at": _iso(changed_at),
                 }
             )
             from_stage = to_stage
+    return rows
 
-    # Activities ----------------------------------------------------------
+
+def _activity_moment(
+    now: datetime, today: date, index: int, spec: tuple[str, int] | None
+) -> tuple[datetime, date | None, int]:
+    if index < 4:
+        moment = max(
+            now - timedelta(minutes=20 * (index + 1)),
+            datetime.combine(today, time(0, 0)) + timedelta(minutes=index),
+        )
+        return moment, None, 0
+
+    if spec is None:
+        moment = now - timedelta(days=5 + (index * 7) % 55, hours=(index * 3) % 9)
+        return moment, None, 0
+
+    kind, value = spec
+    if kind == "overdue":
+        follow_up_date = today - timedelta(days=value)
+        done = 0
+    elif kind == "done":
+        follow_up_date = today - timedelta(days=value)
+        done = 1
+    else:
+        follow_up_date = today + timedelta(days=value)
+        done = 0
+    candidate = datetime.combine(
+        follow_up_date - timedelta(days=2),
+        time(9 + (index % 8), (index * 7) % 60),
+    )
+    moment = min(candidate, now - timedelta(days=1))
+    return moment, follow_up_date, done
+
+
+def _activity_rows(now: datetime, today: date) -> list[dict[str, Any]]:
+    rng = random.Random(SEED)
     types = ["note"] * 30 + ["call"] * 22 + ["email"] * 18
     rng.shuffle(types)
 
     contact_ids = list(range(1, len(CONTACTS) + 1))
     deal_ids = list(range(1, len(DEALS) + 1))
-    parents: list[dict[str, int]] = []
+    parents: list[dict[str, int | None]] = []
     for _ in range(30):
         parents.append({"contact_id": rng.choice(contact_ids), "deal_id": None})
     for _ in range(40):
@@ -449,58 +474,54 @@ def build_seed(now: datetime) -> dict[str, list[dict[str, Any]]]:
     follow_specs += [("upcoming", days) for days in (0, 0, 1, 2, 3, 4, 5, 6, 7)]
     follow_specs += [("day8", 8)]
     follow_specs += [("later", days) for days in (9, 12, 20, 30, 45, 60)]
-    follow_specs += [("done", days) for days in (10, 14, 18, 21, 25, 30, 33, 38, 42, 47, 52, 57, 61, 66, 70, 75, 80, 88, 95, 105)]
+    follow_specs += [
+        ("done", days)
+        for days in (
+            10,
+            14,
+            18,
+            21,
+            25,
+            30,
+            33,
+            38,
+            42,
+            47,
+            52,
+            57,
+            61,
+            66,
+            70,
+            75,
+            80,
+            88,
+            95,
+            105,
+        )
+    ]
     rng.shuffle(follow_specs)
     follow_indices = set(rng.sample(range(4, 70), len(follow_specs)))
     follow_iter = iter(follow_specs)
     follow_by_index = {index: next(follow_iter) for index in sorted(follow_indices)}
 
+    rows: list[dict[str, Any]] = []
     for index in range(70):
-        spec = follow_by_index.get(index)
-        follow_up_date: date | None = None
-        done = 0
-        if index < 4:
-            moment = max(
-                now - timedelta(minutes=20 * (index + 1)),
-                datetime.combine(today, time(0, 0)) + timedelta(minutes=index),
-            )
-        elif spec is not None:
-            kind, value = spec
-            if kind == "overdue":
-                follow_up_date = today - timedelta(days=value)
-            elif kind in ("upcoming", "day8", "later"):
-                follow_up_date = today + timedelta(days=value)
-            else:  # done
-                follow_up_date = today - timedelta(days=value)
-                done = 1
-            candidate = datetime.combine(
-                follow_up_date - timedelta(days=2),
-                time(9 + (index % 8), (index * 7) % 60),
-            )
-            moment = min(candidate, now - timedelta(days=1))
-            if moment >= now:
-                moment = now - timedelta(days=1)
-        else:
-            moment = now - timedelta(
-                days=5 + (index * 7) % 55, hours=(index * 3) % 9
-            )
-
+        moment, follow_up_date, done = _activity_moment(
+            now, today, index, follow_by_index.get(index)
+        )
         occurred = _iso(moment)
-        rows["activities"].append(
+        rows.append(
             {
                 "type": types[index],
                 **parents[index],
                 "description": DESCRIPTIONS[index % len(DESCRIPTIONS)],
                 "occurred_at": occurred,
-                "follow_up_date": (
-                    _date_label(follow_up_date) if follow_up_date else None
-                ),
+                "follow_up_date": (_date_label(follow_up_date) if follow_up_date else None),
                 "follow_up_done": done,
                 "created_at": occurred,
                 "updated_at": occurred,
             }
         )
-
     return rows
 
 

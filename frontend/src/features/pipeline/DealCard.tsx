@@ -49,9 +49,7 @@ export function DealCardView({
       </div>
       <div className="mt-2.5 flex items-center gap-1.5 border-t border-line pt-2 text-[11px] text-ink-muted">
         <User aria-hidden="true" className="h-3 w-3" />
-        <span className="truncate">
-          {deal.main_contact?.name ?? "No main contact"}
-        </span>
+        <span className="truncate">{deal.main_contact?.name ?? "No main contact"}</span>
       </div>
     </article>
   );
@@ -78,14 +76,7 @@ export function SortableDealCard({
   onMoveDown: () => void;
   onMoveToStage: (stage: StageKey) => void;
 }) {
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    transform,
-    transition,
-    isDragging,
-  } = useSortable({
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: `deal-${deal.id}`,
     data: { type: "card", stage: deal.stage, index, dealId: deal.id },
   });

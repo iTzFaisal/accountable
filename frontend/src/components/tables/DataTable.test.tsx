@@ -89,9 +89,7 @@ describe("Pagination", () => {
     await user.click(screen.getByRole("button", { name: /next/i }));
     expect(onPage).toHaveBeenCalledWith(2);
 
-    rerender(
-      <Pagination page={3} pages={3} total={45} pageSize={20} onPage={onPage} />,
-    );
+    rerender(<Pagination page={3} pages={3} total={45} pageSize={20} onPage={onPage} />);
     expect(screen.getByText(/Showing/)).toHaveTextContent("Showing 41–45 of 45");
     expect(screen.getByRole("button", { name: /next/i })).toBeDisabled();
   });
@@ -102,10 +100,7 @@ describe("StatusFilter", () => {
     const onChange = vi.fn();
     const user = userEvent.setup();
     render(<StatusFilter value="all" onChange={onChange} />);
-    expect(screen.getByRole("button", { name: "All" })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
+    expect(screen.getByRole("button", { name: "All" })).toHaveAttribute("aria-pressed", "true");
     await user.click(screen.getByRole("button", { name: "Customer" }));
     expect(onChange).toHaveBeenCalledWith("customer");
   });

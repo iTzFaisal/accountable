@@ -14,6 +14,9 @@ dependencies = [
 dev = [
     "httpx>=0.27.0",
     "pytest>=8.3.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.6",
+    "ty>=0.0.107",
 ]
 
 [tool.pytest.ini_options]
@@ -23,6 +26,22 @@ addopts = "-q"
 filterwarnings = [
     "ignore::DeprecationWarning",
 ]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["B", "C901", "E", "F", "I", "SIM", "UP"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 15
+
+[tool.coverage.run]
+source = ["app"]
+
+[tool.coverage.report]
+fail_under = 80
 
 [tool.uv]
 package = false

@@ -41,9 +41,7 @@ describe("Timeline", () => {
     expect(screen.getByRole("heading", { name: "Today" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Yesterday" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "10 November 2026" })).toBeInTheDocument();
-    expect(
-      screen.getByText("Moved from Proposal to Negotiation"),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Moved from Proposal to Negotiation")).toBeInTheDocument();
   });
 
   it("offers Edit and Delete on activities but not stage changes", async () => {

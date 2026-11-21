@@ -43,9 +43,7 @@ function FollowUpRow({
         className="mt-1 h-4 w-4 shrink-0 rounded border-control-line accent-primary"
       />
       <div className="min-w-0 flex-1">
-        <p className="line-clamp-2 text-[13px] leading-5 text-ink">
-          {followUp.description}
-        </p>
+        <p className="line-clamp-2 text-[13px] leading-5 text-ink">{followUp.description}</p>
         <p className="mt-0.5 text-[12px] text-ink-muted">
           <SubjectLink followUp={followUp} />
         </p>

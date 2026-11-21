@@ -43,9 +43,7 @@ export function BarChart({ months }: { months: DashboardMonth[] }) {
       rows={rows}
       empty={
         total === 0 ? (
-          <p className="py-16 text-center text-[13px] text-ink-muted">
-            No deals won yet.
-          </p>
+          <p className="py-16 text-center text-[13px] text-ink-muted">No deals won yet.</p>
         ) : undefined
       }
     >
@@ -68,7 +66,14 @@ export function BarChart({ months }: { months: DashboardMonth[] }) {
               tick={{ fill: "#4E6A75", fontSize: 11, fontFamily: "JetBrains Mono" }}
             />
             <Tooltip content={<ChartTooltip />} cursor={{ fill: "rgba(7,59,76,0.04)" }} />
-            <Bar dataKey="deals_won" name="Deals won" fill="#118AB2" radius={[4, 4, 0, 0]} maxBarSize={44} isAnimationActive={false} />
+            <Bar
+              dataKey="deals_won"
+              name="Deals won"
+              fill="#118AB2"
+              radius={[4, 4, 0, 0]}
+              maxBarSize={44}
+              isAnimationActive={false}
+            />
           </RechartsBarChart>
         </ResponsiveContainer>
       </div>
@@ -115,4 +120,3 @@ export function RevenueTooltip({
     </div>
   );
 }
-

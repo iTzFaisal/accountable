@@ -15,9 +15,7 @@ export function PageHeader({
 }) {
   return (
     <header className="mb-6">
-      {breadcrumb ? (
-        <div className="mb-2 text-[13px] text-ink-muted">{breadcrumb}</div>
-      ) : null}
+      {breadcrumb ? <div className="mb-2 text-[13px] text-ink-muted">{breadcrumb}</div> : null}
       <div className="flex items-end justify-between gap-6">
         <div>
           <div className="flex flex-wrap items-center gap-3">
@@ -25,9 +23,7 @@ export function PageHeader({
             {titleAdornment}
           </div>
           {tagline ? (
-            <p className="serif mt-1.5 text-[20px] leading-[1.3] text-ink-muted">
-              {tagline}
-            </p>
+            <p className="serif mt-1.5 text-[20px] leading-[1.3] text-ink-muted">{tagline}</p>
           ) : null}
         </div>
         {actions ? <div className="flex items-center gap-3 pb-1">{actions}</div> : null}

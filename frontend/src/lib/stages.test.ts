@@ -55,11 +55,7 @@ describe("stages", () => {
 
 describe("contact statuses", () => {
   it("has the three statuses and badge styles", () => {
-    expect(CONTACT_STATUSES.map((status) => status.key)).toEqual([
-      "lead",
-      "qualified",
-      "customer",
-    ]);
+    expect(CONTACT_STATUSES.map((status) => status.key)).toEqual(["lead", "qualified", "customer"]);
     expect(statusBadgeClass("customer")).toContain("text-primary-text");
     expect(statusBadgeClass("lead")).toContain("text-info-text");
   });

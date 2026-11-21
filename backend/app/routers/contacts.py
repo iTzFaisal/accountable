@@ -1,9 +1,8 @@
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, Query, Request, Response
-from sqlalchemy.engine import Connection
+from fastapi import APIRouter, Query, Request, Response
 
-from ..db import connection_dependency
+from ..db import ConnectionDep
 from ..models import ActivityCreate, ContactCreate, ContactPatch
 from ..services import activities as activity_service
 from ..services import contacts as service
@@ -13,7 +12,7 @@ router = APIRouter(prefix="/contacts", tags=["contacts"])
 
 @router.get("")
 def list_contacts(
-    connection: Connection = Depends(connection_dependency),
+    connection: ConnectionDep,
     q: str | None = None,
     status: str | None = None,
     sort: str | None = None,
@@ -27,7 +26,7 @@ def list_contacts(
 def create_contact(
     payload: ContactCreate,
     request: Request,
-    connection: Connection = Depends(connection_dependency),
+    connection: ConnectionDep,
 ) -> dict:
     with connection.begin():
         return service.create_contact(
@@ -39,11 +38,9 @@ def create_contact(
 def get_contact(
     contact_id: int,
     request: Request,
-    connection: Connection = Depends(connection_dependency),
+    connection: ConnectionDep,
 ) -> dict:
-    return service.contact_detail(
-        connection, contact_id, request.app.state.clock.today()
-    )
+    return service.contact_detail(connection, contact_id, request.app.state.clock.today())
 
 
 @router.patch("/{contact_id}")
@@ -51,7 +48,7 @@ def patch_contact(
     contact_id: int,
     payload: ContactPatch,
     request: Request,
-    connection: Connection = Depends(connection_dependency),
+    connection: ConnectionDep,
 ) -> dict:
     with connection.begin():
         return service.patch_contact(
@@ -63,16 +60,12 @@ def patch_contact(
 
 
 @router.get("/{contact_id}/deletion")
-def preview_contact_deletion(
-    contact_id: int, connection: Connection = Depends(connection_dependency)
-) -> dict:
+def preview_contact_deletion(contact_id: int, connection: ConnectionDep) -> dict:
     return service.contact_deletion_preview(connection, contact_id)
 
 
 @router.delete("/{contact_id}", status_code=204)
-def delete_contact(
-    contact_id: int, connection: Connection = Depends(connection_dependency)
-) -> Response:
+def delete_contact(contact_id: int, connection: ConnectionDep) -> Response:
     with connection.begin():
         service.delete_contact(connection, contact_id)
     return Response(status_code=204)
@@ -83,7 +76,7 @@ def log_contact_activity(
     contact_id: int,
     payload: ActivityCreate,
     request: Request,
-    connection: Connection = Depends(connection_dependency),
+    connection: ConnectionDep,
 ) -> dict:
     with connection.begin():
         service.fetch_contact(connection, contact_id)

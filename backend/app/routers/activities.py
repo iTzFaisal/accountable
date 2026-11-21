@@ -1,9 +1,8 @@
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, Request, Response
-from sqlalchemy.engine import Connection
+from fastapi import APIRouter, Request, Response
 
-from ..db import connection_dependency
+from ..db import ConnectionDep
 from ..models import ActivityPatch
 from ..services import activities as service
 
@@ -15,7 +14,7 @@ def patch_activity(
     activity_id: int,
     payload: ActivityPatch,
     request: Request,
-    connection: Connection = Depends(connection_dependency),
+    connection: ConnectionDep,
 ) -> dict:
     with connection.begin():
         return service.patch_activity(
@@ -27,9 +26,7 @@ def patch_activity(
 
 
 @router.delete("/{activity_id}", status_code=204)
-def delete_activity(
-    activity_id: int, connection: Connection = Depends(connection_dependency)
-) -> Response:
+def delete_activity(activity_id: int, connection: ConnectionDep) -> Response:
     with connection.begin():
         service.delete_activity(connection, activity_id)
     return Response(status_code=204)

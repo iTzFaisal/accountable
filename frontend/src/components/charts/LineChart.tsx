@@ -35,9 +35,7 @@ export function LineChart({ months }: { months: DashboardMonth[] }) {
       stat={
         <div className="text-right">
           <span className="block text-[10.5px] text-ink-muted">Total won</span>
-          <strong className="mono block text-[15px] font-medium">
-            {formatMoney(total)}
-          </strong>
+          <strong className="mono block text-[15px] font-medium">{formatMoney(total)}</strong>
         </div>
       }
       summary={revenueSummary(months)}
@@ -46,9 +44,7 @@ export function LineChart({ months }: { months: DashboardMonth[] }) {
       rows={rows}
       empty={
         total === 0 ? (
-          <p className="py-16 text-center text-[13px] text-ink-muted">
-            No revenue won yet.
-          </p>
+          <p className="py-16 text-center text-[13px] text-ink-muted">No revenue won yet.</p>
         ) : undefined
       }
     >

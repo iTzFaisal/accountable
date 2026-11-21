@@ -9,6 +9,7 @@ from fastapi import HTTPException
 from sqlalchemy import delete, func, select, update
 from sqlalchemy.engine import Connection
 
+from ..db import inserted_id
 from ..schema import activities, contacts, deals, organizations
 from .deals import DEAL_SELECT, deal_from_row
 from .list_query import paged_envelope, search_clause
@@ -58,8 +59,10 @@ def list_contacts(
     page: int | None,
 ) -> dict[str, Any]:
     statement = CONTACT_SELECT
-    count_statement = select(func.count()).select_from(contacts).outerjoin(
-        organizations, contacts.c.organization_id == organizations.c.id
+    count_statement = (
+        select(func.count())
+        .select_from(contacts)
+        .outerjoin(organizations, contacts.c.organization_id == organizations.c.id)
     )
 
     clause = search_clause(
@@ -87,9 +90,7 @@ def list_contacts(
         ordering = ordering.nulls_last()
     statement = statement.order_by(ordering, contacts.c.id.asc())
 
-    return paged_envelope(
-        connection, statement, count_statement, page, contact_payload
-    )
+    return paged_envelope(connection, statement, count_statement, page, contact_payload)
 
 
 def fetch_contact(connection: Connection, contact_id: int) -> dict[str, Any]:
@@ -99,9 +100,7 @@ def fetch_contact(connection: Connection, contact_id: int) -> dict[str, Any]:
     return dict(row._mapping)
 
 
-def contact_detail(
-    connection: Connection, contact_id: int, today: date
-) -> dict[str, Any]:
+def contact_detail(connection: Connection, contact_id: int, today: date) -> dict[str, Any]:
     from .activities import contact_timeline
 
     row = fetch_contact(connection, contact_id)
@@ -143,7 +142,7 @@ def create_contact(
             updated_at=timestamp,
         )
     )
-    return contact_payload(fetch_contact(connection, int(result.inserted_primary_key[0])))
+    return contact_payload(fetch_contact(connection, inserted_id(result)))
 
 
 def patch_contact(
@@ -158,20 +157,14 @@ def patch_contact(
         return contact_payload(fetch_contact(connection, contact_id))
     values = dict(updates)
     values["updated_at"] = now.isoformat(timespec="seconds")
-    connection.execute(
-        update(contacts).where(contacts.c.id == contact_id).values(**values)
-    )
+    connection.execute(update(contacts).where(contacts.c.id == contact_id).values(**values))
     return contact_payload(fetch_contact(connection, contact_id))
 
 
-def contact_deletion_preview(
-    connection: Connection, contact_id: int
-) -> dict[str, Any]:
+def contact_deletion_preview(connection: Connection, contact_id: int) -> dict[str, Any]:
     contact = fetch_contact(connection, contact_id)
     activity_count = connection.execute(
-        select(func.count())
-        .select_from(activities)
-        .where(activities.c.contact_id == contact_id)
+        select(func.count()).select_from(activities).where(activities.c.contact_id == contact_id)
     ).scalar_one()
     unlinked = connection.execute(
         select(deals.c.id, deals.c.name)

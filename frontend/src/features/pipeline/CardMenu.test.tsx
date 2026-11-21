@@ -31,9 +31,7 @@ function renderMenu(overrides: Partial<Parameters<typeof CardMenu>[0]> = {}) {
     onMoveDown: vi.fn(),
     onMoveToStage: vi.fn(),
   };
-  render(
-    <CardMenu deal={deal} index={1} count={3} {...handlers} {...overrides} />,
-  );
+  render(<CardMenu deal={deal} index={1} count={3} {...handlers} {...overrides} />);
   return handlers;
 }
 
@@ -251,9 +249,7 @@ describe("usePipelineMove", () => {
       result.current.mutate({ dealId: 1, stage: "qualified", position: 0 });
     });
     await waitFor(() => expect(result.current.isError).toBe(true));
-    await waitFor(() =>
-      expect(queryClient.getQueryData(["pipeline"])).toEqual(original),
-    );
+    await waitFor(() => expect(queryClient.getQueryData(["pipeline"])).toEqual(original));
     vi.unstubAllGlobals();
   });
 });

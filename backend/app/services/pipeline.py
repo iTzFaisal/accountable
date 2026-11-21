@@ -5,7 +5,6 @@ from __future__ import annotations
 from datetime import date
 from typing import Any
 
-from sqlalchemy import select
 from sqlalchemy.engine import Connection
 
 from ..schema import deals
@@ -47,4 +46,3 @@ def pipeline(connection: Connection, today: date) -> dict[str, Any]:
             totals["open_deals"] += len(cards)
 
     return {"today": today.isoformat(), "totals": totals, "columns": columns}
-

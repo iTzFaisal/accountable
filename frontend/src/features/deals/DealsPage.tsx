@@ -62,8 +62,7 @@ export function DealsPage() {
   };
   const deals = useQuery({
     queryKey: queryKeys.deals(params),
-    queryFn: () =>
-      apiRequest<ListEnvelope<Deal>>(`/deals${buildQuery(params)}`),
+    queryFn: () => apiRequest<ListEnvelope<Deal>>(`/deals${buildQuery(params)}`),
   });
 
   const update = (next: typeof state) => {
@@ -85,9 +84,7 @@ export function DealsPage() {
   const preview = useQuery({
     queryKey: queryKeys.dealDeletion(deleting?.id ?? 0),
     queryFn: () =>
-      apiRequest<Parameters<typeof dealDeleteMessage>[0]>(
-        `/deals/${deleting?.id}/deletion`,
-      ),
+      apiRequest<Parameters<typeof dealDeleteMessage>[0]>(`/deals/${deleting?.id}/deletion`),
     enabled: Boolean(deleting),
   });
 
@@ -157,9 +154,7 @@ export function DealsPage() {
       sortKey: "value_cents",
       className: "text-right",
       headerClassName: "text-right",
-      render: (deal) => (
-        <span className="mono text-[13px]">{formatMoney(deal.value_cents)}</span>
-      ),
+      render: (deal) => <span className="mono text-[13px]">{formatMoney(deal.value_cents)}</span>,
     },
     {
       id: "probability",
@@ -179,9 +174,7 @@ export function DealsPage() {
         <div className="flex items-center gap-2">
           <span
             className={
-              deal.is_late
-                ? "mono text-[13px] text-alert-text"
-                : "mono text-[13px] text-ink"
+              deal.is_late ? "mono text-[13px] text-alert-text" : "mono text-[13px] text-ink"
             }
           >
             {formatTableDate(deal.close_date, today)}

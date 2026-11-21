@@ -29,13 +29,7 @@ function groupItems(items: TimelineItem[], now: string) {
   return groups;
 }
 
-export function ActivityMenu({
-  onEdit,
-  onDelete,
-}: {
-  onEdit: () => void;
-  onDelete: () => void;
-}) {
+export function ActivityMenu({ onEdit, onDelete }: { onEdit: () => void; onDelete: () => void }) {
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger asChild>
@@ -106,10 +100,7 @@ export function Timeline({
                 now={now}
                 actions={
                   item.kind === "activity" && (onEdit || onDelete) ? (
-                    <ActivityMenu
-                      onEdit={() => onEdit?.(item)}
-                      onDelete={() => onDelete?.(item)}
-                    />
+                    <ActivityMenu onEdit={() => onEdit?.(item)} onDelete={() => onDelete?.(item)} />
                   ) : undefined
                 }
               />

@@ -67,9 +67,7 @@ export function DataTable<T>({
                   <th
                     key={column.id}
                     scope="col"
-                    aria-sort={
-                      active ? (dir === "asc" ? "ascending" : "descending") : "none"
-                    }
+                    aria-sort={active ? (dir === "asc" ? "ascending" : "descending") : "none"}
                     className={cn(
                       "h-10 whitespace-nowrap px-3 first:pl-6 last:pr-6",
                       column.headerClassName,
@@ -83,9 +81,7 @@ export function DataTable<T>({
                         onClick={() => onSort(column.sortKey as string)}
                       />
                     ) : (
-                      <span className="table-heading text-ink-muted">
-                        {column.label}
-                      </span>
+                      <span className="table-heading text-ink-muted">{column.label}</span>
                     )}
                   </th>
                 );
@@ -128,7 +124,5 @@ export function NoMatch({
   description?: string;
   action?: ReactNode;
 }) {
-  return (
-    <EmptyState kind="no-match" title={title} description={description} action={action} />
-  );
+  return <EmptyState kind="no-match" title={title} description={description} action={action} />;
 }

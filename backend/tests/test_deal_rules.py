@@ -44,24 +44,18 @@ def test_new_deal_stage_probability_and_position(client):
     second = create_deal(client, organization["id"], name="Second").json()
     assert second["position"] == 2
 
-    proposal = create_deal(
-        client, organization["id"], name="Proposal", stage="proposal"
-    ).json()
+    proposal = create_deal(client, organization["id"], name="Proposal", stage="proposal").json()
     assert proposal["probability"] == 50
     assert proposal["position"] == 1
 
     # A stage default is used when no probability is submitted.
-    qualified = create_deal(
-        client, organization["id"], name="Qualified", stage="qualified"
-    ).json()
+    qualified = create_deal(client, organization["id"], name="Qualified", stage="qualified").json()
     assert qualified["probability"] == 25
 
 
 def test_submitted_probability_wins_on_create(client):
     organization = create_org(client)
-    deal = create_deal(
-        client, organization["id"], stage="proposal", probability=37
-    ).json()
+    deal = create_deal(client, organization["id"], stage="proposal", probability=37).json()
     assert deal["probability"] == 37
 
 
@@ -84,9 +78,7 @@ def test_create_in_won_stamps_today_and_promotes(client, fixed_today):
     assert get_contact(client, contact["id"])["status"] == "customer"
 
 
-def test_create_in_lost_keeps_submitted_probability_and_stamps_today(
-    client, fixed_today
-):
+def test_create_in_lost_keeps_submitted_probability_and_stamps_today(client, fixed_today):
     organization = create_org(client)
     deal = create_deal(
         client,
@@ -103,9 +95,7 @@ def test_probability_follows_stage_and_manual_probability_is_kept(client):
     organization = create_org(client)
     deal = create_deal(client, organization["id"]).json()
 
-    qualified = client.patch(
-        f"/api/deals/{deal['id']}", json={"stage": "qualified"}
-    ).json()
+    qualified = client.patch(f"/api/deals/{deal['id']}", json={"stage": "qualified"}).json()
     assert qualified["probability"] == 25
     assert [item["kind"] for item in timeline(client, deal["id"])] == ["stage_change"]
 
@@ -115,15 +105,11 @@ def test_probability_follows_stage_and_manual_probability_is_kept(client):
     ).json()
     assert manual["probability"] == 42
 
-    edited = client.patch(
-        f"/api/deals/{deal['id']}", json={"value_cents": 2_000_000}
-    ).json()
+    edited = client.patch(f"/api/deals/{deal['id']}", json={"value_cents": 2_000_000}).json()
     assert edited["probability"] == 42
     assert edited["stage"] == "proposal"
 
-    moved_stage = client.patch(
-        f"/api/deals/{deal['id']}", json={"stage": "negotiation"}
-    ).json()
+    moved_stage = client.patch(f"/api/deals/{deal['id']}", json={"stage": "negotiation"}).json()
     assert moved_stage["probability"] == 75
 
     # Reordering or other edits keep the manual probability.
@@ -134,17 +120,13 @@ def test_probability_follows_stage_and_manual_probability_is_kept(client):
 
 def test_won_lost_close_date_stamping(client, fixed_today):
     organization = create_org(client)
-    deal = create_deal(
-        client, organization["id"], close_date="2027-01-15"
-    ).json()
+    deal = create_deal(client, organization["id"], close_date="2027-01-15").json()
 
     won = client.patch(f"/api/deals/{deal['id']}", json={"stage": "won"}).json()
     assert won["close_date"] == fixed_today.isoformat()
 
     # Editing a closed deal without a stage change can change the date.
-    edited = client.patch(
-        f"/api/deals/{deal['id']}", json={"close_date": "2026-12-15"}
-    ).json()
+    edited = client.patch(f"/api/deals/{deal['id']}", json={"close_date": "2026-12-15"}).json()
     assert edited["close_date"] == "2026-12-15"
     assert edited["stage"] == "won"
 
@@ -153,15 +135,11 @@ def test_won_lost_close_date_stamping(client, fixed_today):
     assert lost["close_date"] == fixed_today.isoformat()
 
     # Lost -> Won stamps again.
-    won_again = client.patch(
-        f"/api/deals/{deal['id']}", json={"stage": "won"}
-    ).json()
+    won_again = client.patch(f"/api/deals/{deal['id']}", json={"stage": "won"}).json()
     assert won_again["close_date"] == fixed_today.isoformat()
 
     # Moving out of a closed stage leaves the date alone.
-    reopened = client.patch(
-        f"/api/deals/{deal['id']}", json={"stage": "negotiation"}
-    ).json()
+    reopened = client.patch(f"/api/deals/{deal['id']}", json={"stage": "negotiation"}).json()
     assert reopened["close_date"] == fixed_today.isoformat()
     assert reopened["stage"] == "negotiation"
 
@@ -169,22 +147,16 @@ def test_won_lost_close_date_stamping(client, fixed_today):
 def test_promotion_on_entering_won_and_not_on_unrelated_edits(client):
     organization = create_org(client)
     contact = create_contact(client, "Future Customer", status="qualified")
-    deal = create_deal(
-        client, organization["id"], main_contact_id=contact["id"]
-    ).json()
+    deal = create_deal(client, organization["id"], main_contact_id=contact["id"]).json()
 
-    promoted = client.patch(
-        f"/api/deals/{deal['id']}", json={"stage": "won"}
-    ).json()
+    promoted = client.patch(f"/api/deals/{deal['id']}", json={"stage": "won"}).json()
     assert promoted["promoted_contact"] == {
         "id": contact["id"],
         "name": "Future Customer",
     }
     assert get_contact(client, contact["id"])["status"] == "customer"
 
-    unrelated = client.patch(
-        f"/api/deals/{deal['id']}", json={"value_cents": 2_000_000}
-    ).json()
+    unrelated = client.patch(f"/api/deals/{deal['id']}", json={"value_cents": 2_000_000}).json()
     assert unrelated["promoted_contact"] is None
     assert get_contact(client, contact["id"])["status"] == "customer"
 
@@ -194,9 +166,7 @@ def test_promotion_on_entering_won_and_not_on_unrelated_edits(client):
     assert get_contact(client, contact["id"])["status"] == "lead"
 
     # A reorder within Won does not re-promote.
-    client.patch(
-        f"/api/deals/{deal['id']}/move", json={"stage": "won", "position": 0}
-    )
+    client.patch(f"/api/deals/{deal['id']}/move", json={"stage": "won", "position": 0})
     assert get_contact(client, contact["id"])["status"] == "lead"
 
     # Changing an already-won deal's main contact promotes the new contact.
@@ -278,9 +248,7 @@ def test_cross_organization_main_contact_counts_for_the_deal_organization(client
     first = create_org(client, "First org")
     second = create_org(client, "Second org")
     contact = create_contact(client, "Elsewhere", org=second["id"])
-    deal = create_deal(
-        client, first["id"], main_contact_id=contact["id"]
-    ).json()
+    deal = create_deal(client, first["id"], main_contact_id=contact["id"]).json()
     assert deal["organization"]["id"] == first["id"]
     assert deal["main_contact"]["id"] == contact["id"]
     assert get_contact(client, contact["id"])["organization"]["id"] == second["id"]

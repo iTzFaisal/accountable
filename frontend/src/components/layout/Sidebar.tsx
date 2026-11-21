@@ -1,11 +1,5 @@
 import { NavLink } from "react-router-dom";
-import {
-  Briefcase,
-  Building2,
-  KanbanSquare,
-  LayoutDashboard,
-  Users,
-} from "lucide-react";
+import { Briefcase, Building2, KanbanSquare, LayoutDashboard, Users } from "lucide-react";
 import { cn } from "../../lib/cn";
 
 const NAV = [
@@ -20,10 +14,7 @@ export function Sidebar() {
   return (
     <aside className="flex w-[232px] shrink-0 flex-col bg-sidebar px-5 py-[26px]">
       <div className="mb-10 ml-3 mt-1">
-        <NavLink
-          to="/"
-          className="text-[21px] font-semibold tracking-[-0.025em] text-ink-on-dark"
-        >
+        <NavLink to="/" className="text-[21px] font-semibold tracking-[-0.025em] text-ink-on-dark">
           Accountable<span className="text-primary">.</span>
         </NavLink>
       </div>

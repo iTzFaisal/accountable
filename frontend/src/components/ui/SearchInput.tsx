@@ -14,11 +14,13 @@ export function SearchInput({
   placeholder?: string;
 }) {
   const [draft, setDraft] = useState(value);
+  const [previousValue, setPreviousValue] = useState(value);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  useEffect(() => {
+  if (value !== previousValue) {
+    setPreviousValue(value);
     setDraft(value);
-  }, [value]);
+  }
 
   useEffect(() => {
     if (draft === value) return;
@@ -32,10 +34,7 @@ export function SearchInput({
 
   return (
     <div className="w-full max-w-[420px]">
-      <label
-        htmlFor="table-search"
-        className="mb-1.5 block text-[13px] font-semibold text-ink"
-      >
+      <label htmlFor="table-search" className="mb-1.5 block text-[13px] font-semibold text-ink">
         {label}
       </label>
       <div className="relative">

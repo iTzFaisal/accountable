@@ -31,19 +31,14 @@ export function ChartFrame({
       <div className="flex items-start justify-between gap-4 px-6 pb-2 pt-6">
         <div>
           <h2 className="panel-title">{title}</h2>
-          {subtitle ? (
-            <p className="mt-0.5 text-[12px] text-ink-muted">{subtitle}</p>
-          ) : null}
+          {subtitle ? <p className="mt-0.5 text-[12px] text-ink-muted">{subtitle}</p> : null}
         </div>
         {stat}
       </div>
       <div className="flex-1 px-6 pb-6">
         {empty ?? children}
         <p
-          className={cn(
-            "mt-2 max-w-[74ch] text-[12px] leading-5 text-ink-muted",
-            summaryClassName,
-          )}
+          className={cn("mt-2 max-w-[74ch] text-[12px] leading-5 text-ink-muted", summaryClassName)}
         >
           {summary}
         </p>
