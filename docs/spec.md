@@ -42,13 +42,13 @@ These were confirmed with the product owner on 18 November 2026 and pin down cho
 
 ### 1.2 In the product
 
-Five sections: Dashboard, Organizations, Contacts, Deals and Pipeline. Four record types: organizations, contacts, deals and activities. Activities and follow-ups, timelines, sample data, reset, a one-command local start, a brand-led light UI and tests.
+Five sections: Dashboard, Organizations, Contacts, Deals and Pipeline. Four record types: organizations, contacts, deals and activities. Activities and follow-ups, timelines, sample data, reset, a one-command local start, a brand-led UI in light and dark modes with a theme toggle, and tests.
 
-The app is light mode, designed for a laptop or desktop screen in the latest Chrome. Keyboard reachability, labelled controls and readable contrast are part of the bar; a formal accessibility audit is not. The technology is the one in `docs/TECH_STACK.md`.
+The app has light and dark modes, designed for a laptop or desktop screen in the latest Chrome. Keyboard reachability, labelled controls and readable contrast in both modes are part of the bar; a formal accessibility audit is not. The technology is the one in `docs/TECH_STACK.md`.
 
 ### 1.3 Not in the product
 
-Sign-in and user accounts; more than one user; a shared server; an audit trail of who did what; dark mode or a phone layout; AI; email, calendar or phone integrations; currencies other than USD; reports beyond the dashboard; tags or custom fields; editable pipeline stages; import or export; a global search across sections. Later changes may add some of these, each with its own folder under `docs/changes/`.
+Sign-in and user accounts; more than one user; a shared server; an audit trail of who did what; a phone layout; AI; email, calendar or phone integrations; currencies other than USD; reports beyond the dashboard; tags or custom fields; editable pipeline stages; import or export; a global search across sections. Later changes may add some of these, each with its own folder under `docs/changes/`.
 
 ## 2. Requirements
 
@@ -62,8 +62,10 @@ Sign-in and user accounts; more than one user; a shared server; an audit trail o
 - **G6** Every section table has a search box, sortable column headings, 20 rows a page, and Previous/Next controls with the range shown. Search and sort cover every record, not the visible page. List state lives in the URL. The linked lists on detail pages show all their rows and are not section tables.
 - **G7** Delete asks once, names the records that go with it and any deals left without a main contact, then deletes. Cancel changes nothing.
 - **G8** A failed request shows a clear message and leaves no partial change. A failed mutation keeps the form open with its values.
-- **G9** The target is the latest Chrome on a laptop or desktop, at 1024 px wide or more. Light mode only.
+- **G9** The target is the latest Chrome on a laptop or desktop, at 1024 px wide or more. Light and dark modes are supported.
 - **G10** No sign-in, no accounts, no outbound API calls. Website links only open when clicked.
+- **G11** A theme toggle sits at the top right of every page header and switches the whole app between light and dark mode: every section, dialog, menu, message and chart, and the not-found page.
+- **G12** Light mode is the default. The chosen mode is kept in the browser, survives a reload and an app restart, and is applied before the first paint, so no screen flashes the other mode. Another browser starts in light mode. The device's own setting is not followed.
 
 ### D. Dashboard
 
@@ -133,11 +135,11 @@ Sign-in and user accounts; more than one user; a shared server; an audit trail o
 
 ### Q. Quality
 
-- **Q1** Every screen follows the brand in section 3.7 and looks sharp, modern and professional. The dashboard is the visual centrepiece.
-- **Q2** Every control is reachable and usable by keyboard, every input has a visible label, focus is always visible, and text meets a readable contrast. Status and stage are never conveyed by colour alone.
-- **Q3** The dashboard has a line chart, a bar chart and a pipeline visual that render at laptop widths.
-- **Q4** No errors appear in the browser console during normal use.
-- **Q5** Before a change is done, the app is used end to end in Chrome, every section and action, by eye.
+- **Q1** Every screen follows the brand in section 3.7 in both modes and looks sharp, modern and professional. The dashboard is the visual centrepiece.
+- **Q2** Every control is reachable and usable by keyboard, every input has a visible label, focus is always visible, and text meets WCAG AA contrast in both modes: 4.5:1 for body and small text, 3:1 for large text. Focus rings meet 3:1 in both modes. In dark mode, the borders that define an input or button and every chart mark meet 3:1; in light mode the brand's chart colours stay as they are, so every series is labelled and every chart has a text summary. Status and stage are never conveyed by colour alone.
+- **Q3** The dashboard has a line chart, a bar chart and a pipeline visual that render at laptop widths in both modes.
+- **Q4** No errors appear in the browser console during normal use in either mode.
+- **Q5** Before a change is done, the app is used end to end in Chrome, every section and action, in both modes, by eye.
 - **Q6** `npm test` runs backend unit tests, frontend unit tests and Playwright end-to-end tests, and fails if any fail or if unit-test coverage is below 80%. Tests use their own database.
 - **Q7** `npm run check` runs every quality gate and fails if any fails: Prettier and ESLint with the recommended TypeScript, React Hooks and accessibility rules, ruff format and ruff check, `tsc`, `ty`, gitleaks, and `npm test`. ESLint and ruff reject any function with a cyclomatic complexity above 15. `npm run check:quick` omits the end-to-end tests, and `npm run format` fixes formatting.
 - **Q8** Hooks catch problems before they leave the machine. A lefthook `pre-commit` hook formats the staged files and re-stages them, then runs frontend and backend lint, frontend and backend types, and gitleaks on the staged change; it does not run the tests. A coding-agent plugin runs `npm run check:quick` when a turn finishes and sends a failure back once, then lets the agent stop. Another plugin blocks edits to `.env` and its variants, except `.env.example` and `.env.sample`.
@@ -166,7 +168,9 @@ SQLite  data/accountable.db
 - The app binds to loopback only. There is no auth because there is no network exposure.
 - SQL is built with SQLAlchemy expressions, never string concatenation. User text renders as text, never HTML. Outbound website links use `rel="noopener noreferrer"`. The database file and environment files are gitignored, and no secrets sit in the repo or the client bundle. The app makes no outbound API calls of its own.
 
-**Frontend libraries.** React Router for routes, TanStack Query for server state, TanStack Table for tables in manual mode, React Hook Form with Zod for forms, Radix Dialog, Select and Dropdown Menu for accessible overlays, dnd-kit for the board, Recharts for charts, date-fns for dates, Lucide for icons, Sonner for toasts, and Tailwind CSS v4 with the brand tokens. Fonts are local files, not a CDN.
+**Frontend libraries.** React Router for routes, TanStack Query for server state, TanStack Table for tables in manual mode, React Hook Form with Zod for forms, Radix Dialog, Select and Dropdown Menu for accessible overlays, dnd-kit for the board, Recharts for charts, date-fns for dates, Lucide for icons, Sonner for toasts, and Tailwind CSS v4 with the brand tokens, each defined once with a light and a dark value. Fonts are local files, not a CDN.
+
+**Theme.** Every colour is a CSS custom property with a light and a dark value, and dark mode gives the same names their dark values on the root element. Components use the tokens only, with no literal colours and no per-component dark overrides; charts read the same tokens. The theme adds no API call and no database column.
 
 **Backend libraries.** FastAPI, Pydantic v2, SQLAlchemy Core, uvicorn and pytest. `pyproject.toml` and `uv.lock` sit at the repo root; `.python-version` pins 3.12.
 
@@ -193,7 +197,7 @@ frontend/
     components/      layout, ui, charts, timeline
     features/        dashboard, organizations, contacts, deals, pipeline
     lib/             money, dates, stages, table state
-    styles/          tokens and base styles
+    styles/          light and dark tokens, and base styles
 e2e/                 Playwright tests
 .opencode/plugins/   OpenCode hooks: check after a turn, guard .env
 lefthook.yml         pre-commit hook
@@ -304,14 +308,16 @@ Stage presentation:
 | Qualified | `qualified` | 25 | yes | Sea Green tint, dark green text |
 | Proposal | `proposal` | 50 | yes | Marigold tint, dark amber text |
 | Negotiation | `negotiation` | 75 | yes | Coral tint, dark coral text |
-| Won | `won` | 100 | no | Sea Green solid, Midnight text |
+| Won | `won` | 100 | no | Sea Green solid, `on-brand` text |
 | Lost | `lost` | 0 | no | Raspberry tint, dark raspberry text |
 
 Contact status badges use the same treatment: Lead in a Cerulean tint with dark cerulean text, Qualified in a Marigold tint with dark amber text, and Customer in a Sea Green tint with dark green text. A late deal uses a Raspberry tint pill with dark raspberry text, such as "3 days late".
 
+In dark mode the tinted badges mix the stage colour over the surface behind them at the same strength and switch their text to the light small-text variant: Cerulean `#4CB3D6`, Sea Green `#51E2BC`, Marigold `#FFD47D`, Coral `#FFA98F`, Raspberry `#F591A9`. Won keeps its Sea Green fill and `on-brand` text. Contact status badges follow the same rule, and the late pill uses `late-tint` with `alert-text`.
+
 ### 3.4 API
 
-All routes are under `/api`, use JSON, and have no auth. Dates are `YYYY-MM-DD`; datetimes are local ISO without offset. Money is integer cents. A missing record returns `404` with `{"detail": "Deal not found"}`. Field validation returns `422`; a broken domain rule returns `400`. A create returns `201` with the new record; a patch returns `200` with the updated record; a delete returns `204` with no body.
+All routes are under `/api`, use JSON, and have no auth. Dates are `YYYY-MM-DD`; datetimes are local ISO without offset. Money is integer cents. A missing record returns `404` with `{"detail": "Deal not found"}`. Field validation returns `422`; a broken domain rule returns `400`. A create returns `201` with the new record; a patch returns `200` with the updated record; a delete returns `204` with no body. The theme is a browser preference and adds no route, no field and no column.
 
 List responses share one envelope:
 
@@ -626,11 +632,13 @@ The server enforces every rule; the client mirrors it for fast feedback. A 422 m
 | `/pipeline` | Pipeline board |
 | `*` | Not found, with a link back to Dashboard |
 
-**Shell.** A 232 px Midnight sidebar on the left with the wordmark "Accountable." (the full stop in Sea Green), five nav items, and nothing else. The main area is the page background with 32 px padding, a page header, and panels. At 1024 px the sidebar stays and tables scroll horizontally; there is no phone layout.
+**Shell.** A 232 px Midnight sidebar on the left with the wordmark "Accountable." (the full stop in Sea Green), five nav items, and nothing else. The sidebar is the same in both modes. The main area is the page background with 32 px padding, a page header, and panels. Every page header carries the theme toggle at its top right, beside the page actions; the dashboard and pipeline banners carry it at the right edge of the banner. At 1024 px the sidebar stays and tables scroll horizontally; there is no phone layout.
+
+**Theme.** The theme is a browser preference, not data. It is light unless `localStorage["accountable-theme"]` is `dark`; an unreadable or invalid value falls back to light. The root element carries `data-theme="light"` or `data-theme="dark"`, and `color-scheme` matches it, so the browser's date pickers, select lists, checkboxes and scrollbars follow the mode. The saved value is applied before the first paint, so there is no flash of the other mode. The toggle is a 36 px ghost icon button showing a moon in light mode and a sun in dark mode; its accessible name says what it will do, "Switch to dark mode" or "Switch to light mode". It takes the header's text colour: Sea Mist on the Midnight banners, ink on the other page headers. Switching is instant, with no reload and no fade, and changes only colours. The mode covers every screen, dialog, menu, message and chart, including the not-found page. The device's own setting is ignored; there is no System option. Light mode's tokens are unchanged, so every screen looks as it does today apart from the toggle. `npm run seed` leaves the choice alone because it is not data.
 
 **Data.** TanStack Query owns server state. Query keys are resource plus parameters: `["organizations", params]`, `["contact", id]`, `["pipeline"]`, `["dashboard"]`, and so on. Stale time is 10 seconds and queries refetch on window focus. After a successful mutation, invalidate every data query; the dataset is small and consistency beats surgical cache edits. The one exception is the board: a drop updates the cached pipeline optimistically, then invalidates pipeline, deals and dashboard on settle. On failure it restores the previous pipeline and shows a toast.
 
-No global state library. Dialog visibility and filters not in the URL are component state.
+No global state library. Dialog visibility and filters not in the URL are component state. The theme is a browser preference owned by a small provider, not server state, so it adds no query and no API call.
 
 **List state.** `q`, `sort`, `dir`, `page`, and on contacts `status`, live in the URL. Defaults are omitted. Changing search or filter resets the page to 1. Searching is debounced by 250 ms. Invalid values fall back to defaults silently. The API's returned page is written back to the URL after a delete clamps it.
 
@@ -640,7 +648,7 @@ No global state library. Dialog visibility and filters not in the URL are compon
 
 **Loading, empty and error states.** Lists keep the previous page visible while fetching; a first load shows skeleton rows. Panels that fail show a short message and a Retry button. Empty states distinguish "nothing yet" from "nothing matches", and the latter offers Clear search. A global error boundary catches render errors and offers Reload. The app never leaves a blank screen.
 
-**Keyboard.** Skip link to main content. Every icon button has an `aria-label`. Dialogs and menus use Radix focus management. Table headers are buttons with `aria-sort`. The board's keyboard path is the card menu, described in 3.6.
+**Keyboard.** Skip link to main content. Every icon button has an `aria-label`; the theme toggle's name says which mode it switches to. Dialogs and menus use Radix focus management. Table headers are buttons with `aria-sort`. The board's keyboard path is the card menu, described in 3.6.
 
 ### 3.6 Screens
 
@@ -648,7 +656,7 @@ No global state library. Dialog visibility and filters not in the URL are compon
 
 ```text
 ┌──────────────┬──────────────────────────────────────────────────────────┐
-│ Accountable. │ Dashboard                                                │
+│ Accountable. │ Dashboard                                            [☾] │
 │              │ Your sales at a glance.                                  │
 │ Dashboard    │ ┌────────────┬────────────┬────────────┬───────────────┐  │
 │ Organizations│ │ Revenue    │ Deals won  │ Open       │ Expected      │  │
@@ -669,9 +677,10 @@ No global state library. Dialog visibility and filters not in the URL are compon
 └──────────────┴──────────────────────────────────────────────────────────┘
 ```
 
-- Header: "Dashboard" and the Instrument Serif line "Your sales at a glance." in muted ink.
+- Header: "Dashboard" and the Instrument Serif line "Your sales at a glance." in muted ink, with the theme toggle at the top right of the banner.
+- The banner keeps its Midnight fill in both modes; the panels, charts and follow-ups use the mode's tokens.
 - KPI panels: small label, large mono figure, and a short line of context such as "2 deals" or "19 open deals". No sparkline; the charts below carry the trend.
-- Charts: side by side at 1280 px, stacked below 1180. Each panel has a title, a "Last 12 months" subtitle, and a tooltip. Axes are light, no chart border or legend when there is one series.
+- Charts: side by side at 1280 px, stacked below 1180. Each panel has a title, a "Last 12 months" subtitle, and a tooltip. Axes are quiet, with no chart border or legend when there is one series.
 - Funnel: four horizontal tapered bars, New at the top, with stage name, value in mono, deal count, and the share of the New value retained. The bar widths are proportional to value; when the New value is 0, the share shows a dash. Colours follow the stage table.
 - Follow-ups: grouped with "Overdue" (Raspberry dot) and "Next 7 days" (Marigold dot). Each row has a checkbox, the description clamped to two lines, the subject as a link, and a due label. Marking done removes the row and updates the count. Empty: "No follow-ups due."
 - Recent activity: one row per event with a tinted type icon, a sentence, the subject link and a relative time. Empty: "Nothing has happened yet."
@@ -691,10 +700,10 @@ No global state library. Dialog visibility and filters not in the URL are compon
 └──────────────────────────────────────────────────────────────────────────┘
 ```
 
-- The panel header has the title with a count, the primary action on the right, and the search field below. The search field has a visible "Search" label, and contacts add a labelled status filter beside it.
+- The page header above the panel carries the theme toggle at its top right. The panel header has the title with a count, the primary action on the right, and the search field below. The search field has a visible "Search" label, and contacts add a labelled status filter beside it.
 - Column headings are sort buttons. The active one shows an arrow and sets `aria-sort`. Clicking an inactive heading starts ascending; clicking the active one toggles.
 - Rows are 52 px, with a hairline divider and a hover tint. The name is a link; edit and delete are icon buttons at the end, each with an accessible name. Rows are not clickable as a whole, so links and buttons keep normal behaviour.
-- Deals show a Raspberry "3 days late" pill in the close-date cell and the date in dark raspberry. Won and Lost stages keep their badges, not row colours.
+- Deals show a `late-tint` pill with `alert-text` reading "3 days late" in the close-date cell, and the date in `alert-text`. Won and Lost stages keep their badges, not row colours.
 - Pagination reads "Showing 1–20 of 40" with Previous, "Page 1 of 2", Next. Buttons are disabled at the ends.
 - Empty search: "No deals match your search." with Clear search. Empty table: "No deals yet." with New deal.
 
@@ -716,7 +725,7 @@ Logistics · northwind.example
 └──────────────────────────────────┴─────────────────────────────────────┘
 ```
 
-- Breadcrumb, title, edit and delete in the page header.
+- Breadcrumb, title, edit, delete and the theme toggle in the page header.
 - Details panel on the right, linked lists on the left. The contacts list shows name (link), job title, email and status. The deals list shows name (link), stage, value, close date and main contact. Neither list pages; volumes are small.
 - Add buttons open the contact or deal dialog with the organization preselected.
 - Notes preserve line breaks. Website opens in a new tab with `rel="noopener noreferrer"`.
@@ -724,11 +733,11 @@ Logistics · northwind.example
 
 #### Contact detail
 
-Header: name, status badge, organization link or "No organization", edit and delete. Left column: timeline with a "Log activity" button and a "Deals led" list showing name (link), stage, value and close date. Timeline activity items have a menu with Edit and Delete; stage entries have none. Right column: details (email as `mailto:`, phone as `tel:`, job title, organization, created date). A contact with no deals shows "No deals yet."
+Header: name, status badge, organization link or "No organization", edit, delete and the theme toggle. Left column: timeline with a "Log activity" button and a "Deals led" list showing name (link), stage, value and close date. Timeline activity items have a menu with Edit and Delete; stage entries have none. Right column: details (email as `mailto:`, phone as `tel:`, job title, organization, created date). A contact with no deals shows "No deals yet."
 
 #### Deal detail
 
-Header: name, stage badge, late badge when late, edit and delete. Left column: timeline with "Log activity"; activity items have a menu with Edit and Delete. Right column: details (organization, main contact or "No main contact", stage, value, probability, expected revenue, close date, created). Expected revenue is shown as a derived line in mono, not an editable field.
+Header: name, stage badge, late badge when late, edit, delete and the theme toggle. Left column: timeline with "Log activity"; activity items have a menu with Edit and Delete. Right column: details (organization, main contact or "No main contact", stage, value, probability, expected revenue, close date, created). Expected revenue is shown as a derived line in mono, not an editable field.
 
 #### Pipeline
 
@@ -748,13 +757,16 @@ Open pipeline $656,000 · Expected revenue $222,000 · 19 open deals
 ```
 
 - Six columns of 300 px, 16 px apart, horizontally scrollable. Open columns show count, value and expected revenue; Won and Lost show count and value only. The board header shows the three open totals.
-- Columns are light grey panels with a subtle inset feel, no outline. Cards are white, rounded, with the deal name, organization, value, probability, close date, main contact and a late pill when late. A card menu opens on the kebab button with Edit, Delete, Move up, Move down and Move to stage.
+- Columns are surface-muted panels with a subtle inset feel, no outline. Cards are in the surface colour (white in light mode, black in dark mode), rounded, with the deal name, organization, value, probability, close date, main contact and a late pill when late. A card menu opens on the kebab button with Edit, Delete, Move up, Move down and Move to stage.
 - Pointer drag uses dnd-kit with a 6 px activation distance and a drag overlay. A dashed Sea Green insertion line shows the drop point. Dropping optimistically reorders, then persists. A failed move restores the previous board and shows "Couldn't move the deal. Try again."
 - Keyboard users open the card menu and choose Move up, Move down, or Move to stage. The app calls the same move endpoint and announces the result in a polite live region: "Website redesign moved to Proposal, position 2 of 4." This is the keyboard equivalent of dragging, and it is tested.
 - A move into Won or Lost follows BR5 and BR6; if a contact was promoted, a toast says so. A late card moving to Won stops being late because it is no longer open.
 - "+ Add deal" in a column opens the deal dialog with that stage preselected. Cards in Won and Lost are seeded newest close date first, then follow position like every other column. Closed cards are muted slightly.
+- The theme toggle sits at the top right of the page header, beside + New deal. In dark mode the banner keeps its Midnight fill, the columns take the muted surface and the cards turn black.
 
 #### Dialogs
+
+All dialogs, menus and messages follow the mode. In dark mode dialogs and menus sit on the raised surface, and the overlay is black at 60%.
 
 - **New/edit organization:** Name, Website, Industry, Notes.
 - **New/edit contact:** Name, Email, Phone, Job title, Organization (clearable), Status (Lead, Qualified, Customer).
@@ -768,37 +780,70 @@ Open pipeline $656,000 · Expected revenue $222,000 · 19 open deals
 
 ### 3.7 Visual design
 
-The brand skill wins over general design guidance. The app is light mode, with a Midnight sidebar to anchor the page and white panels on the light page background.
+The brand skill wins over general design guidance. The app has light and dark modes. In both, a Midnight sidebar anchors the page. In light mode panels are white on the light page background; in dark mode panels and cards are black on the deep teal page, as the brand sets out.
 
-**Chosen composition: Signal.** The mockups are in `docs/mockups/`; Signal is `02-signal.html` with the screenshot `02-signal.png`. The dashboard opens on a Midnight banner holding the page title, the date and the four figures. The revenue line chart sits in a white panel that breaks the banner's lower edge. Below it, the deals-won chart and stage funnel sit side by side, then follow-ups and recent activity. The pipeline repeats the Midnight banner for its totals and gives each open stage a tinted header with an expected-revenue meter. The banner is a surface accent inside the light UI, not a dark mode; panels, tables and forms stay white. Desk and Ledger stay in the same folder as alternatives.
+**Chosen composition: Signal.** The mockups are in `docs/mockups/`; Signal is `02-signal.html` with the screenshot `02-signal.png`. The dashboard opens on a Midnight banner holding the page title, the date and the four figures. The revenue line chart sits in a panel that breaks the banner's lower edge: white in light mode, black in dark mode. Below it, the deals-won chart and stage funnel sit side by side, then follow-ups and recent activity. The pipeline repeats the Midnight banner for its totals and gives each open stage a tinted header with an expected-revenue meter. The banner is a surface accent, not the dark mode itself: in light mode it is a dark band inside a light UI; in dark mode it is a lighter teal band against the deep teal page, and panels, tables and forms are black. Desk and Ledger stay in the same folder as alternatives.
 
 **Colours.**
 
-| Token | Value | Use |
-|---|---|---|
-| page | `#F0F4F5` | App background |
-| surface | `#FFFFFF` | Panels, cards, dialogs, inputs |
-| surface-muted | `#E8EEEF` | Table headers, pipeline columns, segmented controls |
-| sidebar | `#073B4C` | Navigation background |
-| ink | `#073B4C` | Body and heading text on light |
-| ink-muted | `#4E6A75` | Secondary text, labels, axis text |
-| ink-on-dark | `#CDD8DB` | Sidebar labels |
-| primary | `#06D6A0` | Primary buttons, active nav, Sea Green series |
-| primary-hover | `#05C292` | Primary hover |
-| primary-text | `#04785C` | Sea Green small text on light |
-| secondary | `#FFC145` | Marigold badges and series |
-| secondary-text | `#7A5700` | Marigold small text on light |
-| tertiary | `#F78C6B` | Coral badges and series |
-| tertiary-text | `#A34227` | Coral small text on light |
-| info | `#118AB2` | Cerulean series, focus rings, links |
-| info-text | `#0B6B8A` | Cerulean small text on light |
-| alert | `#EF476F` | Late and destructive accents |
-| alert-text | `#B01F44` | Raspberry small text on light |
-| alert-button | `#C42C50` | Destructive button, dark enough for white text |
-| line | `rgba(7, 59, 76, 0.10)` | Hairline dividers |
-| control-line | `rgba(7, 59, 76, 0.18)` | Input and secondary button borders |
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| page | `#F0F4F5` | `#04232E` | App background |
+| surface | `#FFFFFF` | `#000000` | Panels, cards, inputs |
+| surface-muted | `#E8EEEF` | `#0E3340` | Table headers, pipeline columns, segmented controls |
+| surface-raised | `#FFFFFF` | `#16414E` | Dialogs, menus, chart tooltips, toasts |
+| sidebar | `#073B4C` | `#073B4C` | Navigation background, dashboard and pipeline banners |
+| ink | `#073B4C` | `#CDD8DB` | Body and heading text |
+| ink-muted | `#4E6A75` | `#9AB1B8` | Secondary text, labels, axis text |
+| ink-on-dark | `#CDD8DB` | `#CDD8DB` | Sidebar and banner labels |
+| on-brand | `#073B4C` | `#073B4C` | Text and icons on Sea Green, Marigold and Coral fills |
+| on-alert | `#FFFFFF` | `#FFFFFF` | Text on the destructive button |
+| primary | `#06D6A0` | `#06D6A0` | Primary buttons, active nav, Sea Green series |
+| primary-hover | `#05C292` | `#2FE0B2` | Primary hover |
+| primary-text | `#04785C` | `#51E2BC` | Sea Green small text |
+| secondary | `#FFC145` | `#FFC145` | Marigold badges and series |
+| secondary-text | `#7A5700` | `#FFD47D` | Marigold small text |
+| tertiary | `#F78C6B` | `#F78C6B` | Coral badges and series |
+| tertiary-text | `#A34227` | `#FFA98F` | Coral small text |
+| info | `#118AB2` | `#118AB2` | Cerulean series and fills |
+| info-text | `#0B6B8A` | `#4CB3D6` | Cerulean small text and links |
+| focus | `#118AB2` | `#4CB3D6` | Focus rings |
+| alert | `#EF476F` | `#EF476F` | Late and destructive accents |
+| alert-text | `#B01F44` | `#F591A9` | Raspberry small text |
+| alert-button | `#C42C50` | `#C42C50` | Destructive button, dark enough for white text |
+| alert-button-hover | `#A92543` | `#D23E62` | Destructive button hover |
+| line | `rgba(7, 59, 76, 0.10)` | `#2E4750` | Hairline dividers |
+| control-line | `rgba(7, 59, 76, 0.18)` | `#5C747C` | Input and secondary button borders |
+| row-hover | `#F7FAFA` | `#0A171C` | Table row hover |
+| grid | `rgba(7, 59, 76, 0.10)` | `#1E2E35` | Chart grid lines |
+| chart-cursor | `rgba(7, 59, 76, 0.04)` | `rgba(205, 216, 219, 0.06)` | Chart hover band |
+| late-tint | `#FDE3E9` | `#521A2A` | Late pill and late tint |
+| overlay | `rgba(7, 59, 76, 0.32)` | `rgba(0, 0, 0, 0.60)` | Behind dialogs and menus |
+| selection | `rgba(6, 214, 160, 0.35)` | `rgba(6, 214, 160, 0.35)` | Selected text background |
 
-Sea Green and Marigold are used at full strength only for fills with Midnight text, large figures or chart marks. Small text uses the darkened variants. Raspberry with white is reserved for icons and large text; the destructive button uses the darker `alert-button` so its label meets the contrast bar.
+Every colour on screen comes from this table; there are no literal colours in components, no per-screen dark overrides, and charts take their fills and strokes from the same tokens. Dark mode uses four surfaces: the deep teal page, black panels and cards, the muted surface for table headers and pipeline columns, and the raised surface for dialogs, menus, tooltips and toasts. Each step is visible on its own, so depth does not depend on shadows. Static panels and cards have no shadow in dark mode; floating surfaces use a black shadow.
+
+Sea Green and Marigold are used at full strength only for fills with `on-brand` text, large figures or chart marks. Small text uses the darkened variants in light mode and the lightened variants in dark mode. Raspberry with `on-alert` is reserved for icons and large text; the destructive button uses the darker `alert-button` so its label meets the contrast bar, and its label stays at 5.49:1 in both modes.
+
+**Contrast.** Body and small text meet 4.5:1 against the surface behind it; large text and focus rings meet 3:1. In dark mode, the border of an input or secondary button and every chart mark meet 3:1. Decorative hairlines are not text or controls and are exempt. Light mode's existing hairlines, control borders and chart colours are unchanged, because light mode must look exactly as it does today. The pairs that carry the most text, plus the non-text marks:
+
+| Pair | Light | Dark |
+|---|---|---|
+| Ink on page, surface, muted, raised | 10.91:1, 12.08:1, 10.30:1, 12.08:1 | 11.24:1, 14.44:1, 9.22:1, 7.60:1 |
+| Muted ink on page, surface, muted, raised | 5.21:1, 5.77:1, 4.92:1, 5.77:1 | 7.28:1, 9.35:1, 5.97:1, 4.92:1 |
+| Sea Green text on page, surface | 4.93:1, 5.46:1 | 10.08:1, 12.95:1 |
+| Marigold text on page, surface | 5.94:1, 6.58:1 | 11.65:1, 14.97:1 |
+| Coral text on page, surface | 5.63:1, 6.24:1 | 8.81:1, 11.32:1 |
+| Cerulean text on page, surface, raised | 5.44:1, 6.03:1, 6.03:1 | 6.79:1, 8.73:1, 4.59:1 |
+| Raspberry text on raised | 6.72:1 | 5.00:1 |
+| `on-brand` on Sea Green, Marigold, Coral | 6.40:1, 7.46:1, 5.13:1 | 6.40:1, 7.46:1, 5.13:1 |
+| `on-alert` on the destructive button | 5.49:1 | 5.49:1 |
+| Focus ring on page, surface, muted, raised, sidebar | 3.58:1, 3.96:1, 3.38:1, 3.96:1, 3.05:1 | 6.79:1, 8.73:1, 5.57:1, 4.59:1, 5.02:1 |
+| Chart marks on their panel | Cerulean 3.96:1; Sea Green 1.89:1, Marigold 1.62:1 and Coral 2.35:1 below 3:1, all labelled | 5.30:1, 11.13:1, 12.97:1 and 8.92:1 |
+| Dark control border on its fill | — | 4.24:1 |
+| Ink and muted ink on the late tint | 9.97:1, 4.76:1 | 9.38:1, 6.07:1 |
+
+Light mode's control borders are about 1.43:1 against white, and its Sea Green, Marigold and Coral chart marks are below 3:1. These are the existing light-mode values and are unchanged because light mode must look exactly as it does today. Every text pair above meets the bar in both modes, and every dark-mode non-text mark meets 3:1. The focus ring meets 3:1 on every surface, including the Midnight sidebar and banners.
 
 **Type.**
 
@@ -817,26 +862,26 @@ Sea Green and Marigold are used at full strength only for fills with Midnight te
 
 Use `font-feature-settings: "tnum"` where mono is not practical. Body copy stays at 14 px or more. The 12–13 px sizes are labels, badges, table headings and metadata, never paragraphs.
 
-**Shape and depth.** Panels and cards have a 20 px radius and no outline, with a shadow of `0 1px 2px rgba(7,59,76,0.05), 0 8px 24px rgba(7,59,76,0.06)`. Inputs and buttons use 12 px. Badges are pills. There are no borders on one edge of a panel and no single-line rule across the top of the page. Dividers inside tables are one hairline.
+**Shape and depth.** Panels and cards have a 20 px radius and no outline. In light mode they carry a shadow of `0 1px 2px rgba(7,59,76,0.05), 0 8px 24px rgba(7,59,76,0.06)`; in dark mode they have no shadow and rely on the surface steps above. Floating surfaces in dark mode use `0 12px 32px rgba(0,0,0,0.55)`. Inputs and buttons use 12 px. Badges are pills. There are no borders on one edge of a panel and no single-line rule across the top of the page. Dividers inside tables are one hairline.
 
 **Spacing.** 4 px base: 4, 8, 12, 16, 20, 24, 32, 48, 64. Page padding 32 px, panel padding 24 px, grid gap 20 px, table row height 52 px, control height 40 px.
 
 **Components.**
 
-- Primary button: Sea Green fill, Midnight label, 40 px high, 12 px radius, 600 weight. Hover darkens; disabled is 50% opacity.
-- Sidebar: Midnight fill with the wordmark in Sea Mist. Nav labels are Sea Mist at 78%; the active item is a Sea Green pill with Midnight text and icon, and hover adds 8% white.
-- Secondary button: white fill, hairline border, Midnight label. Ghost icon button: transparent, tinted hover, 36 px square.
-- Destructive button: `alert-button` fill, white label.
-- Input and select: white, 1 px `control-line` border, 12 px radius, 40 px high, 14 px text. Focus shows a 2 px Cerulean ring with a 2 px offset. Error state uses an `alert-text` border and message.
-- Table: header in surface-muted with uppercase labels; rows white with hairline dividers; hover `#F7FAFA`; the active sort heading in Midnight with a Sea Green arrow.
-- Badge: 12 px 600 text, 6 px 10 px padding, pill. Stage and status colours come from the tables above.
+- Primary button: Sea Green fill, `on-brand` label, 40 px high, 12 px radius, 600 weight. Hover moves to `primary-hover`: darker in light mode, lighter in dark; disabled is 50% opacity.
+- Sidebar: Midnight fill with the wordmark in Sea Mist. Nav labels are Sea Mist at 78%; the active item is a Sea Green pill with `on-brand` text and icon, and hover adds 8% white. The sidebar is the same in both modes.
+- Secondary button: `surface` fill, hairline `control-line` border, `ink` label. Ghost icon button: transparent, tinted hover, 36 px square.
+- Destructive button: `alert-button` fill, `on-alert` label. Hover uses `alert-button-hover`.
+- Input and select: `surface` fill, 1 px `control-line` border, 12 px radius, 40 px high, 14 px text. Focus shows a 2 px `focus` ring with a 2 px offset. Error state uses an `alert-text` border and message.
+- Table: header in `surface-muted` with uppercase labels; rows in `surface` with hairline `line` dividers; hover `row-hover`; the active sort heading in `ink` with a `primary-text` arrow.
+- Badge: 12 px 600 text, 6 px 10 px padding, pill. Stage and status colours come from the tables above; in dark mode the tint is mixed over the surface behind it and the text uses the light small-text variant.
 - Panel header: title left, action right, optional count in `ink-muted`.
-- Dialog: white, 24 px radius, 24 px padding, max width 560 px for forms and 480 px for confirmation, dimmed Midnight overlay at 32%.
-- Toast: Midnight panel, Sea Mist text, 4 px coloured icon, 420 px max, bottom right, dismiss button, polite live region.
+- Dialog: `surface-raised`, 24 px radius, 24 px padding, max width 560 px for forms and 480 px for confirmation, `overlay` behind it.
+- Toast: Midnight panel with Sea Mist text in light mode; `surface-raised` with Sea Mist text in dark mode. 4 px coloured icon, 420 px max, bottom right, dismiss button, polite live region.
 - Timeline: a 2 px `line` rail with 28 px icon discs tinted by type (Note Cerulean, Call Sea Green, Email Marigold, stage change Coral); stage changes use an arrow icon. Day group labels in 12 px uppercase `ink-muted`.
-- Tabs/segmented control: surface-muted track, white active pill with a soft shadow, Midnight label.
+- Tabs/segmented control: `surface-muted` track, `surface` active pill (white in light, black in dark) with a soft shadow, `ink` label.
 
-**Charts.** Recharts. The bar chart uses Cerulean bars with 4 px rounded tops, a light horizontal grid, no vertical grid, and integer ticks. The revenue line uses Sea Green at 2.5 px with 4 px dots and a 12% Sea Green fill below it. The funnel uses horizontal bars in Cerulean, Sea Green, Marigold and Coral, with values in mono. Currency axes use compact labels such as `$40K`; tooltips show the full amount. Tooltips are white cards with a soft shadow, a label, and a mono value. Axis text is 12 px `ink-muted`. Charts never rely on colour alone: series are labelled and each chart has a text summary.
+**Charts.** Recharts. The bar chart uses Cerulean bars with 4 px rounded tops, a horizontal `grid`, no vertical grid, and integer ticks. The revenue line uses Sea Green at 2.5 px with 4 px dots and a 12% Sea Green fill below it. The funnel uses horizontal bars in Cerulean, Sea Green, Marigold and Coral, with values in mono. Currency axes use compact labels such as `$40K`; tooltips show the full amount. Tooltips are `surface-raised` cards with a soft shadow, a label, and a mono value. Axis text is 12 px `ink-muted`. Charts never rely on colour alone: series are labelled and each chart has a text summary. In dark mode the series keep the same brand colours, the grid uses `grid`, the hover band uses `chart-cursor`, axis labels use the light `ink-muted`, and dots fill the panel surface.
 
 **Icons.** Lucide, 1.75 px stroke, 18 px in buttons and rows, 20 px in navigation. Icons never stand alone without a label or accessible name in a control.
 
@@ -851,23 +896,24 @@ Use `font-feature-settings: "tnum"` where mono is not practical. Body copy stays
 | Component | States | Notes |
 |---|---|---|
 | App shell | default | Sidebar, skip link, main landmark |
-| Page header | title, breadcrumb, actions | Detail pages add Edit and Delete |
-| Panel | default, loading, empty, error | White, 20 px radius, no outline |
+| Page header | title, breadcrumb, actions | Detail pages add Edit and Delete; every page carries the theme toggle |
+| Theme toggle | light, dark | Sun or moon icon; label says what it will do |
+| Panel | default, loading, empty, error | Surface colour, 20 px radius, no outline |
 | Data table | loading, rows, empty, no match, error | Server-side search, sort, paging |
 | Pagination | first, middle, last page | Range text and disabled ends |
 | Search input | idle, typing, results | 250 ms debounce, clear button |
 | Status filter | all, lead, qualified, customer | Contacts only |
 | Sort header | inactive, asc, desc | `aria-sort`, arrow |
-| Dialog | closed, open, submitting, field errors | Radix, focus trap, Esc |
+| Dialog | closed, open, submitting, field errors | Raised surface, Radix, focus trap, Esc |
 | Confirm dialog | loading preview, ready, error, deleting | Counts from the preview |
-| Toast | success, error, info | Midnight, polite live region |
+| Toast | success, error, info | Midnight in light mode, raised in dark; polite live region |
 | Stage badge | six stages | Text plus colour |
 | Status badge | three statuses | Text plus colour |
 | Late pill | late only | "3 days late" |
 | Timeline | loading, items, empty | Day groups, newest first |
 | Activity dialog | create, edit, submitting, errors | Parent fixed by page |
 | KPI tile | value, loading | Mono figure |
-| Chart | loading, data, empty, error | Summary and hidden table |
+| Chart | loading, data, empty, error | Summary and hidden table; tokens in both modes |
 | Funnel | data, empty | Four open stages |
 | Follow-up row | overdue, upcoming, done pending | Checkbox with a full label |
 | Pipeline column | open, closed, empty, drop target | Totals in the header |
@@ -931,11 +977,14 @@ Startup seeds only when the `organizations` table was absent before schema creat
 - Delete copy with singular, plural and unlinked names.
 - Follow-up grouping and the day 7/day 8 boundary.
 - Table URL state: parsing, defaults, reset to page 1 on search and filter, page clamp.
+- Theme: light by default, a saved dark choice applies, an invalid or unreadable saved value falls back to light, the toggle writes the choice, sets the root attribute and changes its accessible name.
+- Theme tokens: every text token meets 4.5:1 against each surface or fill it is used on, in both modes, and focus rings meet 3:1.
 - Component tests: sort header aria-sort, pagination disabled ends, status filter, empty states, form errors, card menu keyboard move.
 
 **End to end, Playwright with installed Chrome.**
 
 - Dashboard loads with sample data, four KPIs, three charts and follow-ups; no console errors; no requests leave localhost.
+- Toggle to dark mode from the dashboard; panels, charts, a dialog and a toast follow; reload and open another section, and the mode is still dark; toggle back to light and the light colours return. No console errors in either mode.
 - Organization create, edit, search, sort, page and delete with the cascade counts shown.
 - Contact create without an organization, status filter, edit, search, delete and the deal left without a main contact.
 - Deal create from the table defaults to New; create from a column starts at that stage; edit; late badge; delete.
@@ -945,7 +994,7 @@ Startup seeds only when the `organizations` table was absent before schema creat
 - Delete confirmations for all three record types, including an organization with external main contacts.
 - Mark a deal Won: close date becomes today, contact becomes a customer, timeline records the move, dashboard revenue changes. Move it again and the contact stays a customer.
 - Reset the test database, reload, and confirm the sample counts return.
-- Keyboard smoke test: tab to the nav, open a dialog, submit a form, close with Esc. Focus is always visible.
+- Keyboard smoke test: tab to the nav and the theme toggle, open a dialog, submit a form, close with Esc. Focus is always visible.
 
 `npm test` runs the three layers in order and fails on the first failure. Playwright uses one worker, a temp database and its own ports, and starts both servers itself. Tests never read or write the user's database.
 
@@ -968,9 +1017,13 @@ Unit-test coverage has an 80% floor. pytest-cov measures the backend's `app` pac
 - The dashboard's 12-month window moves with the calendar, so a won deal whose close date is later edited moves to the month of its new date.
 - The pipeline's Won and Lost columns show all closed deals, seeded newest close date first and then ordered by position like every other column.
 - The funnel is the current open pipeline, counted cumulatively by stage, not a historical conversion report.
+- The theme is a browser preference stored in `localStorage`, not data. `npm run seed` leaves it alone, and another browser starts in light mode.
+- The device's own colour setting is ignored; there is no System option.
+- The toggle sits in the page header rather than the sidebar, so the sidebar keeps its five nav items and nothing else.
+- Dark mode uses the brand's deep teal page and black panels and cards. A raised surface sits above them for dialogs, menus, tooltips and toasts, so floating layers stay visible without shadows.
 
 ## 4. Done
 
-A person can run `npm run dev`, land on a dashboard that looks like the product, and use every section without instructions: add a company, a person and a deal, drag the deal through the pipeline, log a call, set a follow-up, mark it done, search and sort the tables, delete a record and see exactly what goes with it, refresh and find everything still there, and run `npm run seed` to start again. `npm test` passes, the console is clean, and the screens match this spec and the brand.
+A person can run `npm run dev`, land on a dashboard that looks like the product in light mode, and use every section without instructions: switch to dark mode on any page and see every screen, dialog and chart follow, switch back, add a company, a person and a deal, drag the deal through the pipeline, log a call, set a follow-up, mark it done, search and sort the tables, delete a record and see exactly what goes with it, refresh and find the mode and everything else still there, and run `npm run seed` to start again. `npm test` passes, the console is clean in both modes, and the screens match this spec and the brand.
 
 A change is done when the same holds with the change in place, `docs/spec.md` describes everything it adds, and `docs/STATUS.md` says what changed.
