@@ -3,9 +3,24 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#073B4C" />
+    <meta name="theme-color" content="#F0F4F5" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>Accountable</title>
+    <script>
+      (function () {
+        var theme = "light";
+        try {
+          if (window.localStorage.getItem("accountable-theme") === "dark") theme = "dark";
+        } catch (error) {
+          theme = "light";
+        }
+        var root = document.documentElement;
+        root.setAttribute("data-theme", theme);
+        root.style.colorScheme = theme;
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute("content", theme === "dark" ? "#04232E" : "#F0F4F5");
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

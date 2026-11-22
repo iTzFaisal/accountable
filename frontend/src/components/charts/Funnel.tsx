@@ -56,7 +56,7 @@ export function Funnel({ funnel }: { funnel: FunnelStage[] }) {
                   <span
                     aria-hidden="true"
                     className="h-2 w-2 rounded-full"
-                    style={{ backgroundColor: info.hex }}
+                    style={{ backgroundColor: info.color }}
                   />
                   <span className="font-semibold text-ink">{stage.label}</span>
                   <span className="text-ink-muted">
@@ -69,10 +69,10 @@ export function Funnel({ funnel }: { funnel: FunnelStage[] }) {
               </div>
               <div className="mt-1.5 overflow-hidden rounded-[8px]" style={{ height }}>
                 <div
-                  className="flex h-full items-center justify-end rounded-[8px] px-3 text-[12.5px] font-semibold text-ink"
+                  className="flex h-full items-center justify-end rounded-[8px] px-3 text-[12.5px] font-semibold text-on-brand"
                   style={{
                     width: `${Math.max(share * 100, stage.value_cents === 0 ? 0 : 8)}%`,
-                    backgroundColor: info.hex,
+                    backgroundColor: info.color,
                     minWidth: stage.value_cents > 0 ? 78 : 0,
                   }}
                 >

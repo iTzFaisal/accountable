@@ -34,6 +34,10 @@
   color-scheme: light;
 }
 
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
 html {
   -webkit-text-size-adjust: 100%;
 }
@@ -41,8 +45,8 @@ html {
 body {
   margin: 0;
   min-width: 1024px;
-  background: var(--color-page);
-  color: var(--color-ink);
+  background: var(--page);
+  color: var(--ink);
   font-family: var(--font-sans);
   font-size: 14px;
   line-height: 1.5;
@@ -57,12 +61,12 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-info);
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 
 ::selection {
-  background: rgba(6, 214, 160, 0.35);
+  background: var(--selection);
 }
 
 input[type="date"]::-webkit-calendar-picker-indicator,
@@ -73,9 +77,9 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator {
 
 @layer components {
   .panel {
-    background: var(--color-surface);
+    background: var(--surface);
     border-radius: var(--radius-panel);
-    box-shadow: var(--shadow-panel);
+    box-shadow: var(--panel-shadow);
   }
 
   .mono {
@@ -89,7 +93,7 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator {
   }
 
   .hairline {
-    border-color: var(--color-line);
+    border-color: var(--line);
   }
 
   .page-title {

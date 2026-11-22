@@ -12,6 +12,7 @@ import { LineChart } from "../../components/charts/LineChart";
 import { Funnel } from "../../components/charts/Funnel";
 import { ErrorPanel } from "../../components/ui/ErrorPanel";
 import { Skeleton } from "../../components/ui/Panel";
+import { ThemeToggle } from "../../components/layout/ThemeToggle";
 
 export function DashboardPage() {
   const dashboard = useQuery({
@@ -55,18 +56,21 @@ export function DashboardPage() {
       >
         <div className="flex items-start justify-between gap-6">
           <div>
-            <h1 className="text-[28px] font-semibold leading-tight tracking-[-0.025em] text-white">
+            <h1 className="text-[28px] font-semibold leading-tight tracking-[-0.025em] text-banner-strong">
               Dashboard
             </h1>
             <p className="serif mt-1 text-[20px] text-ink-on-dark/75">Your sales at a glance.</p>
           </div>
-          <span className="mono pt-2 text-[11.5px] text-ink-on-dark/60">
-            {formatDetailDate(data.today)}
-          </span>
+          <div className="flex items-start gap-3">
+            <span className="mono pt-2 text-[11.5px] text-ink-on-dark/60">
+              {formatDetailDate(data.today)}
+            </span>
+            <ThemeToggle tone="banner" />
+          </div>
         </div>
         <div className="mt-7 grid grid-cols-2 gap-x-6 gap-y-5 min-[1180px]:grid-cols-4 min-[1180px]:gap-x-0">
           <KpiTile
-            className="min-[1180px]:border-l min-[1180px]:border-white/10 min-[1180px]:pl-6 min-[1180px]:pr-6 first:border-l-0 first:pl-0"
+            className="min-[1180px]:border-l min-[1180px]:border-banner-line min-[1180px]:pl-6 min-[1180px]:pr-6 first:border-l-0 first:pl-0"
             label="Revenue won this month"
             value={formatMoney(data.kpis.revenue_won_this_month_cents)}
             context={`${data.kpis.deals_won_this_month} ${
@@ -74,19 +78,19 @@ export function DashboardPage() {
             } closed`}
           />
           <KpiTile
-            className="min-[1180px]:border-l min-[1180px]:border-white/10 min-[1180px]:pl-6 min-[1180px]:pr-6 first:border-l-0 first:pl-0"
+            className="min-[1180px]:border-l min-[1180px]:border-banner-line min-[1180px]:pl-6 min-[1180px]:pr-6 first:border-l-0 first:pl-0"
             label="Deals won this month"
             value={String(data.kpis.deals_won_this_month)}
             context={previous ? `${previous.deals_won} closed in ${previous.label}` : undefined}
           />
           <KpiTile
-            className="min-[1180px]:border-l min-[1180px]:border-white/10 min-[1180px]:pl-6 min-[1180px]:pr-6 first:border-l-0 first:pl-0"
+            className="min-[1180px]:border-l min-[1180px]:border-banner-line min-[1180px]:pl-6 min-[1180px]:pr-6 first:border-l-0 first:pl-0"
             label="Open pipeline"
             value={formatMoney(data.kpis.open_pipeline_cents)}
             context={`${data.funnel[0]?.deal_count ?? 0} open deals`}
           />
           <KpiTile
-            className="min-[1180px]:border-l min-[1180px]:border-white/10 min-[1180px]:pl-6 min-[1180px]:pr-6 first:border-l-0 first:pl-0"
+            className="min-[1180px]:border-l min-[1180px]:border-banner-line min-[1180px]:pl-6 min-[1180px]:pr-6 first:border-l-0 first:pl-0"
             label="Expected revenue"
             value={formatMoney(data.kpis.expected_revenue_cents)}
             context={`${expectedShare}% of open value`}

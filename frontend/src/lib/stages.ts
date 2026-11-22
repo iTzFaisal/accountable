@@ -6,7 +6,7 @@ export interface StageInfo {
   probability: number;
   isOpen: boolean;
   order: number;
-  hex: string;
+  color: string;
   badgeClass: string;
   dotClass: string;
 }
@@ -18,7 +18,7 @@ export const STAGES: StageInfo[] = [
     probability: 10,
     isOpen: true,
     order: 1,
-    hex: "#118AB2",
+    color: "var(--stage-new)",
     badgeClass: "bg-info/10 text-info-text",
     dotClass: "bg-info",
   },
@@ -28,7 +28,7 @@ export const STAGES: StageInfo[] = [
     probability: 25,
     isOpen: true,
     order: 2,
-    hex: "#06D6A0",
+    color: "var(--stage-qualified)",
     badgeClass: "bg-primary/15 text-primary-text",
     dotClass: "bg-primary",
   },
@@ -38,7 +38,7 @@ export const STAGES: StageInfo[] = [
     probability: 50,
     isOpen: true,
     order: 3,
-    hex: "#FFC145",
+    color: "var(--stage-proposal)",
     badgeClass: "bg-secondary/30 text-secondary-text",
     dotClass: "bg-secondary",
   },
@@ -48,7 +48,7 @@ export const STAGES: StageInfo[] = [
     probability: 75,
     isOpen: true,
     order: 4,
-    hex: "#F78C6B",
+    color: "var(--stage-negotiation)",
     badgeClass: "bg-tertiary/20 text-tertiary-text",
     dotClass: "bg-tertiary",
   },
@@ -58,8 +58,8 @@ export const STAGES: StageInfo[] = [
     probability: 100,
     isOpen: false,
     order: 5,
-    hex: "#06D6A0",
-    badgeClass: "bg-primary text-ink",
+    color: "var(--stage-won)",
+    badgeClass: "bg-primary text-on-brand",
     dotClass: "bg-primary",
   },
   {
@@ -68,7 +68,7 @@ export const STAGES: StageInfo[] = [
     probability: 0,
     isOpen: false,
     order: 6,
-    hex: "#EF476F",
+    color: "var(--stage-lost)",
     badgeClass: "bg-alert/15 text-alert-text",
     dotClass: "bg-alert",
   },

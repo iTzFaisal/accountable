@@ -40,7 +40,7 @@ export function Dialog({
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-ink/[0.32]" />
+        <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-overlay" />
         <DialogPrimitive.Content
           ref={content}
           data-testid={testId}
@@ -60,7 +60,7 @@ export function Dialog({
             }
           }}
           className={cn(
-            "fixed left-1/2 top-1/2 z-50 max-h-[calc(100vh-48px)] w-[calc(100vw-48px)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-[24px] bg-surface p-6 shadow-panel focus:outline-none",
+            "fixed left-1/2 top-1/2 z-50 max-h-[calc(100vh-48px)] w-[calc(100vw-48px)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-[24px] bg-surface-raised p-6 shadow-floating focus:outline-none",
             width === "form" ? "max-w-[560px]" : "max-w-[480px]",
           )}
         >
@@ -81,7 +81,7 @@ export function Dialog({
             </div>
             <DialogPrimitive.Close
               aria-label="Close"
-              className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] text-ink-muted transition-colors hover:bg-ink/[0.06] hover:text-ink"
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] text-ink-muted transition-colors hover:bg-hover-tint hover:text-ink"
             >
               <X aria-hidden="true" className="h-[18px] w-[18px]" />
             </DialogPrimitive.Close>

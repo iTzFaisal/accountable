@@ -6,12 +6,13 @@ type Size = "md" | "sm" | "icon";
 
 const VARIANTS: Record<Variant, string> = {
   primary:
-    "bg-primary text-ink hover:bg-primary-hover disabled:hover:bg-primary shadow-[0_6px_16px_rgba(6,214,160,0.18)]",
+    "bg-primary text-on-brand hover:bg-primary-hover disabled:hover:bg-primary shadow-primary",
   secondary:
-    "bg-surface text-ink border border-control-line hover:bg-[#f7fafa] disabled:hover:bg-surface",
+    "bg-surface text-ink border border-control-line hover:bg-row-hover disabled:hover:bg-surface",
   ghost:
-    "bg-transparent text-ink-muted hover:bg-ink/[0.06] hover:text-ink disabled:hover:bg-transparent",
-  destructive: "bg-alert-button text-white hover:bg-[#a92543] disabled:hover:bg-alert-button",
+    "bg-transparent text-ink-muted hover:bg-hover-tint hover:text-ink disabled:hover:bg-transparent",
+  destructive:
+    "bg-alert-button text-on-alert hover:bg-alert-button-hover disabled:hover:bg-alert-button",
 };
 
 const SIZES: Record<Size, string> = {

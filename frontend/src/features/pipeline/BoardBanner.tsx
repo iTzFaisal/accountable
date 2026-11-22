@@ -3,6 +3,7 @@ import type { PipelineData } from "../../api/types";
 import { formatDetailDate } from "../../lib/dates";
 import { formatMoney } from "../../lib/money";
 import { Button } from "../../components/ui/Button";
+import { ThemeToggle } from "../../components/layout/ThemeToggle";
 
 export function BoardBanner({ data, onNew }: { data: PipelineData; onNew: () => void }) {
   const won = data.columns.find((column) => column.stage === "won");
@@ -14,7 +15,7 @@ export function BoardBanner({ data, onNew }: { data: PipelineData; onNew: () => 
     >
       <div className="flex items-start justify-between gap-6">
         <div>
-          <h1 className="text-[28px] font-semibold leading-tight tracking-[-0.025em] text-white">
+          <h1 className="text-[28px] font-semibold leading-tight tracking-[-0.025em] text-banner-strong">
             Pipeline
           </h1>
           <p className="serif mt-1 text-[20px] text-ink-on-dark/75">
@@ -29,12 +30,13 @@ export function BoardBanner({ data, onNew }: { data: PipelineData; onNew: () => 
             <Plus aria-hidden="true" className="h-4 w-4" />
             New deal
           </Button>
+          <ThemeToggle tone="banner" />
         </div>
       </div>
       <div className="mt-6 flex flex-wrap items-end gap-x-11 gap-y-4">
         <div>
           <p className="text-[11px] font-semibold text-ink-on-dark/66">Open pipeline</p>
-          <p className="mono mt-1 text-[27px] font-medium leading-none text-white">
+          <p className="mono mt-1 text-[27px] font-medium leading-none text-banner-strong">
             {formatMoney(data.totals.open_value_cents)}
           </p>
         </div>
@@ -46,7 +48,7 @@ export function BoardBanner({ data, onNew }: { data: PipelineData; onNew: () => 
         </div>
         <div>
           <p className="text-[11px] font-semibold text-ink-on-dark/66">Open deals</p>
-          <p className="mono mt-1 text-[27px] font-medium leading-none text-white">
+          <p className="mono mt-1 text-[27px] font-medium leading-none text-banner-strong">
             {data.totals.open_deals}
           </p>
         </div>

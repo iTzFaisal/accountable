@@ -14,7 +14,7 @@ export function KpiTile({
   return (
     <div className={cn("relative", className)}>
       <p className="text-[12px] font-semibold leading-tight text-ink-on-dark/65">{label}</p>
-      <p className="mono mt-2 text-[32px] font-medium leading-none tracking-[-0.045em] text-white min-[1180px]:text-[clamp(30px,2.6vw,40px)]">
+      <p className="mono mt-2 text-[32px] font-medium leading-none tracking-[-0.045em] text-banner-strong min-[1180px]:text-[clamp(30px,2.6vw,40px)]">
         {value}
       </p>
       {context ? <p className="mt-2 text-[12px] text-ink-on-dark/60">{context}</p> : null}

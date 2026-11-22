@@ -58,7 +58,7 @@ export function SearchInput({
               setDraft("");
               onChange("");
             }}
-            className="absolute right-2 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-md text-ink-muted hover:bg-ink/[0.06] hover:text-ink"
+            className="absolute right-2 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-md text-ink-muted hover:bg-hover-tint hover:text-ink"
           >
             <X aria-hidden="true" className="h-4 w-4" />
           </button>

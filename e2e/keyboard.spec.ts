@@ -87,6 +87,25 @@ test.describe("keyboard", () => {
     await expect(page.getByText("Organization deleted.")).toBeVisible();
   });
 
+  test("tabs to the theme toggle, sees focus, and switches with the keyboard", async ({
+    page,
+  }) => {
+    await page.goto("/organizations");
+    await page.getByRole("button", { name: "New organization" }).first().focus();
+    await page.keyboard.press("Tab");
+    const toggle = page.getByRole("button", { name: "Switch to dark mode" });
+    await expect(toggle).toBeFocused();
+    expect(await outlineIsVisible(page)).toBe(true);
+
+    await page.keyboard.press("Enter");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await expect(page.getByRole("button", { name: "Switch to light mode" })).toBeFocused();
+
+    await page.keyboard.press("Enter");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    await expect(page.getByRole("button", { name: "Switch to dark mode" })).toBeFocused();
+  });
+
   test("moves a pipeline card from the keyboard menu and announces it", async ({
     page,
   }) => {

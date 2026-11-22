@@ -26,6 +26,7 @@ describe("app shell", () => {
 
     expect(await screen.findByRole("heading", { name: "Dashboard" })).toBeInTheDocument();
     expect(screen.getByText("Revenue won this month")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Switch to dark mode" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Skip to main content" })).toBeInTheDocument();
 
     const nav = screen.getByRole("navigation", { name: "Main" });
@@ -38,6 +39,7 @@ describe("app shell", () => {
     window.history.pushState({}, "", "/does-not-exist");
     render(<App />);
     expect(await screen.findByText("This page does not exist.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Switch to dark mode" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Back to dashboard/ })).toBeInTheDocument();
   });
 });

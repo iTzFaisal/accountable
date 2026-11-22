@@ -36,7 +36,7 @@ export function ActivityMenu({ onEdit, onDelete }: { onEdit: () => void; onDelet
         <button
           type="button"
           aria-label="Activity actions"
-          className="grid h-8 w-8 shrink-0 place-items-center rounded-[9px] text-ink-muted transition-colors hover:bg-ink/[0.06] hover:text-ink"
+          className="grid h-8 w-8 shrink-0 place-items-center rounded-[9px] text-ink-muted transition-colors hover:bg-hover-tint hover:text-ink"
         >
           <EllipsisVertical aria-hidden="true" className="h-4 w-4" />
         </button>
@@ -45,7 +45,7 @@ export function ActivityMenu({ onEdit, onDelete }: { onEdit: () => void; onDelet
         <DropdownMenu.Content
           align="end"
           sideOffset={4}
-          className="z-50 min-w-[140px] rounded-[12px] border border-line bg-surface p-1 shadow-panel"
+          className="z-50 min-w-[140px] rounded-[12px] border border-line bg-surface-raised p-1 shadow-floating"
         >
           <DropdownMenu.Item
             onSelect={onEdit}

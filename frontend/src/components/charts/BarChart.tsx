@@ -50,12 +50,12 @@ export function BarChart({ months }: { months: DashboardMonth[] }) {
       <div className="h-[290px] w-full">
         <ResponsiveContainer width="100%" height="100%">
           <RechartsBarChart data={months} margin={{ top: 12, right: 4, left: -12, bottom: 0 }}>
-            <CartesianGrid vertical={false} stroke="rgba(7,59,76,0.10)" />
+            <CartesianGrid vertical={false} stroke="var(--grid)" />
             <XAxis
               dataKey="label"
               axisLine={false}
               tickLine={false}
-              tick={{ fill: "#4E6A75", fontSize: 12, fontFamily: "JetBrains Mono" }}
+              tick={{ fill: "var(--ink-muted)", fontSize: 12, fontFamily: "JetBrains Mono" }}
             />
             <YAxis
               allowDecimals={false}
@@ -63,13 +63,13 @@ export function BarChart({ months }: { months: DashboardMonth[] }) {
               axisLine={false}
               tickLine={false}
               width={32}
-              tick={{ fill: "#4E6A75", fontSize: 11, fontFamily: "JetBrains Mono" }}
+              tick={{ fill: "var(--ink-muted)", fontSize: 11, fontFamily: "JetBrains Mono" }}
             />
-            <Tooltip content={<ChartTooltip />} cursor={{ fill: "rgba(7,59,76,0.04)" }} />
+            <Tooltip content={<ChartTooltip />} cursor={{ fill: "var(--chart-cursor)" }} />
             <Bar
               dataKey="deals_won"
               name="Deals won"
-              fill="#118AB2"
+              fill="var(--stage-new)"
               radius={[4, 4, 0, 0]}
               maxBarSize={44}
               isAnimationActive={false}
@@ -92,7 +92,7 @@ function ChartTooltip({
 }) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="rounded-[10px] border border-line bg-surface px-3 py-2 shadow-panel">
+    <div className="rounded-[10px] border border-line bg-surface-raised px-3 py-2 shadow-floating">
       <p className="text-[11px] font-semibold text-ink-muted">{label}</p>
       <p className="mono mt-0.5 text-[13px] font-medium text-ink">
         {payload[0].value} {payload[0].value === 1 ? "deal" : "deals"} won
@@ -112,7 +112,7 @@ export function RevenueTooltip({
 }) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="rounded-[10px] border border-line bg-surface px-3 py-2 shadow-panel">
+    <div className="rounded-[10px] border border-line bg-surface-raised px-3 py-2 shadow-floating">
       <p className="text-[11px] font-semibold text-ink-muted">{label}</p>
       <p className="mono mt-0.5 text-[13px] font-medium text-ink">
         {formatMoney(payload[0].value)}

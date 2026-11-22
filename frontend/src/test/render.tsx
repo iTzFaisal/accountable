@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
 import { Toaster } from "sonner";
 import { AppRoutes } from "../app/router";
+import { ThemeProvider } from "../app/ThemeProvider";
 
 export function renderAt(route: string) {
   const queryClient = new QueryClient({
@@ -13,12 +14,14 @@ export function renderAt(route: string) {
     },
   });
   const view = render(
-    <QueryClientProvider client={queryClient}>
-      <MemoryRouter initialEntries={[route]}>
-        <AppRoutes />
-      </MemoryRouter>
-      <Toaster />
-    </QueryClientProvider>,
+    <ThemeProvider>
+      <QueryClientProvider client={queryClient}>
+        <MemoryRouter initialEntries={[route]}>
+          <AppRoutes />
+        </MemoryRouter>
+        <Toaster />
+      </QueryClientProvider>
+    </ThemeProvider>,
   );
   return { ...view, queryClient };
 }
@@ -32,10 +35,12 @@ export function renderWithProviders(ui: ReactElement) {
   });
   return {
     ...render(
-      <QueryClientProvider client={queryClient}>
-        <MemoryRouter>{ui}</MemoryRouter>
-        <Toaster />
-      </QueryClientProvider>,
+      <ThemeProvider>
+        <QueryClientProvider client={queryClient}>
+          <MemoryRouter>{ui}</MemoryRouter>
+          <Toaster />
+        </QueryClientProvider>
+      </ThemeProvider>,
     ),
     queryClient,
   };

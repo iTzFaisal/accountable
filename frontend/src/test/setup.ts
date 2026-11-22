@@ -4,6 +4,26 @@ import { afterEach, vi } from "vitest";
 
 afterEach(() => {
   cleanup();
+  window.localStorage.clear();
+  document.documentElement.removeAttribute("data-theme");
+  document.documentElement.style.colorScheme = "";
+});
+
+// Node 26 ships an experimental global localStorage that Vitest copies over
+// jsdom's. Keep a small in-memory store so theme tests are deterministic.
+const stored = new Map<string, string>();
+Object.defineProperty(window, "localStorage", {
+  configurable: true,
+  value: {
+    get length() {
+      return stored.size;
+    },
+    clear: () => stored.clear(),
+    getItem: (key: string) => stored.get(key) ?? null,
+    key: (index: number) => Array.from(stored.keys())[index] ?? null,
+    removeItem: (key: string) => stored.delete(key),
+    setItem: (key: string, value: string) => stored.set(key, String(value)),
+  } satisfies Storage,
 });
 
 class ResizeObserverMock {

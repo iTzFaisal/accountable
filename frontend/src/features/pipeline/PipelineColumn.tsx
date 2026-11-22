@@ -59,7 +59,7 @@ export function PipelineColumn({
         style={
           column.is_open
             ? {
-                backgroundColor: `color-mix(in srgb, ${info.hex} 13%, #ffffff)`,
+                backgroundColor: `color-mix(in srgb, ${info.color} 13%, var(--surface))`,
               }
             : undefined
         }
@@ -91,7 +91,7 @@ export function PipelineColumn({
                 className="block h-full rounded-full"
                 style={{
                   width: `${Math.min(100, stageInfo(column.stage).probability)}%`,
-                  backgroundColor: info.hex,
+                  backgroundColor: info.color,
                 }}
               />
             </div>

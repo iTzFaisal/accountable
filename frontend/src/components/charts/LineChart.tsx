@@ -53,34 +53,44 @@ export function LineChart({ months }: { months: DashboardMonth[] }) {
           <AreaChart data={months} margin={{ top: 12, right: 8, left: -4, bottom: 0 }}>
             <defs>
               <linearGradient id="seaFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#06D6A0" stopOpacity={0.18} />
-                <stop offset="100%" stopColor="#06D6A0" stopOpacity={0.01} />
+                <stop offset="0%" stopColor="var(--stage-qualified)" stopOpacity={0.18} />
+                <stop offset="100%" stopColor="var(--stage-qualified)" stopOpacity={0.01} />
               </linearGradient>
             </defs>
-            <CartesianGrid vertical={false} stroke="rgba(7,59,76,0.10)" />
+            <CartesianGrid vertical={false} stroke="var(--grid)" />
             <XAxis
               dataKey="label"
               axisLine={false}
               tickLine={false}
-              tick={{ fill: "#4E6A75", fontSize: 12, fontFamily: "JetBrains Mono" }}
+              tick={{ fill: "var(--ink-muted)", fontSize: 12, fontFamily: "JetBrains Mono" }}
             />
             <YAxis
               axisLine={false}
               tickLine={false}
               width={52}
               tickFormatter={(value: number) => formatCompactMoney(value)}
-              tick={{ fill: "#4E6A75", fontSize: 11, fontFamily: "JetBrains Mono" }}
+              tick={{ fill: "var(--ink-muted)", fontSize: 11, fontFamily: "JetBrains Mono" }}
             />
-            <Tooltip content={<LineTooltip />} cursor={{ stroke: "rgba(7,59,76,0.18)" }} />
+            <Tooltip content={<LineTooltip />} cursor={{ stroke: "var(--control-line)" }} />
             <Area
               type="linear"
               dataKey="revenue_cents"
               name="Revenue won"
-              stroke="#06D6A0"
+              stroke="var(--stage-qualified)"
               strokeWidth={2.5}
               fill="url(#seaFill)"
-              dot={{ r: 4, fill: "#ffffff", stroke: "#06D6A0", strokeWidth: 2 }}
-              activeDot={{ r: 5, fill: "#06D6A0", stroke: "#ffffff", strokeWidth: 2 }}
+              dot={{
+                r: 4,
+                fill: "var(--surface)",
+                stroke: "var(--stage-qualified)",
+                strokeWidth: 2,
+              }}
+              activeDot={{
+                r: 5,
+                fill: "var(--stage-qualified)",
+                stroke: "var(--surface)",
+                strokeWidth: 2,
+              }}
               isAnimationActive={false}
             >
               <LabelList
@@ -121,7 +131,7 @@ function LatestCallout({
       x={Number(x) - 8}
       y={Number(y) + 22}
       textAnchor="end"
-      fill="#4E6A75"
+      fill="var(--ink-muted)"
       fontSize={10.5}
       fontFamily="JetBrains Mono"
       fontWeight={500}
@@ -142,7 +152,7 @@ function LineTooltip({
 }) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="rounded-[10px] border border-line bg-surface px-3 py-2 shadow-panel">
+    <div className="rounded-[10px] border border-line bg-surface-raised px-3 py-2 shadow-floating">
       <p className="text-[11px] font-semibold text-ink-muted">{label}</p>
       <p className="mono mt-0.5 text-[13px] font-medium text-ink">
         {formatMoney(payload[0].value)}

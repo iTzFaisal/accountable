@@ -40,7 +40,7 @@ export function CardMenu({
           type="button"
           aria-label={`Actions for ${deal.name}`}
           onPointerDown={(event) => event.stopPropagation()}
-          className="grid h-8 w-8 shrink-0 place-items-center rounded-[9px] text-ink-muted transition-colors hover:bg-ink/[0.06] hover:text-ink"
+          className="grid h-8 w-8 shrink-0 place-items-center rounded-[9px] text-ink-muted transition-colors hover:bg-hover-tint hover:text-ink"
         >
           <EllipsisVertical aria-hidden="true" className="h-4 w-4" />
         </button>
@@ -49,7 +49,7 @@ export function CardMenu({
         <DropdownMenu.Content
           align="end"
           sideOffset={4}
-          className="z-50 min-w-[180px] rounded-[12px] border border-line bg-surface p-1 shadow-panel"
+          className="z-50 min-w-[180px] rounded-[12px] border border-line bg-surface-raised p-1 shadow-floating"
         >
           <DropdownMenu.Item onSelect={onEdit} className={itemClass}>
             <Pencil aria-hidden="true" className="h-3.5 w-3.5" />
@@ -86,7 +86,7 @@ export function CardMenu({
             <DropdownMenu.Portal>
               <DropdownMenu.SubContent
                 sideOffset={6}
-                className="z-50 min-w-[160px] rounded-[12px] border border-line bg-surface p-1 shadow-panel"
+                className="z-50 min-w-[160px] rounded-[12px] border border-line bg-surface-raised p-1 shadow-floating"
               >
                 {STAGES.filter((stage) => stage.key !== deal.stage).map((stage) => (
                   <DropdownMenu.Item

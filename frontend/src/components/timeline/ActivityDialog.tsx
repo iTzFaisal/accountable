@@ -165,9 +165,9 @@ export function ActivityDialog({
               <label
                 key={entry.key}
                 className={cn(
-                  "cursor-pointer rounded-[9px] px-3 py-1.5 text-[13px] font-semibold transition-colors focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-info",
+                  "cursor-pointer rounded-[9px] px-3 py-1.5 text-[13px] font-semibold transition-colors focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus",
                   selectedType === entry.key
-                    ? "bg-surface text-ink shadow-[0_1px_2px_rgba(7,59,76,0.10)]"
+                    ? "bg-surface text-ink shadow-control"
                     : "text-ink-muted hover:text-ink",
                 )}
               >

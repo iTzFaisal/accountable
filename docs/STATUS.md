@@ -1,6 +1,6 @@
 # Accountable: status
 
-The MVP is built: a local sales CRM with a FastAPI + SQLite backend and a React + Vite frontend. The five sections, the four record types, drag-and-drop pipeline, activities and follow-ups, timelines, the dashboard, sample data and reset all work. `docs/spec.md` describes the whole product; the MVP's intent and plan are in `docs/changes/mvp/`.
+The MVP is built: a local sales CRM with a FastAPI + SQLite backend and a React + Vite frontend. The five sections, the four record types, drag-and-drop pipeline, activities and follow-ups, timelines, the dashboard, sample data and reset all work. Light and dark modes cover every screen, dialog, menu, message and chart, and a toggle in every page header remembers the choice in the browser. `docs/spec.md` describes the whole product; the MVP's intent and plan are in `docs/changes/mvp/`, and dark mode's are in `docs/changes/dark-mode/`.
 
 ## Run it
 
@@ -27,8 +27,8 @@ npm test
 This runs, in order and stops on the first failure:
 
 1. Backend unit tests with pytest and pytest-cov (80 tests, 96% of `app`)
-2. Frontend unit and component tests with Vitest, Testing Library and V8 coverage (141 tests, 94% statements/lines, 88% branches, 87% functions)
-3. End-to-end tests with Playwright in the installed Google Chrome (24 tests)
+2. Frontend unit and component tests with Vitest, Testing Library and V8 coverage (222 tests, 94% statements/lines, 88% branches, 87% functions)
+3. End-to-end tests with Playwright in the installed Google Chrome (28 tests)
 
 Every suite uses its own database and ports `8001` and `5174`, so tests never read or write `data/accountable.db` and do not need anything else running. Playwright starts both servers itself, seeds a temporary database, uses one worker, and fails a test on a JavaScript console error or any request that leaves localhost.
 
@@ -68,15 +68,18 @@ Two OpenCode plugins in `.opencode/plugins/` load automatically. `check-after-tu
 - `backend/tests/`: the backend proof, one file per area.
 - `frontend/src/features/`: the five sections and their dialogs.
 - `frontend/src/components/`: the shell, UI primitives, tables, charts and timeline.
-- `frontend/src/lib/`: money, dates, stages, URL table state, delete copy and follow-up grouping.
+- `frontend/src/lib/`: money, dates, stages, URL table state, delete copy, follow-up grouping and the theme preference.
+- `frontend/src/styles/tokens.css`: every light and dark colour, the semantic aliases and the shadow tokens, mapped to Tailwind utilities with `@theme inline`.
+- `frontend/src/app/ThemeProvider.tsx` and `frontend/src/components/layout/ThemeToggle.tsx`: the theme context and the header toggle.
 - `e2e/`: the browser journeys, plus the console-error and external-request guards.
+- `docs/changes/dark-mode/`: the intent, plan and the dashboard and pipeline screenshots in both modes.
 - `scripts/check.mjs`, `frontend/eslint.config.js`, `frontend/.prettierrc.json`, `pyproject.toml` and `.gitleaks.toml`: the quality gates, complexity limits, coverage thresholds and the `.env` allowlist.
 - `docs/mockups/02-signal.html`: the chosen Signal composition the dashboard and pipeline follow.
 
 ## Known limits
 
 - One person, one machine, no sign-in or user accounts. The app binds to loopback only.
-- Light mode only, designed for desktop Chrome at 1024 px and wider. There is no phone layout.
+- Light and dark modes, designed for desktop Chrome at 1024 px and wider. The theme is a browser preference stored in `localStorage`, not data, and the device's own setting is ignored. There is no phone layout.
 - No import/export, custom stages, tags, multi-currency, email/calendar integrations or reports beyond the dashboard.
 - There is no migration tool. Schema changes during development are applied by reseeding with `npm run seed`.
 - One tab is assumed. There is no live sync between tabs; queries refetch on window focus.
@@ -84,6 +87,7 @@ Two OpenCode plugins in `.opencode/plugins/` load automatically. `check-after-tu
 
 ## Checks done
 
+- Dark mode built on 2026-11-22: every colour moved into `tokens.css` with a light and dark value, the toggle reached every page header, and dialogs, menus, toasts, charts, tables and the pipeline followed both modes. `npm run check` green with 80 backend and 222 frontend unit tests and 28 end-to-end tests; the four screenshots are in `docs/changes/dark-mode/`.
 - Hooks merged to `main` on 2026-11-22: `npm install` reinstalled the `pre-commit` hook, which blocked a staged unused variable at the ESLint step and let a clean staged file pass format, lint, types and gitleaks. Full `npm run check` green.
 - Hooks added on 2026-11-21: the pre-commit hook formatted and re-staged unformatted TypeScript and Python, then stopped on a staged ESLint error, a staged `tsc` error and a staged fake AWS key. The check-after-turn plugin was tested in a throwaway project with the plugin copied verbatim: a failing `check:quick` produced one synthetic message and no second one, a passing check produced none, and a new user prompt reset the block. The `.env` guard rejected `edit`, `write`, `printf > .env`, `>> .env`, `sed -i` and `cp .env.example .env`, while `cat .env`, a copy out of `.env` and an edit to `.env.example` succeeded. Full `npm run check` green after the change: 80 backend and 141 frontend unit tests, 24 end-to-end tests, coverage above 80%.
 - `npm run check` green on 2026-11-21: Prettier, ESLint, ruff format, ruff check, `tsc`, `ty`, gitleaks and `npm test` all passed; 80 backend and 141 frontend unit tests, 24 end-to-end tests, coverage above 80% in both unit layers.

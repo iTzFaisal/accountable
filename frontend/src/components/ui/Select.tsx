@@ -14,7 +14,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
         aria-invalid={invalid || undefined}
         className={cn(
           "h-10 w-full appearance-none rounded-[12px] border bg-surface pl-3 pr-9 text-[14px] text-ink transition-colors",
-          "focus:border-info focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-info",
+          "focus:border-focus focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
           invalid ? "border-alert-text" : "border-control-line",
           "disabled:cursor-not-allowed disabled:bg-surface-muted/60 disabled:text-ink-muted",
           className,
@@ -41,7 +41,7 @@ export const Textarea = forwardRef<
     aria-invalid={invalid || undefined}
     className={cn(
       "min-h-[104px] w-full rounded-[12px] border bg-surface px-3 py-2.5 text-[14px] leading-6 text-ink placeholder:text-ink-muted/60 transition-colors",
-      "focus:border-info focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-info",
+      "focus:border-focus focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
       invalid ? "border-alert-text" : "border-control-line",
       className,
     )}

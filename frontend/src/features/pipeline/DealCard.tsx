@@ -24,10 +24,10 @@ export function DealCardView({
   return (
     <article
       className={cn(
-        "rounded-[20px] bg-surface p-3.5 shadow-[0_1px_2px_rgba(7,59,76,0.05)] transition-shadow",
+        "rounded-[20px] bg-surface p-3.5 transition-shadow",
         (deal.stage === "won" || deal.stage === "lost") && !overlay && "opacity-90",
         dragging && "opacity-35",
-        overlay && "rotate-1 shadow-[0_18px_40px_rgba(7,59,76,0.18)]",
+        overlay ? "rotate-1 shadow-floating" : "shadow-card",
         "cursor-grab active:cursor-grabbing",
       )}
     >

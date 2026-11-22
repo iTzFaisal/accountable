@@ -2,6 +2,7 @@ import { Component, type ErrorInfo, type ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "sonner";
 import { Button } from "../components/ui/Button";
+import { ThemeProvider, useTheme } from "./ThemeProvider";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -46,25 +47,35 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { hasError: boole
   }
 }
 
+function ThemedToaster() {
+  const { theme } = useTheme();
+  return (
+    <Toaster
+      position="bottom-right"
+      theme={theme}
+      toastOptions={{
+        style: {
+          background: "var(--toast)",
+          color: "var(--ink-on-dark)",
+          borderRadius: "14px",
+          border: "none",
+          boxShadow: "var(--floating-shadow)",
+          maxWidth: "420px",
+        },
+      }}
+    />
+  );
+}
+
 export function Providers({ children }: { children: ReactNode }) {
   return (
     <ErrorBoundary>
-      <QueryClientProvider client={queryClient}>
-        {children}
-        <Toaster
-          position="bottom-right"
-          theme="light"
-          toastOptions={{
-            style: {
-              background: "#073B4C",
-              color: "#CDD8DB",
-              borderRadius: "14px",
-              border: "none",
-              maxWidth: "420px",
-            },
-          }}
-        />
-      </QueryClientProvider>
+      <ThemeProvider>
+        <QueryClientProvider client={queryClient}>
+          {children}
+          <ThemedToaster />
+        </QueryClientProvider>
+      </ThemeProvider>
     </ErrorBoundary>
   );
 }

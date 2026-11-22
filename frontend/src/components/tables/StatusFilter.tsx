@@ -32,7 +32,7 @@ export function StatusFilter({
             className={cn(
               "h-8 rounded-[9px] px-3 text-[13px] font-semibold transition-colors",
               value === option.key
-                ? "bg-surface text-ink shadow-[0_1px_2px_rgba(7,59,76,0.10)]"
+                ? "bg-surface text-ink shadow-control"
                 : "text-ink-muted hover:text-ink",
             )}
           >

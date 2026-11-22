@@ -30,8 +30,8 @@ export function Sidebar() {
                 cn(
                   "flex h-11 items-center gap-3 rounded-[12px] px-3 text-[14px] font-medium transition-colors",
                   isActive
-                    ? "bg-primary font-semibold text-ink shadow-[0_6px_16px_rgba(0,0,0,0.12)]"
-                    : "text-ink-on-dark/78 hover:bg-white/[0.08] hover:text-ink-on-dark",
+                    ? "bg-primary font-semibold text-on-brand shadow-nav"
+                    : "text-ink-on-dark/78 hover:bg-on-dark-hover hover:text-ink-on-dark",
                 )
               }
             >
