@@ -17,6 +17,8 @@ Commands are npm scripts in a `package.json` at the repo root, with `frontend/` 
 - `npm run format` fixes Prettier and ruff formatting
 - `npm run seed` resets the database to the sample data
 
+Lefthook installs a `pre-commit` hook that formats the staged files and runs lint, types and gitleaks without the tests. OpenCode plugins under `.opencode/plugins/` run `npm run check:quick` after a turn, send one failure back and block edits to `.env`.
+
 `docs/STATUS.md` says how to run the app. `README.md` is the course's own guide, so leave it as it is.
 
 Testing will cover:

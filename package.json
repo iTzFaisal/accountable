@@ -15,6 +15,7 @@
     "dev:backend": "uv run --directory backend uvicorn app.main:app --reload --host 127.0.0.1 --port 8000",
     "dev:frontend": "npm run dev --workspace frontend",
     "seed": "uv run --directory backend python -m app.seed",
+    "prepare": "lefthook install",
     "format": "npm run format:frontend && npm run format:backend",
     "format:frontend": "npm run format --workspace frontend",
     "format:backend": "uv run --directory backend ruff format .",
@@ -37,10 +38,12 @@
     "@playwright/test": "^1.65.1",
     "concurrently": "^9.2.1",
     "cross-env": "^10.1.0",
+    "lefthook": "^2.2.2",
     "typescript": "^5.9.3"
   },
   "allowScripts": {
     "esbuild@0.28.2": true,
-    "fsevents@2.3.3": true
+    "fsevents@2.3.3": true,
+    "lefthook@2.2.2": true
   }
 }
