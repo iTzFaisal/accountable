@@ -52,6 +52,10 @@ npm run check
 
 `npm run check:quick` is the same without the end-to-end tests. `npm run format` fixes Prettier and ruff formatting. gitleaks must be installed on the machine.
 
+Hooks catch problems earlier. `npm install` runs `lefthook install`, which adds a `pre-commit` hook: it formats the staged frontend and backend files, re-stages them, then runs frontend and backend lint, types and gitleaks. It stops at the first failure and never runs the test suites.
+
+Two OpenCode plugins in `.opencode/plugins/` load automatically. `check-after-turn.ts` runs `npm run check:quick` when a turn finishes and sends a failure back as one synthetic message; a second failing turn is allowed to stop. `env-guard.ts` blocks edits to `.env` and its variants through the edit and write tools and through common shell writes, while allowing `.env.example`, `.env.sample` and reads.
+
 ## What is where
 
 - `backend/app/schema.py`: the five SQLAlchemy Core tables, checks, indexes and cascade rules.
@@ -76,6 +80,7 @@ npm run check
 
 ## Checks done
 
+- Hooks added on 2026-11-21: the pre-commit hook formatted and re-staged unformatted TypeScript and Python, then stopped on a staged ESLint error, a staged `tsc` error and a staged fake AWS key. The check-after-turn plugin was tested in a throwaway project with the plugin copied verbatim: a failing `check:quick` produced one synthetic message and no second one, a passing check produced none, and a new user prompt reset the block. The `.env` guard rejected `edit`, `write`, `printf > .env`, `>> .env`, `sed -i` and `cp .env.example .env`, while `cat .env`, a copy out of `.env` and an edit to `.env.example` succeeded. Full `npm run check` green after the change: 80 backend and 141 frontend unit tests, 24 end-to-end tests, coverage above 80%.
 - `npm run check` green on 2026-11-21: Prettier, ESLint, ruff format, ruff check, `tsc`, `ty`, gitleaks and `npm test` all passed; 80 backend and 141 frontend unit tests, 24 end-to-end tests, coverage above 80% in both unit layers.
 - Signal parity pass on 2026-11-20: the dashboard and pipeline were compared side by side with `docs/mockups/02-signal.html` at 1024 px and 1880 px. The hero dividers and overlap, chart marks and latest-month callout, bar widths, funnel bars, follow-up count, activity links, pipeline stage headers, column totals and card radii were brought into line.
 - `npm test` green on 2026-11-20: 80 backend, 74 frontend, 24 end-to-end tests.

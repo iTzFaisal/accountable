@@ -140,6 +140,7 @@ Sign-in and user accounts; more than one user; a shared server; an audit trail o
 - **Q5** Before a change is done, the app is used end to end in Chrome, every section and action, by eye.
 - **Q6** `npm test` runs backend unit tests, frontend unit tests and Playwright end-to-end tests, and fails if any fail or if unit-test coverage is below 80%. Tests use their own database.
 - **Q7** `npm run check` runs every quality gate and fails if any fails: Prettier and ESLint with the recommended TypeScript, React Hooks and accessibility rules, ruff format and ruff check, `tsc`, `ty`, gitleaks, and `npm test`. ESLint and ruff reject any function with a cyclomatic complexity above 15. `npm run check:quick` omits the end-to-end tests, and `npm run format` fixes formatting.
+- **Q8** Hooks catch problems before they leave the machine. A lefthook `pre-commit` hook formats the staged files and re-stages them, then runs frontend and backend lint, frontend and backend types, and gitleaks on the staged change; it does not run the tests. A coding-agent plugin runs `npm run check:quick` when a turn finishes and sends a failure back once, then lets the agent stop. Another plugin blocks edits to `.env` and its variants, except `.env.example` and `.env.sample`.
 
 ## 3. Design
 
@@ -169,7 +170,7 @@ SQLite  data/accountable.db
 
 **Backend libraries.** FastAPI, Pydantic v2, SQLAlchemy Core, uvicorn and pytest. `pyproject.toml` and `uv.lock` sit at the repo root; `.python-version` pins 3.12.
 
-**Quality tooling.** Prettier and ESLint with typescript-eslint, React Hooks and jsx-a11y for the frontend; ruff, ty and pytest-cov for the backend; Vitest coverage for the frontend; Playwright for the end-to-end tests; gitleaks for secrets. The root `npm run check` script runs them together.
+**Quality tooling.** Prettier and ESLint with typescript-eslint, React Hooks and jsx-a11y for the frontend; ruff, ty and pytest-cov for the backend; Vitest coverage for the frontend; Playwright for the end-to-end tests; gitleaks for secrets. The root `npm run check` script runs them together. Lefthook installs a `pre-commit` hook from `lefthook.yml`: it formats the staged frontend and backend files, re-stages them, then runs lint, types and gitleaks on the change, without the tests. Two OpenCode plugins in `.opencode/plugins/` add agent hooks: one runs `npm run check:quick` after a successful turn and sends a failure back once, and one blocks edits to `.env` and its variants.
 
 The root `package.json` holds the scripts and a `frontend` workspace, and declares Node 24 or later. Python dependencies live in the root `pyproject.toml` and `uv.lock`.
 
@@ -194,6 +195,8 @@ frontend/
     lib/             money, dates, stages, table state
     styles/          tokens and base styles
 e2e/                 Playwright tests
+.opencode/plugins/   OpenCode hooks: check after a turn, guard .env
+lefthook.yml         pre-commit hook
 data/                the SQLite file, gitignored
 ```
 
@@ -208,7 +211,7 @@ data/                the SQLite file, gitignored
 | `npm run format` | Prettier for the frontend and ruff format for the backend |
 | `npm run seed` | Drops the schema, recreates it, seeds sample data, prints counts |
 
-`npm test` sets `ACCOUNTABLE_DB_PATH` to a temporary file and uses ports 8001 and 5174, so it never touches `data/accountable.db`. Run `npm run seed` with the app stopped, then start it again. `npm run check` needs gitleaks on the machine; it scans the whole repo and allows the git-ignored `.env`.
+`npm test` sets `ACCOUNTABLE_DB_PATH` to a temporary file and uses ports 8001 and 5174, so it never touches `data/accountable.db`. Run `npm run seed` with the app stopped, then start it again. `npm run check` needs gitleaks on the machine; it scans the whole repo and allows the git-ignored `.env`. `npm install` runs `lefthook install`, which writes the `pre-commit` hook into `.git/hooks/`; a fresh checkout gets it with its first install.
 
 ### 3.2 Data model
 
@@ -949,6 +952,8 @@ Startup seeds only when the `organizations` table was absent before schema creat
 Unit-test coverage has an 80% floor. pytest-cov measures the backend's `app` package; Vitest coverage measures `src/` with 80% thresholds for statements, branches, functions and lines.
 
 `npm run check` runs Prettier's check and ESLint for the frontend, ruff format and ruff check for the backend, `tsc`, `ty`, gitleaks, then `npm test`. ESLint uses the recommended TypeScript, React Hooks and accessibility rules; both linters limit cyclomatic complexity to 15. Every gate runs even if an earlier one fails, and the command exits non-zero if any failed. `npm run check:quick` is the same without the Playwright layer, and `npm run format` fixes Prettier and ruff formatting.
+
+**Hooks.** The lefthook `pre-commit` hook runs formatters first, re-stages the files they changed, then runs frontend and backend lint, types and gitleaks; it stops at the first failure and never runs the test suites. The agent plugin `check-after-turn.ts` subscribes to `session.execution.succeeded`, skips child sessions, runs `npm run check:quick` in the plugin's directory, and sends a failure as one synthetic message. A per-session flag, cleared by the next user prompt, stops a second failure from producing another message. The `env-guard.ts` plugin rejects `edit` and `write` calls whose path is `.env` or `.env.*` except `.env.example` and `.env.sample`; for the shell it rejects redirections, `tee`, in-place `sed`/`perl`, `rm`/`truncate`/`shred`, and `cp`/`mv`/`install`/`ln` destinations. A script that opens `.env` itself is outside what the shell pattern can see.
 
 ### 3.11 Decisions and assumptions
 

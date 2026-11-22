@@ -34,6 +34,8 @@ Every check runs even when an earlier one fails, and the command exits non-zero 
 
 `npm run check:quick` runs the same checks without the end-to-end tests. `npm run format` fixes the formatting in both the frontend and the backend.
 
+Hooks guard the same gates. A lefthook `pre-commit` hook formats the staged files and runs lint, types and gitleaks without the tests; `npm install` installs it. OpenCode plugins in `.opencode/plugins/` run `npm run check:quick` after a turn and send one failure back, and block edits to `.env`. Fix what a hook reports; do not bypass it with `--no-verify` or by writing `.env` around the guard.
+
 ## Testing
 
 `npm test` runs, in order, the backend unit tests (pytest), the frontend unit and component tests (Vitest), and the end-to-end tests (Playwright in Google Chrome). It exits non-zero if any test fails or if unit-test coverage is below 80%. The E2E run starts its own backend and frontend on ports `8001` and `5174` with a temporary database, so nothing else needs to be running.

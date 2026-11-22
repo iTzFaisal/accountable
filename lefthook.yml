@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=https://lefthook.dev/schema.json
+
+glob_matcher: doublestar
+
+pre-commit:
+  piped: true
+  jobs:
+    - name: format frontend
+      run: npx --no-install prettier --write --config frontend/.prettierrc.json --ignore-path frontend/.prettierignore {staged_files}
+      glob: "frontend/**/*.{ts,tsx,js,jsx,mjs,cjs,json,css,md,html}"
+      stage_fixed: true
+
+    - name: format backend
+      run: uv run ruff format {staged_files}
+      glob: "**/*.py"
+      stage_fixed: true
+
+    - name: lint frontend
+      run: npx --no-install eslint --config frontend/eslint.config.js {staged_files}
+      glob: "frontend/**/*.{ts,tsx}"
+
+    - name: lint backend
+      run: uv run ruff check {staged_files}
+      glob: "**/*.py"
+
+    - name: types frontend
+      run: npm run typecheck:frontend
+      glob: "frontend/**/*.{ts,tsx}"
+
+    - name: types backend
+      run: uv run ty check backend
+      glob: "**/*.py"
+
+    - name: secrets
+      run: gitleaks git --staged --config .gitleaks.toml --no-banner --redact
