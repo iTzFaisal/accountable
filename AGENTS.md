@@ -9,6 +9,7 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 - `docs/TECH_STACK.md`: the stack
 - `docs/STANDARDS.md`: the coding guidelines all code follows
 - `docs/STATUS.md`: what's done so far
+- `docs/IMPROVE.md`: how to improve this harness. Follow it at Deploy, after the review fixes and before the merge
 
 Every change has its own branch and its own folder under `docs/changes/`, named after the branch. On its branch, a change updates `docs/spec.md` so the spec describes the product as it will be once the change merges. The intent argues for the change and the plan orders the work; the spec describes the product, and code must match it.
 

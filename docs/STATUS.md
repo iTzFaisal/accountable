@@ -52,6 +52,10 @@ npm run check
 
 `npm run check:quick` is the same without the end-to-end tests. `npm run format` fixes Prettier and ruff formatting. gitleaks must be installed on the machine.
 
+## Improving the harness
+
+`docs/IMPROVE.md` is a short routine for Deploy, after the review fixes and before the merge. It looks back at what went wrong on the change, turns a mistake that has happened twice into a rule or a check, removes what's out of date, and ends by improving itself. `AGENTS.md` points to it. It hasn't been run yet.
+
 ## What is where
 
 - `backend/app/schema.py`: the five SQLAlchemy Core tables, checks, indexes and cascade rules.
