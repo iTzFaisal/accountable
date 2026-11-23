@@ -109,7 +109,7 @@ With another coding agent, use the same address. Supabase's guide shows how to a
 
 Start a fresh session (`/clear` in Claude Code), then:
 
-````
+```
 Create docs/changes/multi-user/intent.md with the text below. Then read it with docs/spec.md and ask me about anything unclear, at most three questions. Update the intent with my answers.
 
 # Intent: sign-in, search and a user menu
@@ -151,7 +151,7 @@ A small team shares one Accountable on the web. Everyone signs in and works on t
 4. Search finds an organization, a contact and a deal by part of a name, in any case.
 5. The menu's theme choice is remembered, and System follows the device's setting.
 6. The built app runs on this computer the way Render runs it, signed in against Supabase.
-````
+```
 
 ```
 git add .
