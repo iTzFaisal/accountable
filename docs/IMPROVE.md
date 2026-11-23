@@ -2,7 +2,13 @@
 
 Run this at Deploy, after the review fixes and before the merge.
 
-1. Look at what went wrong on this change: the review's findings, what the person corrected and what the checks caught.
-2. For a mistake that has happened twice, add the correction to AGENTS.md or docs/REVIEW.md, or suggest a change to docs/STANDARDS.md for the person to make. If a tool can catch it, add it to the checks instead.
-3. Remove anything out of date.
-4. Improve this file, so that the next round makes a better change. Keep this as the last step.
+1. Look back at the change: the review's Important findings, its nits, what the person corrected and what the checks missed. Say whether each was a one-off or the second time; record the one-offs in `docs/STATUS.md` and don't turn them into rules.
+2. For a mistake that has happened twice, add the correction where it will be acted on:
+   - a reviewer check in `docs/REVIEW.md` or a rule in `AGENTS.md`;
+   - a change to `docs/STANDARDS.md`, suggested for the person to make;
+   - a check the tools can enforce, with proof that it fails before the fix and passes after.
+   Name the exact file, pass or check; a vague rule will not be followed.
+3. If a finding was resolved by recording an exception instead of changing behaviour, make `docs/spec.md`, the change's `intent.md` and `plan.md` say the same thing.
+4. Remove anything out of date, including the "Improving the harness" paragraph and the test counts in `docs/STATUS.md`.
+5. Leave commits to the person.
+6. Improve this file last, so the next round starts from what this one learned.

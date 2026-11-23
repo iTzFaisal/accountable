@@ -48,3 +48,9 @@ npm run test:backend
 npm run test:frontend
 npm run test:e2e
 ```
+
+Tests assert user-visible behaviour — roles, accessible names, outcomes and computed styles where those are the requirement — not Tailwind classes or component internals.
+
+## Commits
+
+Leave commits to the person. Make working-tree changes and report them; don't run `git commit`.

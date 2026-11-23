@@ -58,7 +58,7 @@ Two OpenCode plugins in `.opencode/plugins/` load automatically. `check-after-tu
 
 ## Improving the harness
 
-`docs/IMPROVE.md` is a short routine for Deploy, after the review fixes and before the merge. It looks back at what went wrong on the change, turns a mistake that has happened twice into a rule or a check, removes what's out of date, and ends by improving itself. `AGENTS.md` points to it. It hasn't been run yet.
+`docs/IMPROVE.md` is a short routine for Deploy, after the review fixes and before the merge. It looks back at what went wrong on the change, turns a mistake that has happened twice into a rule or a check, removes what's out of date, and ends by improving itself. `AGENTS.md` points to it. It was first run on 23 November 2026 for the dark-mode change: it added a contrast/token pass and a behaviour-test note to `docs/REVIEW.md`, and the rule that the person owns commits to `AGENTS.md`.
 
 ## What is where
 
@@ -87,6 +87,7 @@ Two OpenCode plugins in `.opencode/plugins/` load automatically. `check-after-tu
 
 ## Checks done
 
+- Harness improved on 2026-11-23: `docs/REVIEW.md` gains a contrast/token pass and a behaviour-test note, `AGENTS.md` records that the person owns commits, and `docs/IMPROVE.md` names the two-strike rule and the exception-documentation step.
 - Dark mode review fixes on 2026-11-23: the dark control border now meets 3:1 on the raised surface, the two existing light-mode text exceptions are recorded in spec 3.7 and the intent, the light-mode drag and toast shadows are preserved with their own tokens, the brittle toggle class assertion is replaced by a behaviour test, and the unrelated course-file edit is reverted. All `npm run check` gates and the 28 end-to-end tests green.
 - Dark mode built on 2026-11-22: every colour moved into `tokens.css` with a light and dark value, the toggle reached every page header, and dialogs, menus, toasts, charts, tables and the pipeline followed both modes. `npm run check` green with 80 backend and 222 frontend unit tests and 28 end-to-end tests; the four screenshots are in `docs/changes/dark-mode/`.
 - Hooks merged to `main` on 2026-11-22: `npm install` reinstalled the `pre-commit` hook, which blocked a staged unused variable at the ESLint step and let a clean staged file pass format, lint, types and gitleaks. Full `npm run check` green.
