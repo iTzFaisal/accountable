@@ -152,7 +152,7 @@ git push fork --delete make-it-fail
 
 ### Harness discipline: add the improvement step
 
-```
+````
 Create docs/IMPROVE.md with exactly this text, and add a line to AGENTS.md to follow it at Deploy, after the review fixes and before the merge.
 
 # Improve the harness
@@ -163,7 +163,7 @@ Run this at Deploy, after the review fixes and before the merge.
 2. For a mistake that has happened twice, add the correction to AGENTS.md or docs/REVIEW.md, or suggest a change to docs/STANDARDS.md for the person to make. If a tool can catch it, add it to the checks instead.
 3. Remove anything out of date.
 4. Improve this file, so that the next round makes a better change. Keep this as the last step.
-```
+````
 
 ```
 git add .
@@ -188,7 +188,7 @@ git checkout -b dark-mode
 
 Start a fresh session (`/clear` in Claude Code), then:
 
-```
+````
 Create docs/changes/dark-mode/intent.md with the text below. Then read it with docs/spec.md and ask me about anything unclear, at most three questions. Update the intent with my answers.
 
 # Intent: dark mode
@@ -220,7 +220,7 @@ A dark mode with a toggle on every page, across every section.
 1. npm run check passes.
 2. A new end-to-end test proves that the toggle works and is remembered after a reload.
 3. Screenshots of the dashboard and the pipeline in both modes are saved in docs/changes/dark-mode/.
-```
+````
 
 ```
 git add .

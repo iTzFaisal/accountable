@@ -136,7 +136,7 @@ Sign-in and user accounts; more than one user; a shared server; an audit trail o
 ### Q. Quality
 
 - **Q1** Every screen follows the brand in section 3.7 in both modes and looks sharp, modern and professional. The dashboard is the visual centrepiece.
-- **Q2** Every control is reachable and usable by keyboard, every input has a visible label, focus is always visible, and text meets WCAG AA contrast in both modes: 4.5:1 for body and small text, 3:1 for large text. Focus rings meet 3:1 in both modes. In dark mode, the borders that define an input or button and every chart mark meet 3:1; in light mode the brand's chart colours stay as they are, so every series is labelled and every chart has a text summary. Status and stage are never conveyed by colour alone.
+- **Q2** Every control is reachable and usable by keyboard, every input has a visible label, focus is always visible, and text meets WCAG AA contrast in both modes: 4.5:1 for body and small text, 3:1 for large text. The banner's 60% and 65% Sea Mist labels and the Cerulean funnel value are the two documented light-mode exceptions in 3.7. Focus rings meet 3:1 in both modes. In dark mode, the borders that define an input or button and every chart mark meet 3:1; in light mode the brand's chart colours stay as they are, so every series is labelled and every chart has a text summary. Status and stage are never conveyed by colour alone.
 - **Q3** The dashboard has a line chart, a bar chart and a pipeline visual that render at laptop widths in both modes.
 - **Q4** No errors appear in the browser console during normal use in either mode.
 - **Q5** Before a change is done, the app is used end to end in Chrome, every section and action, in both modes, by eye.
@@ -634,7 +634,7 @@ The server enforces every rule; the client mirrors it for fast feedback. A 422 m
 
 **Shell.** A 232 px Midnight sidebar on the left with the wordmark "Accountable." (the full stop in Sea Green), five nav items, and nothing else. The sidebar is the same in both modes. The main area is the page background with 32 px padding, a page header, and panels. Every page header carries the theme toggle at its top right, beside the page actions; the dashboard and pipeline banners carry it at the right edge of the banner. At 1024 px the sidebar stays and tables scroll horizontally; there is no phone layout.
 
-**Theme.** The theme is a browser preference, not data. It is light unless `localStorage["accountable-theme"]` is `dark`; an unreadable or invalid value falls back to light. The root element carries `data-theme="light"` or `data-theme="dark"`, and `color-scheme` matches it, so the browser's date pickers, select lists, checkboxes and scrollbars follow the mode. The saved value is applied before the first paint, so there is no flash of the other mode. The toggle is a 36 px ghost icon button showing a moon in light mode and a sun in dark mode; its accessible name says what it will do, "Switch to dark mode" or "Switch to light mode". It takes the header's text colour: Sea Mist on the Midnight banners, ink on the other page headers. Switching is instant, with no reload and no fade, and changes only colours. The mode covers every screen, dialog, menu, message and chart, including the not-found page. The device's own setting is ignored; there is no System option. Light mode's tokens are unchanged, so every screen looks as it does today apart from the toggle. `npm run seed` leaves the choice alone because it is not data.
+**Theme.** The theme is a browser preference, not data. It is light unless `localStorage["accountable-theme"]` is `dark`; an unreadable or invalid value falls back to light. The root element carries `data-theme="light"` or `data-theme="dark"`, and `color-scheme` matches it, so the browser's date pickers, select lists, checkboxes and scrollbars follow the mode. The `theme-color` meta follows the page colour, so the browser chrome matches the mode. The saved value is applied before the first paint, so there is no flash of the other mode. The toggle is a 36 px ghost icon button showing a moon in light mode and a sun in dark mode; its accessible name says what it will do, "Switch to dark mode" or "Switch to light mode". It takes the header's text colour: Sea Mist on the Midnight banners, ink on the other page headers. Switching is instant, with no reload and no fade, and changes only colours. The mode covers every screen, dialog, menu, message and chart, including the not-found page. The device's own setting is ignored; there is no System option. Light mode's tokens are unchanged, so every screen looks as it does today apart from the toggle. `npm run seed` leaves the choice alone because it is not data.
 
 **Data.** TanStack Query owns server state. Query keys are resource plus parameters: `["organizations", params]`, `["contact", id]`, `["pipeline"]`, `["dashboard"]`, and so on. Stale time is 10 seconds and queries refetch on window focus. After a successful mutation, invalidate every data query; the dataset is small and consistency beats surgical cache edits. The one exception is the board: a drop updates the cached pipeline optimistically, then invalidates pipeline, deals and dashboard on settle. On failure it restores the previous pipeline and shows a toast.
 
@@ -813,7 +813,7 @@ The brand skill wins over general design guidance. The app has light and dark mo
 | alert-button | `#C42C50` | `#C42C50` | Destructive button, dark enough for white text |
 | alert-button-hover | `#A92543` | `#D23E62` | Destructive button hover |
 | line | `rgba(7, 59, 76, 0.10)` | `#2E4750` | Hairline dividers |
-| control-line | `rgba(7, 59, 76, 0.18)` | `#5C747C` | Input and secondary button borders |
+| control-line | `rgba(7, 59, 76, 0.18)` | `#78909A` | Input and secondary button borders |
 | row-hover | `#F7FAFA` | `#0A171C` | Table row hover |
 | grid | `rgba(7, 59, 76, 0.10)` | `#1E2E35` | Chart grid lines |
 | chart-cursor | `rgba(7, 59, 76, 0.04)` | `rgba(205, 216, 219, 0.06)` | Chart hover band |
@@ -821,11 +821,13 @@ The brand skill wins over general design guidance. The app has light and dark mo
 | overlay | `rgba(7, 59, 76, 0.32)` | `rgba(0, 0, 0, 0.60)` | Behind dialogs and menus |
 | selection | `rgba(6, 214, 160, 0.35)` | `rgba(6, 214, 160, 0.35)` | Selected text background |
 
+Semantic aliases derive from these values: `banner-strong` is white; `banner-line` is white at 10%; `hover-tint` is ink at 6% in light and Sea Mist at 8% in dark; `on-dark-hover` is white at 8%; `toast` is the sidebar in light and the raised surface in dark. Shadow values are in Shape and depth.
+
 Every colour on screen comes from this table; there are no literal colours in components, no per-screen dark overrides, and charts take their fills and strokes from the same tokens. Dark mode uses four surfaces: the deep teal page, black panels and cards, the muted surface for table headers and pipeline columns, and the raised surface for dialogs, menus, tooltips and toasts. Each step is visible on its own, so depth does not depend on shadows. Static panels and cards have no shadow in dark mode; floating surfaces use a black shadow.
 
 Sea Green and Marigold are used at full strength only for fills with `on-brand` text, large figures or chart marks. Small text uses the darkened variants in light mode and the lightened variants in dark mode. Raspberry with `on-alert` is reserved for icons and large text; the destructive button uses the darker `alert-button` so its label meets the contrast bar, and its label stays at 5.49:1 in both modes.
 
-**Contrast.** Body and small text meet 4.5:1 against the surface behind it; large text and focus rings meet 3:1. In dark mode, the border of an input or secondary button and every chart mark meet 3:1. Decorative hairlines are not text or controls and are exempt. Light mode's existing hairlines, control borders and chart colours are unchanged, because light mode must look exactly as it does today. The pairs that carry the most text, plus the non-text marks:
+**Contrast.** Body and small text meet 4.5:1 against the surface behind it; large text and focus rings meet 3:1. In dark mode, the border of an input or secondary button and every chart mark meet 3:1. Decorative hairlines are not text or controls and are exempt. Light mode's existing hairlines, control borders and chart colours are unchanged, because light mode must look exactly as it does today. The two text exceptions are listed below. The pairs that carry the most text, plus the non-text marks:
 
 | Pair | Light | Dark |
 |---|---|---|
@@ -840,10 +842,12 @@ Sea Green and Marigold are used at full strength only for fills with `on-brand` 
 | `on-alert` on the destructive button | 5.49:1 | 5.49:1 |
 | Focus ring on page, surface, muted, raised, sidebar | 3.58:1, 3.96:1, 3.38:1, 3.96:1, 3.05:1 | 6.79:1, 8.73:1, 5.57:1, 4.59:1, 5.02:1 |
 | Chart marks on their panel | Cerulean 3.96:1; Sea Green 1.89:1, Marigold 1.62:1 and Coral 2.35:1 below 3:1, all labelled | 5.30:1, 11.13:1, 12.97:1 and 8.92:1 |
-| Dark control border on its fill | — | 4.24:1 |
+| Dark control border on its fill, on raised | — | 6.25:1, 3.29:1 |
+| Banner labels at 60% and 65% Sea Mist on sidebar (exception) | 4.01:1, 4.43:1 | 4.01:1, 4.43:1 |
+| Funnel value on Cerulean (exception) | 3.05:1 | 3.05:1 |
 | Ink and muted ink on the late tint | 9.97:1, 4.76:1 | 9.38:1, 6.07:1 |
 
-Light mode's control borders are about 1.43:1 against white, and its Sea Green, Marigold and Coral chart marks are below 3:1. These are the existing light-mode values and are unchanged because light mode must look exactly as it does today. Every text pair above meets the bar in both modes, and every dark-mode non-text mark meets 3:1. The focus ring meets 3:1 on every surface, including the Midnight sidebar and banners.
+Light mode's control borders are about 1.43:1 against white, and its Sea Green, Marigold and Coral chart marks are below 3:1. These are the existing light-mode values and are unchanged because light mode must look exactly as it does today. Every text pair above meets the bar in both modes apart from the two rows marked as exceptions, and every dark-mode non-text mark meets 3:1. The focus ring meets 3:1 on every surface, including the Midnight sidebar and banners.
 
 **Type.**
 
@@ -862,7 +866,7 @@ Light mode's control borders are about 1.43:1 against white, and its Sea Green, 
 
 Use `font-feature-settings: "tnum"` where mono is not practical. Body copy stays at 14 px or more. The 12–13 px sizes are labels, badges, table headings and metadata, never paragraphs.
 
-**Shape and depth.** Panels and cards have a 20 px radius and no outline. In light mode they carry a shadow of `0 1px 2px rgba(7,59,76,0.05), 0 8px 24px rgba(7,59,76,0.06)`; in dark mode they have no shadow and rely on the surface steps above. Floating surfaces in dark mode use `0 12px 32px rgba(0,0,0,0.55)`. Inputs and buttons use 12 px. Badges are pills. There are no borders on one edge of a panel and no single-line rule across the top of the page. Dividers inside tables are one hairline.
+**Shape and depth.** Panels and cards have a 20 px radius and no outline. In light mode they carry a shadow of `0 1px 2px rgba(7,59,76,0.05), 0 8px 24px rgba(7,59,76,0.06)`; in dark mode they have no shadow and rely on the surface steps above. A dragged card lifts with `0 18px 40px rgba(7,59,76,0.18)` in light mode and the floating shadow in dark mode. Toasts have no shadow in light mode. Floating surfaces in dark mode use `0 12px 32px rgba(0,0,0,0.55)`. Primary, control and navigation accents add small shadows: `0 6px 16px rgba(6,214,160,0.18)`, `0 1px 2px rgba(7,59,76,0.10)` in light and `rgba(0,0,0,0.45)` in dark, and `0 6px 16px rgba(0,0,0,0.12)`. Inputs and buttons use 12 px. Badges are pills. There are no borders on one edge of a panel and no single-line rule across the top of the page. Dividers inside tables are one hairline.
 
 **Spacing.** 4 px base: 4, 8, 12, 16, 20, 24, 32, 48, 64. Page padding 32 px, panel padding 24 px, grid gap 20 px, table row height 52 px, control height 40 px.
 

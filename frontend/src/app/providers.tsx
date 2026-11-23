@@ -59,7 +59,7 @@ function ThemedToaster() {
           color: "var(--ink-on-dark)",
           borderRadius: "14px",
           border: "none",
-          boxShadow: "var(--floating-shadow)",
+          boxShadow: "var(--toast-shadow)",
           maxWidth: "420px",
         },
       }}

@@ -77,6 +77,8 @@ const SHADOWS = [
   "--primary-shadow",
   "--nav-shadow",
   "--floating-shadow",
+  "--drag-shadow",
+  "--toast-shadow",
 ];
 
 interface Rgba {
@@ -229,7 +231,11 @@ describe("contrast", () => {
   }
 
   it("meets 3:1 for the dark control border and every chart mark", () => {
-    expect(contrast(dark["--control-line"], dark["--surface"])).toBeGreaterThanOrEqual(3);
+    for (const background of ["--surface", "--surface-raised", "--page", "--surface-muted"]) {
+      expect(contrast(dark["--control-line"], dark[background]), background).toBeGreaterThanOrEqual(
+        3,
+      );
+    }
     for (const stage of [
       "--stage-new",
       "--stage-qualified",

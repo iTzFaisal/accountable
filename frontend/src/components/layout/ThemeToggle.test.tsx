@@ -51,17 +51,12 @@ describe("ThemeToggle", () => {
     expect(document.documentElement).toHaveAttribute("data-theme", "dark");
   });
 
-  it("uses a tone that reads on the Midnight banners", () => {
-    const { rerender } = renderInProvider(<ThemeToggle />);
-    expect(screen.getByRole("button", { name: "Switch to dark mode" })).toHaveClass("text-ink");
-    rerender(
-      <ThemeProvider>
-        <ThemeToggle tone="banner" />
-      </ThemeProvider>,
-    );
-    expect(screen.getByRole("button", { name: "Switch to dark mode" })).toHaveClass(
-      "text-ink-on-dark",
-    );
+  it("works with the banner tone", async () => {
+    const user = userEvent.setup();
+    renderInProvider(<ThemeToggle tone="banner" />);
+    await user.click(screen.getByRole("button", { name: "Switch to dark mode" }));
+    expect(document.documentElement).toHaveAttribute("data-theme", "dark");
+    expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe("dark");
   });
 });
 

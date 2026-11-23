@@ -55,6 +55,7 @@
   --shadow-primary: var(--primary-shadow);
   --shadow-nav: var(--nav-shadow);
   --shadow-floating: var(--floating-shadow);
+  --shadow-drag: var(--drag-shadow);
   --font-sans: "Instrument Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-serif: "Instrument Serif", Georgia, serif;
   --font-mono: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
@@ -112,6 +113,8 @@
   --primary-shadow: 0 6px 16px rgba(6, 214, 160, 0.18);
   --nav-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
   --floating-shadow: 0 1px 2px rgba(7, 59, 76, 0.05), 0 8px 24px rgba(7, 59, 76, 0.06);
+  --drag-shadow: 0 18px 40px rgba(7, 59, 76, 0.18);
+  --toast-shadow: none;
 }
 
 [data-theme="dark"] {
@@ -140,7 +143,7 @@
   --alert-button: #c42c50;
   --alert-button-hover: #d23e62;
   --line: #2e4750;
-  --control-line: #5c747c;
+  --control-line: #78909a;
   --row-hover: #0a171c;
   --grid: #1e2e35;
   --chart-cursor: rgba(205, 216, 219, 0.06);
@@ -164,4 +167,6 @@
   --primary-shadow: 0 6px 16px rgba(6, 214, 160, 0.18);
   --nav-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
   --floating-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  --drag-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  --toast-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
 }

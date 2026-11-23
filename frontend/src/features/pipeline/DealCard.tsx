@@ -27,7 +27,7 @@ export function DealCardView({
         "rounded-[20px] bg-surface p-3.5 transition-shadow",
         (deal.stage === "won" || deal.stage === "lost") && !overlay && "opacity-90",
         dragging && "opacity-35",
-        overlay ? "rotate-1 shadow-floating" : "shadow-card",
+        overlay ? "rotate-1 shadow-drag" : "shadow-card",
         "cursor-grab active:cursor-grabbing",
       )}
     >
