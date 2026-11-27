@@ -13,7 +13,7 @@ Behaviour the record sections share. The fields, columns and dialogs of one reco
 - **G5** Organizations, contacts and deals each have a section table, a create form, a detail page, an edit form and a delete confirmation. Activities have create-on-parent, edit and delete.
 - **G6** Every section table has a search box, sortable column headings, 20 rows a page, and Previous/Next controls with the range shown. Search and sort cover every record, not the visible page. List state lives in the URL. The linked lists on detail pages show all their rows and are not section tables.
 - **G7** Delete asks once, names the records that go with it and any deals left without a main contact, then deletes. Cancel changes nothing.
-- **G8** A failed request shows a clear message and leaves no partial change. A failed mutation keeps the form open with its values.
+- **G8** A failed request shows a clear message and leaves no partial change. A failed mutation keeps the form open with its values, unless its record no longer exists or the session has ended.
 
 ## Frontend application (3.5)
 
@@ -21,7 +21,7 @@ Behaviour the record sections share. The fields, columns and dialogs of one reco
 
 **Forms.** One dialog component per record type, used for create and edit. Radix Dialog with a title, description, focus trap and Esc. First field focused on open. Submit is disabled while the request is in flight. Cancel and Esc discard. Server field errors appear under the field; other errors appear as a toast and keep the dialog open. React Hook Form plus Zod. Value is entered in dollars with up to two decimals and converted to cents; the API and database use cents.
 
-**Delete.** A shared confirmation dialog loads the preview first. While loading, the confirm button is disabled. The body is built from the preview, with correct singular and plural wording. Confirm calls DELETE, closes, invalidates, shows "Organization deleted." and, on a detail page, navigates to the list. If the record vanished between preview and confirm, show "This record no longer exists." and refresh.
+**Delete.** A shared confirmation dialog loads the preview first. While loading, the confirm button is disabled. The body is built from the preview, with correct singular and plural wording. Confirm calls DELETE, closes, invalidates, shows "Organization deleted." and, on a detail page, navigates to the list. If the record vanished between preview and confirm, show "This record no longer exists." and refresh. An edit, move or logged activity whose record someone else has deleted shows the same message, closes the dialog and refreshes.
 
 **Loading, empty and error states.** Lists keep the previous page visible while fetching; a first load shows skeleton rows. Panels that fail show a short message and a Retry button. Empty states distinguish "nothing yet" from "nothing matches", and the latter offers Clear search. A global error boundary catches render errors and offers Reload. The app never leaves a blank screen.
 
@@ -41,7 +41,7 @@ Behaviour the record sections share. The fields, columns and dialogs of one reco
 └──────────────────────────────────────────────────────────────────────────┘
 ```
 
-- The page header above the panel carries the theme toggle at its top right. The panel header has the title with a count, the primary action on the right, and the search field below. The search field has a visible "Search" label, and contacts add a labelled status filter beside it.
+- The panel header has the title with a count, the primary action on the right, and the search field below. The search field has a visible "Search" label, distinct from "Search all records" in the top bar, and contacts add a labelled status filter beside it.
 - Column headings are sort buttons. The active one shows an arrow and sets `aria-sort`. Clicking an inactive heading starts ascending; clicking the active one toggles.
 - Rows are 52 px, with a hairline divider and a hover tint. The name is a link; edit and delete are icon buttons at the end, each with an accessible name. Rows are not clickable as a whole, so links and buttons keep normal behaviour.
 - Deals show a `late-tint` pill with `alert-text` reading "3 days late" in the close-date cell, and the date in `alert-text`. Won and Lost stages keep their badges, not row colours.

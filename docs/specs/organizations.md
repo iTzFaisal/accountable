@@ -10,7 +10,7 @@ Part of the product spec. [docs/spec.md](../spec.md) is the summary and index; s
 
 - **O1** The table lists name, industry, website, contact count and deal count, with search, sort, add, edit and delete.
 - **O2** Name is required. Website, industry and notes are optional.
-- **O3** The detail page shows the organization's fields and notes, its contacts and its deals, with links to each and add buttons that preselect the organization.
+- **O3** The detail page shows the organization's fields and notes, its contacts and its deals, who added it, with links to each and add buttons that preselect the organization.
 - **O4** Deleting an organization deletes its contacts, its deals and the activities and stage changes of those deals and contacts, and unlinks its contacts from any deal elsewhere. The confirmation gives the counts and names the deals left without a main contact.
 
 ## Data (3.2)
@@ -22,7 +22,8 @@ Part of the product spec. [docs/spec.md](../spec.md) is the summary and index; s
 | | website | TEXT | Optional, 200 max, stored with `https://` when no scheme is given |
 | | industry | TEXT | Optional, 80 max |
 | | notes | TEXT | Optional, 2000 max, shown with line breaks preserved |
-| | created_at, updated_at | TEXT | Local ISO datetime, seconds |
+| | created_at, updated_at | TEXT | UTC ISO datetime, seconds |
+| | added_by_id, changed_by_id | TEXT | FK people; BR19 in [sign-in.md](sign-in.md) |
 
 ## Business rules (3.3)
 
@@ -52,7 +53,7 @@ Sort fields: `name`, `industry`, `website`, `contact_count`, `deal_count`, `crea
 }
 ```
 
-The detail response adds `contacts` (id, name, job title, email, status) sorted by name, and `deals` (id, name, stage, stage label, value, close date, main contact, late flag) sorted by close date, newest first.
+Every organization response carries `added_by` and `changed_by`, described in [sign-in.md](sign-in.md). The detail response adds `contacts` (id, name, job title, email, status) sorted by name, and `deals` (id, name, stage, stage label, value, close date, main contact, late flag) sorted by close date, newest first.
 
 Deletion preview for an organization returns `unlinked_deals` for deals outside the organization whose main contact is one of its contacts:
 
@@ -90,12 +91,12 @@ Logistics · northwind.example
 │ Marcus Lee    Buyer              │ Industry  Logistics                 │
 │                                  │ Notes                               │
 │ Deals                 [+ Add]    │ Renewal in Q1.                      │
-│ Website redesign  Proposal       │                                     │
+│ Website redesign  Proposal       │ Added by  Priya Shah                │
 │ Fleet upgrade     New            │                                     │
 └──────────────────────────────────┴─────────────────────────────────────┘
 ```
 
-- Breadcrumb, title, edit, delete and the theme toggle in the page header.
+- Breadcrumb, title, edit and delete in the page header. Details end with "Added by" and the person's name.
 - Details panel on the right, linked lists on the left. The contacts list shows name (link), job title, email and status. The deals list shows name (link), stage, value, close date and main contact. Neither list pages; volumes are small.
 - Add buttons open the contact or deal dialog with the organization preselected.
 - Notes preserve line breaks. Website opens in a new tab with `rel="noopener noreferrer"`.

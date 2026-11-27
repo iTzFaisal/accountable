@@ -4,14 +4,14 @@ Part of the product spec. [docs/spec.md](../spec.md) is the summary and index; s
 
 ## Decisions
 
-- **Decision 2. Close date on closed stages.** Entering Won or Lost stamps the close date to today every time, including a correction between Won and Lost. A reorder within a closed column does not stamp it.
+- **Decision 2. Close date on closed stages.** Entering Won or Lost stamps the close date to today, in the browser of the person who made the move, every time, including a correction between Won and Lost. A reorder within a closed column does not stamp it.
 - **Decision 9. Adding from the deals table.** The form opens with New preselected, and the user may choose another stage before saving.
 
 ## Requirements
 
 - **DL1** The table lists name, organization, stage, value, probability, close date and main contact, with search, sort, add, edit and delete. Late deals stand out in the close-date cell.
 - **DL2** A deal needs a name, an organization, a stage, a value of 0 or more and a close date. The main contact is optional. A deal added from the deals table opens with New preselected; the user can choose another stage before saving.
-- **DL3** The detail page shows the deal's fields, organization, main contact, expected revenue and timeline, with a way to log an activity.
+- **DL3** The detail page shows the deal's fields, organization, main contact, expected revenue, who added it and timeline, with a way to log an activity.
 - **DL4** Each stage has a usual probability. Moving or saving a deal into another stage sets that stage's probability, and a probability set by hand is kept until the stage changes.
 - **DL5** Marking a deal Won or Lost sets its close date to today. The date stays editable, and moving the deal back to an open stage leaves it for the user to change.
 - **DL6** A deal's main contact can belong to a different organization. The deal still counts for its own organization.
@@ -31,12 +31,13 @@ Part of the product spec. [docs/spec.md](../spec.md) is the summary and index; s
 | | probability | INTEGER | Required, 0–100 |
 | | close_date | TEXT | Required, `YYYY-MM-DD` |
 | | position | INTEGER | Required, 1-based within the stage |
-| | created_at, updated_at | TEXT | Local ISO datetime |
+| | created_at, updated_at | TEXT | UTC ISO datetime, seconds |
+| | added_by_id, changed_by_id | TEXT | FK people; BR19 in [sign-in.md](sign-in.md) |
 | stage_changes | id | INTEGER | Primary key |
 | | deal_id | INTEGER | Required, FK deals, `ON DELETE CASCADE` |
 | | from_stage | TEXT | Required, stage key |
 | | to_stage | TEXT | Required, stage key, different from `from_stage` |
-| | changed_at | TEXT | Required, local ISO datetime |
+| | changed_at | TEXT | Required, UTC ISO datetime |
 
 Constraints and indexes:
 
@@ -51,11 +52,11 @@ A deal's position on the board is BR14 in [pipeline.md](pipeline.md).
 |---|---|
 | **BR1 Stages** | In order: New 10%, Qualified 25%, Proposal 50%, Negotiation 75%, Won 100%, Lost 0%. First four are open; Won and Lost are closed. |
 | **BR2 New deal** | Stage comes from the form, or from the pipeline column. Probability is the submitted value, or the stage default. Position is the end of that stage. Close date is the submitted date for an open stage, and today for a deal created directly in Won or Lost. Creating a record adds no timeline entry. |
-| **BR3 Stage change** | Any save or move where the stage differs writes a `stage_changes` row with the old and new stage and the current local time. A reorder within the same stage writes nothing. |
+| **BR3 Stage change** | Any save or move where the stage differs writes a `stage_changes` row with the old and new stage and the current UTC time. A reorder within the same stage writes nothing. |
 | **BR4 Probability** | When the stage changes and no probability is submitted, use the new stage's default. When both stage and probability are submitted, use the submitted probability. When the stage does not change, keep or set the submitted probability. A reorder does not change probability. |
 | **BR5 Close date** | On a change into Won or Lost from another stage, including between Won and Lost, set the close date to today, whatever the form or drag sent. A change out of a closed stage leaves the date alone. Editing a closed deal without changing its stage can change the date. A reorder within Won or Lost does not stamp it again. |
 | **BR6 Promotion** | A contact becomes a customer when a deal they lead first enters Won, when a deal is created in Won with them as main contact, or when an already-won deal's main contact is changed to them. Changing other fields of a won deal, or reordering it, does not re-promote a contact who was manually moved back to lead. Promotion never demotes, but a manual status edit may set a customer back to lead or qualified. The deal change, its stage change and the promotion commit in one transaction. |
-| **BR7 Late** | A deal is late when its stage is open and `close_date` is before the server's today. A close date of today is not late. |
+| **BR7 Late** | A deal is late when its stage is open and `close_date` is before the request's today (BR17). A close date of today is not late. |
 | **BR8 Expected revenue** | Per deal: `round_half_up(value_cents * probability / 100)`. Every aggregate sums these per-deal amounts, so the deal page, board, funnel and dashboard agree to the cent. |
 | **BR13 Delete deal** | Delete its activities and stage changes, then the deal. |
 
@@ -117,8 +118,10 @@ Sort fields: `name`, `organization_name`, `stage` (by stage order), `value_cents
   "close_date": "2027-01-15",
   "position": 2,
   "is_late": false,
-  "created_at": "2026-10-02T10:15:00",
-  "updated_at": "2026-11-12T16:40:00"
+  "created_at": "2026-10-02T10:15:00Z",
+  "updated_at": "2026-11-12T16:40:00Z",
+  "added_by": {"id": "5c0f7c1e-0d8a-4f0e-9a55-2f6f1f4d7a10", "name": "Priya Shah"},
+  "changed_by": {"id": "b7d1f9a2-61c4-4b07-8e3d-90a4c2d8e511", "name": "Marcus Lee"}
 }
 ```
 
@@ -145,7 +148,7 @@ Deletion preview returns the deal and `activities` count. Stage changes are dele
 
 ### Deal detail
 
-Header: name, stage badge, late badge when late, edit, delete and the theme toggle. Left column: timeline with "Log activity"; activity items have a menu with Edit and Delete. Right column: details (organization, main contact or "No main contact", stage, value, probability, expected revenue, close date, created). Expected revenue is shown as a derived line in mono, not an editable field.
+Header: name, stage badge, late badge when late, edit and delete. Left column: timeline with "Log activity"; activity items have a menu with Edit and Delete. Right column: details (organization, main contact or "No main contact", stage, value, probability, expected revenue, close date, created, added by). Expected revenue is shown as a derived line in mono, not an editable field.
 
 ### Dialog
 

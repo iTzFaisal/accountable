@@ -4,7 +4,7 @@ Part of the product spec. [docs/spec.md](../spec.md) is the summary and index; s
 
 ## Decisions
 
-- **Decision 5. Fonts.** Instrument Sans, Instrument Serif and JetBrains Mono are bundled as local woff2 files. There is no CDN, so the app works offline.
+- **Decision 5. Fonts.** Instrument Sans, Instrument Serif and JetBrains Mono are bundled as local woff2 files. There is no CDN.
 
 ## Requirements
 
@@ -14,9 +14,9 @@ Part of the product spec. [docs/spec.md](../spec.md) is the summary and index; s
 
 ## Visual design (3.7)
 
-The brand skill wins over general design guidance. The app has light and dark modes. In both, a Midnight sidebar anchors the page. In light mode panels are white on the light page background; in dark mode panels and cards are black on the deep teal page, as the brand sets out.
+The brand skill wins over general design guidance. The app has light and dark modes. In both, a Midnight sidebar anchors the page and a plain top bar sits on the page background. In light mode panels are white on the light page background; in dark mode panels and cards are black on the deep teal page, as the brand sets out.
 
-**Chosen composition: Signal.** The mockups are in `docs/mockups/`; Signal is `02-signal.html` with the screenshot `02-signal.png`. The dashboard opens on a Midnight banner holding the page title, the date and the four figures. The revenue line chart sits in a panel that breaks the banner's lower edge: white in light mode, black in dark mode. Below it, the deals-won chart and stage funnel sit side by side, then follow-ups and recent activity. The pipeline repeats the Midnight banner for its totals and gives each open stage a tinted header with an expected-revenue meter. The banner is a surface accent, not the dark mode itself: in light mode it is a dark band inside a light UI; in dark mode it is a lighter teal band against the deep teal page, and panels, tables and forms are black. Desk and Ledger stay in the same folder as alternatives.
+**Chosen composition: Signal.** The mockups are in `docs/mockups/`; Signal is `02-signal.html` with the screenshot `02-signal.png`. Below the top bar, the dashboard opens on a Midnight banner holding the page title, the date and the four figures. The revenue line chart sits in a panel that breaks the banner's lower edge: white in light mode, black in dark mode. Below it, the deals-won chart and stage funnel sit side by side, then follow-ups and recent activity. The pipeline repeats the Midnight banner for its totals and gives each open stage a tinted header with an expected-revenue meter. The banner is a surface accent, not the dark mode itself: in light mode it is a dark band inside a light UI; in dark mode it is a lighter teal band against the deep teal page, and panels, tables and forms are black. Desk and Ledger stay in the same folder as alternatives.
 
 **Colours.**
 
@@ -26,10 +26,10 @@ The brand skill wins over general design guidance. The app has light and dark mo
 | surface | `#FFFFFF` | `#000000` | Panels, cards, inputs |
 | surface-muted | `#E8EEEF` | `#0E3340` | Table headers, pipeline columns, segmented controls |
 | surface-raised | `#FFFFFF` | `#16414E` | Dialogs, menus, chart tooltips, toasts |
-| sidebar | `#073B4C` | `#073B4C` | Navigation background, dashboard and pipeline banners |
+| sidebar | `#073B4C` | `#073B4C` | Navigation background, dashboard and pipeline banners, sign-in backdrop |
 | ink | `#073B4C` | `#CDD8DB` | Body and heading text |
 | ink-muted | `#4E6A75` | `#9AB1B8` | Secondary text, labels, axis text |
-| ink-on-dark | `#CDD8DB` | `#CDD8DB` | Sidebar and banner labels |
+| ink-on-dark | `#CDD8DB` | `#CDD8DB` | Sidebar, banner and sign-in backdrop labels |
 | on-brand | `#073B4C` | `#073B4C` | Text and icons on Sea Green, Marigold and Coral fills |
 | on-alert | `#FFFFFF` | `#FFFFFF` | Text on the destructive button |
 | primary | `#06D6A0` | `#06D6A0` | Primary buttons, active nav, Sea Green series |
@@ -117,6 +117,9 @@ Use `font-feature-settings: "tnum"` where mono is not practical. Body copy stays
 - Dialog: `surface-raised`, 24 px radius, 24 px padding, max width 560 px for forms and 480 px for confirmation, `overlay` behind it.
 - Toast: Midnight panel with Sea Mist text in light mode; `surface-raised` with Sea Mist text in dark mode. 4 px coloured icon, 420 px max, bottom right, dismiss button, polite live region.
 - Timeline: a 2 px `line` rail with 28 px icon discs tinted by type (Note Cerulean, Call Sea Green, Email Marigold, stage change Coral); stage changes use an arrow icon. Day group labels in 12 px uppercase `ink-muted`.
+- Initials button: 40 px circle, `primary` fill, `on-brand` initials in 13 px 600, hover `primary-hover`.
+- Search results and user menu: `surface-raised`, 20 px radius, 8 px padding, the menu shadow, rows 40 px high with a 12 px radius. The highlighted row takes `hover-tint` and all its text turns `ink`, so muted text never sits on the tint.
+- Sign-in: a `sidebar` backdrop in both modes with a centred `surface` card, 24 px radius, 32 px padding, 400 px wide. The wordmark and tagline sit above the card in `ink-on-dark`, with the full stop in `primary`.
 - Tabs/segmented control: `surface-muted` track, `surface` active pill (white in light, black in dark) with a soft shadow, `ink` label.
 
 **Charts.** Recharts. The bar chart uses Cerulean bars with 4 px rounded tops, a horizontal `grid`, no vertical grid, and integer ticks. The revenue line uses Sea Green at 2.5 px with 4 px dots and a 12% Sea Green fill below it. The funnel uses horizontal bars in Cerulean, Sea Green, Marigold and Coral, with values in mono. Currency axes use compact labels such as `$40K`; tooltips show the full amount. Tooltips are `surface-raised` cards with a soft shadow, a label, and a mono value. Axis text is 12 px `ink-muted`. Charts never rely on colour alone: series are labelled and each chart has a text summary. In dark mode the series keep the same brand colours, the grid uses `grid`, the hover band uses `chart-cursor`, axis labels use the light `ink-muted`, and dots fill the panel surface.
@@ -127,7 +130,7 @@ Use `font-feature-settings: "tnum"` where mono is not practical. Body copy stays
 
 **Copy.** Plain business English, sentence case, short labels, no exclamation marks. Money always has `$`. Empty states say what to do next. Errors say what happened and how to fix it, without blaming the user.
 
-**Formatting.** Table dates show `15 Jan` in the current year and `15 Jan 2027` otherwise. Detail dates spell the weekday and month, such as `Friday 15 January 2027`. Money uses `$` and thousands separators, with cents shown only when they are not zero. Percentages are whole numbers. Timestamps within the last seven days read "2 hours ago" or "Yesterday, 14:30"; older ones read "12 Nov, 14:30". Due labels read "Today", "Tomorrow" or a weekday within the week, otherwise a date; overdue reads "3 days overdue" or "Yesterday". Month labels use three letters. Everything uses the `en-US` locale.
+**Formatting.** Table dates show `15 Jan` in the current year and `15 Jan 2027` otherwise. Detail dates spell the weekday and month, such as `Friday 15 January 2027`. Money uses `$` and thousands separators, with cents shown only when they are not zero. Percentages are whole numbers. Timestamps within the last seven days read "2 hours ago" or "Yesterday, 14:30"; older ones read "12 Nov, 14:30". Due labels read "Today", "Tomorrow" or a weekday within the week, otherwise a date; overdue reads "3 days overdue" or "Yesterday". Month labels use three letters. Times are in the browser's timezone. Everything uses the `en-US` locale.
 
 ## Assumptions (3.11)
 

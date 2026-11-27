@@ -15,6 +15,8 @@ The `stage_changes` table, whose rows appear in deal timelines, is in [deals.md]
 - **A7** Creating or editing a record adds no timeline entry of its own, apart from the automatic stage-change entry when a deal's stage changes.
 - **A8** Stage-change entries are history, not activities: they cannot be edited or deleted by hand.
 
+- **A9** Every activity in a timeline says who added it. A stage-change entry does not name a person.
+
 ## Data (3.2)
 
 | Table | Column | Type | Rules |
@@ -22,12 +24,13 @@ The `stage_changes` table, whose rows appear in deal timelines, is in [deals.md]
 | activities | id | INTEGER | Primary key |
 | | type | TEXT | `note`, `call` or `email` |
 | | description | TEXT | Required, 1–2000 |
-| | occurred_at | TEXT | Required, local ISO datetime |
+| | occurred_at | TEXT | Required, UTC ISO datetime |
 | | follow_up_date | TEXT | Optional, `YYYY-MM-DD` |
 | | follow_up_done | INTEGER | 0 or 1, default 0; forced to 0 when there is no follow-up date |
 | | contact_id | INTEGER | Optional, FK contacts, `ON DELETE CASCADE` |
 | | deal_id | INTEGER | Optional, FK deals, `ON DELETE CASCADE` |
-| | created_at, updated_at | TEXT | Local ISO datetime |
+| | created_at, updated_at | TEXT | UTC ISO datetime, seconds |
+| | added_by_id, changed_by_id | TEXT | FK people; BR19 in [sign-in.md](sign-in.md) |
 
 Constraints and indexes:
 
@@ -39,7 +42,7 @@ Constraints and indexes:
 | Rule | Behaviour |
 |---|---|
 | **BR9 Follow-ups** | An activity is a task when `follow_up_date` is set and `follow_up_done` is 0. It is overdue before today, upcoming from today through today + 7, and not shown on the dashboard later than that. Sorting is earliest date first within each group. |
-| **BR10 Timelines** | Contact timeline: activities where `contact_id` matches. Deal timeline: activities where `deal_id` matches plus stage changes, merged and sorted newest first. Ties sort by id, newest first. Stage changes are read-only. |
+| **BR10 Timelines** | Contact timeline: activities where `contact_id` matches. Deal timeline: activities where `deal_id` matches plus stage changes, merged and sorted newest first. Day groups and times are in the browser's timezone. Ties sort by id, newest first. Stage changes are read-only. |
 
 ## API (3.4)
 
@@ -56,7 +59,7 @@ The create routes, `POST /api/contacts/{id}/activities` and `POST /api/deals/{id
 {
   "type": "call",
   "description": "Walked through the revised quote.",
-  "occurred_at": "2026-11-18T10:30:00",
+  "occurred_at": "2026-11-18T10:30:00Z",
   "follow_up_date": "2026-11-21",
   "follow_up_done": false
 }
@@ -74,9 +77,11 @@ Contact and deal detail responses include `timeline`, newest first. An activity 
   "id": 31,
   "type": "call",
   "description": "Walked through the revised quote.",
-  "occurred_at": "2026-11-18T10:30:00",
+  "occurred_at": "2026-11-18T10:30:00Z",
   "follow_up_date": "2026-11-21",
-  "follow_up_done": false
+  "follow_up_done": false,
+  "added_by": {"id": "5c0f7c1e-0d8a-4f0e-9a55-2f6f1f4d7a10", "name": "Priya Shah"},
+  "changed_by": {"id": "5c0f7c1e-0d8a-4f0e-9a55-2f6f1f4d7a10", "name": "Priya Shah"}
 }
 ```
 
@@ -89,7 +94,7 @@ A stage-change item:
   "from_stage": "proposal",
   "to_stage": "negotiation",
   "title": "Moved from Proposal to Negotiation",
-  "changed_at": "2026-11-18T14:05:00"
+  "changed_at": "2026-11-18T14:05:00Z"
 }
 ```
 
@@ -100,7 +105,7 @@ A contact timeline has activity items only. A deal timeline has both, merged by 
 | Field | Rule | Message |
 |---|---|---|
 | activity description | Required, 1–2000 | "Enter a description." |
-| activity time | Required, valid datetime | "Choose when this happened." |
+| activity time | Required, valid datetime with an offset, stored in UTC | "Choose when this happened." |
 | follow-up date | Optional, valid date | "Choose a valid follow-up date." |
 
 ## Screens (3.6)
@@ -109,13 +114,13 @@ The timelines are on the contact and deal detail pages, in [contacts.md](contact
 
 ### Dialog
 
-- **Log/edit activity:** Type segmented control (Note, Call, Email), Description, When (date and time, default now), Follow-up date (optional), Done (only when editing an activity that has a follow-up). The dialog appears on contact and deal detail pages; the parent is fixed by the page.
+- **Log/edit activity:** Type segmented control (Note, Call, Email), Description, When (date and time in the browser's timezone, default now, sent as UTC), Follow-up date (optional), Done (only when editing an activity that has a follow-up). The dialog appears on contact and deal detail pages; the parent is fixed by the page.
 
 ## Components and states (3.8)
 
 | Component | States | Notes |
 |---|---|---|
-| Timeline | loading, items, empty | Day groups, newest first |
+| Timeline | loading, items, empty | Day groups, newest first; each activity ends with "Added by Priya Shah" in muted ink |
 | Activity dialog | create, edit, submitting, errors | Parent fixed by page |
 
 ## Assumptions (3.11)
