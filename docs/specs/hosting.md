@@ -51,6 +51,7 @@ Read from the environment, then from `.env` at the repo root, which never overri
 ### Render
 
 - One free web service, Python runtime, one process, health check `/healthz`. The build installs locked Python and Node dependencies and builds the frontend; the start command is the one behind `npm start`. `render.yaml` pins Python 3.12 and Node 24 or later and marks the three Supabase settings `sync: false`.
+- `render.yaml` sets `region` to the Render region nearest the Supabase project, because every request queries the database and Render can't move a service once it exists. The project is in Tokyo (`ap-northeast-1`), so the region is `singapore`.
 - Nothing is stored on Render's disk.
 
 ### Supabase
