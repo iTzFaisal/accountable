@@ -3,6 +3,7 @@
 services:
   - type: web
     name: accountable
+    region: singapore # nearest Render region to the Supabase project (Tokyo)
     runtime: python
     plan: free
     buildCommand: pip install uv && uv sync --frozen --no-dev && npm ci && npm run build
