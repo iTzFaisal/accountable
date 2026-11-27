@@ -112,8 +112,10 @@ export function ContactsPage() {
       id: "name",
       label: "Name",
       sortKey: "name",
+      flexible: true,
+      headerClassName: "w-[14%]",
       render: (contact) => (
-        <span className="block max-w-[160px] truncate">
+        <span className="block truncate">
           <Link
             to={`/contacts/${contact.id}`}
             className="font-medium text-ink hover:text-info-text hover:underline"
@@ -128,9 +130,11 @@ export function ContactsPage() {
       id: "organization",
       label: "Organization",
       sortKey: "organization_name",
+      flexible: true,
+      headerClassName: "w-[14%]",
       render: (contact) =>
         contact.organization ? (
-          <span className="block max-w-[160px] truncate">
+          <span className="block truncate">
             <Link
               to={`/organizations/${contact.organization.id}`}
               className="hover:text-info-text hover:underline"
@@ -147,9 +151,11 @@ export function ContactsPage() {
       id: "job",
       label: "Job title",
       sortKey: "job_title",
+      flexible: true,
+      headerClassName: "w-[13%]",
       render: (contact) =>
         contact.job_title ? (
-          <span className="block max-w-[150px] truncate" title={contact.job_title}>
+          <span className="block truncate" title={contact.job_title}>
             {contact.job_title}
           </span>
         ) : (
@@ -160,11 +166,14 @@ export function ContactsPage() {
       id: "email",
       label: "Email",
       sortKey: "email",
+      flexible: true,
+      // Email addresses are the longest values, so they get the widest share.
+      headerClassName: "w-[19%]",
       render: (contact) =>
         contact.email ? (
           <a
             href={`mailto:${contact.email}`}
-            className="block max-w-[220px] truncate text-info-text hover:underline"
+            className="block truncate text-info-text hover:underline"
             title={contact.email}
           >
             {contact.email}

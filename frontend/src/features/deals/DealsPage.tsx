@@ -115,27 +115,35 @@ export function DealsPage() {
       id: "name",
       label: "Name",
       sortKey: "name",
+      flexible: true,
       render: (deal) => (
-        <Link
-          to={`/deals/${deal.id}`}
-          className="font-medium text-ink hover:text-info-text hover:underline"
-        >
-          {deal.name}
-        </Link>
+        <span className="block truncate">
+          <Link
+            to={`/deals/${deal.id}`}
+            className="font-medium text-ink hover:text-info-text hover:underline"
+            title={deal.name}
+          >
+            {deal.name}
+          </Link>
+        </span>
       ),
     },
     {
       id: "organization",
       label: "Organization",
       sortKey: "organization_name",
+      flexible: true,
       render: (deal) =>
         deal.organization ? (
-          <Link
-            to={`/organizations/${deal.organization.id}`}
-            className="hover:text-info-text hover:underline"
-          >
-            {deal.organization.name}
-          </Link>
+          <span className="block truncate">
+            <Link
+              to={`/organizations/${deal.organization.id}`}
+              className="hover:text-info-text hover:underline"
+              title={deal.organization.name}
+            >
+              {deal.organization.name}
+            </Link>
+          </span>
         ) : (
           <span className="text-ink-muted">—</span>
         ),
@@ -187,14 +195,18 @@ export function DealsPage() {
       id: "contact",
       label: "Main contact",
       sortKey: "main_contact_name",
+      flexible: true,
       render: (deal) =>
         deal.main_contact ? (
-          <Link
-            to={`/contacts/${deal.main_contact.id}`}
-            className="hover:text-info-text hover:underline"
-          >
-            {deal.main_contact.name}
-          </Link>
+          <span className="block truncate">
+            <Link
+              to={`/contacts/${deal.main_contact.id}`}
+              className="hover:text-info-text hover:underline"
+              title={deal.main_contact.name}
+            >
+              {deal.main_contact.name}
+            </Link>
+          </span>
         ) : (
           <span className="text-ink-muted">—</span>
         ),
