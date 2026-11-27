@@ -12,7 +12,12 @@ import { FormField } from "../forms/FormField";
 import { Input } from "../ui/Input";
 import { Textarea } from "../ui/Select";
 import { cn } from "../../lib/cn";
-import { nowDateTimeInput, toDateTimeInput } from "../../lib/dates";
+import {
+  fromDateTimeInput,
+  isDateTimeInput,
+  nowDateTimeInput,
+  toDateTimeInput,
+} from "../../lib/dates";
 
 const schema = z.object({
   type: z.enum(["note", "call", "email"]),
@@ -21,7 +26,7 @@ const schema = z.object({
     .trim()
     .min(1, "Enter a description.")
     .max(2000, "Keep the description to 2000 characters or fewer."),
-  occurred_at: z.string().min(1, "Choose when this happened."),
+  occurred_at: z.string().refine(isDateTimeInput, "Choose when this happened."),
   follow_up_date: z.string(),
   follow_up_done: z.boolean(),
 });
@@ -99,7 +104,7 @@ export function ActivityDialog({
     const payload: ActivityInput = {
       type: values.type,
       description: values.description,
-      occurred_at: values.occurred_at,
+      occurred_at: fromDateTimeInput(values.occurred_at),
       follow_up_date: values.follow_up_date || null,
       follow_up_done: Boolean(values.follow_up_date) && values.follow_up_done,
     };

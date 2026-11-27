@@ -4,3 +4,7 @@ useDefault = true
 [[allowlists]]
 description = "Local environment files are gitignored and may hold real secrets."
 paths = ['''^\.env$''', '''^\.env\..+$''']
+
+[[allowlists]]
+description = "Git-ignored test output; its tokens come from the made-up stand-in for Supabase Auth."
+paths = ['''^test-results/''', '''^playwright-report/''']

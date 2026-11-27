@@ -19,6 +19,7 @@ import { ContactFormDialog } from "../contacts/ContactFormDialog";
 import { DealFormDialog } from "../deals/DealFormDialog";
 import { statusBadgeClass, statusLabel, stageInfo } from "../../lib/stages";
 import { formatDetailDate, formatDetailStamp, formatTableDate, lateLabel } from "../../lib/dates";
+import { addedByLabel } from "../../lib/people";
 import { formatMoney } from "../../lib/money";
 import { organizationDeleteMessage } from "../../lib/deleteMessages";
 
@@ -275,6 +276,12 @@ export function OrganizationDetailPage() {
                   Last updated
                 </dt>
                 <dd className="mono mt-0.5 text-[13px]">{formatDetailDate(data.updated_at)}</dd>
+              </div>
+              <div>
+                <dt className="text-[12px] font-semibold uppercase tracking-[0.04em] text-ink-muted">
+                  Added by
+                </dt>
+                <dd className="mt-0.5">{addedByLabel(data.added_by)}</dd>
               </div>
             </dl>
           </Panel>

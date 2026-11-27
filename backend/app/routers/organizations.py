@@ -1,10 +1,12 @@
 from __future__ import annotations
 
-from fastapi import APIRouter, Query, Request, Response
+from fastapi import APIRouter, Query, Response
 
+from ..auth import CurrentPerson
 from ..db import ConnectionDep
 from ..models import OrganizationCreate, OrganizationPatch
 from ..services import organizations as service
+from . import RequestTimeDep
 
 router = APIRouter(prefix="/organizations", tags=["organizations"])
 
@@ -23,31 +25,25 @@ def list_organizations(
 @router.post("", status_code=201)
 def create_organization(
     payload: OrganizationCreate,
-    request: Request,
+    person: CurrentPerson,
+    time: RequestTimeDep,
     connection: ConnectionDep,
 ) -> dict:
     with connection.begin():
-        return service.create_organization(
-            connection,
-            payload.model_dump(),
-            request.app.state.clock.now(),
-        )
+        return service.create_organization(connection, payload.model_dump(), person, time.now)
 
 
 @router.get("/{organization_id}")
-def get_organization(
-    organization_id: int,
-    request: Request,
-    connection: ConnectionDep,
-) -> dict:
-    return service.organization_detail(connection, organization_id, request.app.state.clock.today())
+def get_organization(organization_id: int, time: RequestTimeDep, connection: ConnectionDep) -> dict:
+    return service.organization_detail(connection, organization_id, time.today)
 
 
 @router.patch("/{organization_id}")
 def patch_organization(
     organization_id: int,
     payload: OrganizationPatch,
-    request: Request,
+    person: CurrentPerson,
+    time: RequestTimeDep,
     connection: ConnectionDep,
 ) -> dict:
     with connection.begin():
@@ -55,7 +51,8 @@ def patch_organization(
             connection,
             organization_id,
             payload.model_dump(exclude_unset=True),
-            request.app.state.clock.now(),
+            person,
+            time.now,
         )
 
 

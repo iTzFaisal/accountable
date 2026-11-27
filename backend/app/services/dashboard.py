@@ -9,6 +9,7 @@ from sqlalchemy import select
 from sqlalchemy.engine import Connection
 
 from ..schema import activities, contacts, deals, stage_changes
+from .activities import ACTIVITY_SELECT
 from .deals import (
     OPEN_STAGES,
     STAGE_INFO,
@@ -16,6 +17,7 @@ from .deals import (
     stage_label,
     stage_order,
 )
+from .people import person_refs
 
 
 def _add_months(first_of_month: date, months: int) -> date:
@@ -141,15 +143,7 @@ def dashboard(connection: Connection, today: date) -> dict[str, Any]:
 
     # Latest 8 events across activities and stage changes.
     recent: list[dict[str, Any]] = []
-    activity_rows = connection.execute(
-        select(
-            activities,
-            contacts.c.name.label("contact_name"),
-            deals.c.name.label("deal_name"),
-        )
-        .outerjoin(contacts, activities.c.contact_id == contacts.c.id)
-        .outerjoin(deals, activities.c.deal_id == deals.c.id)
-    ).all()
+    activity_rows = connection.execute(ACTIVITY_SELECT).all()
     for row in activity_rows:
         subject = (
             {"type": "contact", "id": row.contact_id, "name": row.contact_name}
@@ -164,6 +158,7 @@ def dashboard(connection: Connection, today: date) -> dict[str, Any]:
                 "description": row.description,
                 "occurred_at": row.occurred_at,
                 "subject": subject,
+                "added_by": person_refs(row._mapping)["added_by"],
             }
         )
     change_rows = connection.execute(

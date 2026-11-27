@@ -1,9 +1,11 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { QueryClient } from "@tanstack/react-query";
 import {
   ApiError,
   apiRequest,
+  browserTimezone,
   buildQuery,
+  connectSession,
   errorMessage,
   fieldErrors,
   invalidateEverything,
@@ -17,6 +19,10 @@ function json(body: unknown, status = 200) {
     json: async () => body,
   } as Response;
 }
+
+afterEach(() => {
+  connectSession(null);
+});
 
 describe("api client", () => {
   it("turns a string detail into an ApiError", () => {
@@ -54,7 +60,7 @@ describe("api client", () => {
       expect.objectContaining({
         method: "POST",
         body: '{"name":"One"}',
-        headers: { "Content-Type": "application/json" },
+        headers: expect.objectContaining({ "Content-Type": "application/json" }),
       }),
     );
   });
@@ -120,5 +126,95 @@ describe("api client", () => {
     const invalidate = vi.spyOn(queryClient, "invalidateQueries").mockResolvedValue();
     invalidateEverything(queryClient);
     expect(invalidate).toHaveBeenCalledOnce();
+  });
+});
+
+function session(overrides: Partial<Parameters<typeof connectSession>[0] & object> = {}) {
+  const hooks = {
+    accessToken: vi.fn(async () => "token-1"),
+    renew: vi.fn(async () => "token-2"),
+    end: vi.fn(),
+    ...overrides,
+  };
+  connectSession(hooks);
+  return hooks;
+}
+
+function sentHeaders(fetchMock: ReturnType<typeof vi.fn>, call = 0): Record<string, string> {
+  return (fetchMock.mock.calls[call][1] as RequestInit).headers as Record<string, string>;
+}
+
+describe("api client and the session", () => {
+  it("sends the access token and the browser's timezone with every request", async () => {
+    session();
+    const fetchMock = vi.fn(async () => json({}));
+    vi.stubGlobal("fetch", fetchMock);
+    await apiRequest("/meta");
+    await apiRequest("/deals/1", { method: "DELETE" });
+    for (const call of [0, 1]) {
+      expect(sentHeaders(fetchMock, call)).toMatchObject({
+        Authorization: "Bearer token-1",
+        "X-Timezone": browserTimezone(),
+      });
+    }
+    expect(browserTimezone()).toBe(Intl.DateTimeFormat().resolvedOptions().timeZone);
+  });
+
+  it("renews the session once on a 401 and repeats the request", async () => {
+    const hooks = session();
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(json({ detail: "Sign in to continue." }, 401))
+      .mockResolvedValueOnce(json({ id: 3 }));
+    vi.stubGlobal("fetch", fetchMock);
+    await expect(apiRequest("/deals/3")).resolves.toEqual({ id: 3 });
+    expect(hooks.renew).toHaveBeenCalledOnce();
+    expect(sentHeaders(fetchMock, 1).Authorization).toBe("Bearer token-2");
+    expect(hooks.end).not.toHaveBeenCalled();
+  });
+
+  it("ends the session when the repeated request is refused too", async () => {
+    const hooks = session();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => json({ detail: "Sign in to continue." }, 401)),
+    );
+    await expect(apiRequest("/meta")).rejects.toMatchObject({ status: 401 });
+    expect(hooks.renew).toHaveBeenCalledOnce();
+    expect(hooks.end).toHaveBeenCalledOnce();
+  });
+
+  it("ends the session when it can't be renewed", async () => {
+    const hooks = session({ renew: vi.fn(async () => null) });
+    const fetchMock = vi.fn(async () => json({ detail: "Sign in to continue." }, 401));
+    vi.stubGlobal("fetch", fetchMock);
+    await expect(apiRequest("/meta")).rejects.toMatchObject({ status: 401 });
+    expect(fetchMock).toHaveBeenCalledOnce();
+    expect(hooks.end).toHaveBeenCalledOnce();
+  });
+
+  it("treats a 503 and a lost connection as ordinary errors", async () => {
+    const hooks = session();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => json({ detail: "Sign-in can't be checked right now. Try again." }, 503)),
+    );
+    await expect(apiRequest("/meta")).rejects.toMatchObject({ status: 503 });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => {
+        throw new TypeError("Failed to fetch");
+      }),
+    );
+    await expect(apiRequest("/meta")).rejects.toThrow("Failed to fetch");
+    expect(hooks.renew).not.toHaveBeenCalled();
+    expect(hooks.end).not.toHaveBeenCalled();
+  });
+
+  it("sends no Authorization header without a session", async () => {
+    const fetchMock = vi.fn(async () => json({}));
+    vi.stubGlobal("fetch", fetchMock);
+    await apiRequest("/meta");
+    expect(sentHeaders(fetchMock)).not.toHaveProperty("Authorization");
   });
 });

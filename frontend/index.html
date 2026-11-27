@@ -8,9 +8,14 @@
     <title>Accountable</title>
     <script>
       (function () {
+        // Mirrors src/lib/theme.ts: "light", "dark" or "system"; anything else is light.
         var theme = "light";
         try {
-          if (window.localStorage.getItem("accountable-theme") === "dark") theme = "dark";
+          var choice = window.localStorage.getItem("accountable-theme");
+          if (choice === "dark") theme = "dark";
+          if (choice === "system") {
+            theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+          }
         } catch (error) {
           theme = "light";
         }

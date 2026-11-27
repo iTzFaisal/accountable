@@ -36,9 +36,9 @@ def test_create_on_each_parent_and_edit_delete(client):
     contact = create_contact(client, "Priya")
     deal = create_deal(client)
 
-    on_contact = log(client, "contact", contact["id"], "Contact call", "2026-11-18T09:00:00")
+    on_contact = log(client, "contact", contact["id"], "Contact call", "2026-11-18T09:00:00Z")
     assert on_contact.status_code == 201
-    on_deal = log(client, "deal", deal["id"], "Deal email", "2026-11-18T09:30:00", type="email")
+    on_deal = log(client, "deal", deal["id"], "Deal email", "2026-11-18T09:30:00Z", type="email")
     assert on_deal.status_code == 201
     assert on_deal.json()["subject"] == {
         "type": "deal",
@@ -64,7 +64,7 @@ def test_follow_up_done_from_the_edit_path(client):
         "contact",
         contact["id"],
         "Send quote",
-        "2026-11-18T09:00:00",
+        "2026-11-18T09:00:00Z",
         follow_up_date="2026-11-20",
     ).json()
     done = client.patch(f"/api/activities/{activity['id']}", json={"follow_up_done": True}).json()
@@ -81,9 +81,9 @@ def test_follow_up_done_from_the_edit_path(client):
 def test_contact_timeline_is_only_its_own_activities(client):
     first = create_contact(client, "First")
     second = create_contact(client, "Second")
-    log(client, "contact", first["id"], "Older", "2026-11-10T10:00:00")
-    log(client, "contact", first["id"], "Newer", "2026-11-12T10:00:00")
-    log(client, "contact", second["id"], "Someone else's", "2026-11-13T10:00:00")
+    log(client, "contact", first["id"], "Older", "2026-11-10T10:00:00Z")
+    log(client, "contact", first["id"], "Newer", "2026-11-12T10:00:00Z")
+    log(client, "contact", second["id"], "Someone else's", "2026-11-13T10:00:00Z")
 
     first_timeline = client.get(f"/api/contacts/{first['id']}").json()["timeline"]
     assert [item["description"] for item in first_timeline] == ["Newer", "Older"]
@@ -95,16 +95,18 @@ def test_contact_timeline_is_only_its_own_activities(client):
 
 def test_contact_timeline_sorts_ties_by_id_newest_first(client):
     contact = create_contact(client, "Tie")
-    first = log(client, "contact", contact["id"], "First", "2026-11-18T10:00:00").json()
-    second = log(client, "contact", contact["id"], "Second", "2026-11-18T10:00:00").json()
+    first = log(client, "contact", contact["id"], "First", "2026-11-18T10:00:00Z").json()
+    second = log(client, "contact", contact["id"], "Second", "2026-11-18T10:00:00Z").json()
     items = client.get(f"/api/contacts/{contact['id']}").json()["timeline"]
     assert [item["id"] for item in items] == [second["id"], first["id"]]
 
 
 def test_deal_timeline_merges_activities_and_stage_changes_newest_first(client):
     deal = create_deal(client)
-    early = log(client, "deal", deal["id"], "Early call", "2026-11-10T10:00:00").json()
-    late = log(client, "deal", deal["id"], "Late email", "2026-11-12T10:00:00", type="email").json()
+    early = log(client, "deal", deal["id"], "Early call", "2026-11-10T10:00:00Z").json()
+    late = log(
+        client, "deal", deal["id"], "Late email", "2026-11-12T10:00:00Z", type="email"
+    ).json()
     client.patch(f"/api/deals/{deal['id']}", json={"stage": "qualified"})
 
     timeline = client.get(f"/api/deals/{deal['id']}").json()["timeline"]

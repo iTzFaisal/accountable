@@ -9,11 +9,14 @@ from fastapi import HTTPException
 from sqlalchemy import delete, func, or_, select, update
 from sqlalchemy.engine import Connection
 
+from ..auth import Person
 from ..db import inserted_id
 from ..schema import activities, contacts, deals, organizations
 from .deals import DEAL_SELECT, deal_from_row
-from .list_query import paged_envelope, search_clause
+from .list_query import paged_envelope, search_clause, sorted_by
+from .people import changed_stamp, created_stamp, join_people, person_ref_columns, person_refs
 
+TEXT_SORTS = {"name", "industry", "website"}
 SORT_FIELDS: dict[str, Any] = {
     "name": organizations.c.name,
     "industry": organizations.c.industry,
@@ -52,7 +55,13 @@ def organization_payload(row: Any) -> dict[str, Any]:
         "notes": mapping["notes"],
         "created_at": mapping["created_at"],
         "updated_at": mapping["updated_at"],
+        **person_refs(mapping),
     }
+
+
+ORGANIZATION_SELECT = select(organizations, *person_ref_columns()).select_from(
+    join_people(organizations, organizations)
+)
 
 
 def list_organizations(
@@ -63,7 +72,7 @@ def list_organizations(
     page: int | None,
 ) -> dict[str, Any]:
     contact_count, deal_count = _counts_subqueries()
-    statement = select(organizations, contact_count, deal_count)
+    statement = ORGANIZATION_SELECT.add_columns(contact_count, deal_count)
     count_statement = select(func.count()).select_from(organizations)
 
     clause = search_clause(
@@ -81,9 +90,9 @@ def list_organizations(
         column = deal_count
     else:
         column = SORT_FIELDS[key]
-    ordering = column.desc() if order == "desc" else column.asc()
-    if key in ("industry", "website"):
-        ordering = ordering.nulls_last()
+    ordering = sorted_by(
+        column, order, is_text=key in TEXT_SORTS, nulls_last=key in ("industry", "website")
+    )
     statement = statement.order_by(ordering, organizations.c.id.asc())
 
     def mapper(row):
@@ -97,7 +106,7 @@ def list_organizations(
 
 def fetch_organization(connection: Connection, organization_id: int) -> dict[str, Any]:
     row = connection.execute(
-        select(organizations).where(organizations.c.id == organization_id)
+        ORGANIZATION_SELECT.where(organizations.c.id == organization_id)
     ).first()
     if row is None:
         raise HTTPException(status_code=404, detail="Organization not found")
@@ -117,7 +126,7 @@ def organization_detail(
             contacts.c.status,
         )
         .where(contacts.c.organization_id == organization_id)
-        .order_by(contacts.c.name.asc())
+        .order_by(sorted_by(contacts.c.name, "asc", is_text=True), contacts.c.id.asc())
     ).all()
     deal_rows = connection.execute(
         DEAL_SELECT.where(deals.c.organization_id == organization_id).order_by(
@@ -140,37 +149,36 @@ def organization_detail(
 
 
 def create_organization(
-    connection: Connection, payload: dict[str, Any], now: datetime
+    connection: Connection, payload: dict[str, Any], person: Person, now: datetime
 ) -> dict[str, Any]:
-    timestamp = now.isoformat(timespec="seconds")
     result = connection.execute(
         organizations.insert().values(
             name=payload["name"],
             website=payload.get("website"),
             industry=payload.get("industry"),
             notes=payload.get("notes"),
-            created_at=timestamp,
-            updated_at=timestamp,
+            **created_stamp(connection, person, now),
         )
     )
-    return fetch_organization(connection, inserted_id(result))
+    return organization_payload(fetch_organization(connection, inserted_id(result)))
 
 
 def patch_organization(
     connection: Connection,
     organization_id: int,
     updates: dict[str, Any],
+    person: Person,
     now: datetime,
 ) -> dict[str, Any]:
     fetch_organization(connection, organization_id)
     values = {key: updates[key] for key in updates}
     if not values:
-        return fetch_organization(connection, organization_id)
-    values["updated_at"] = now.isoformat(timespec="seconds")
+        return organization_payload(fetch_organization(connection, organization_id))
+    values.update(changed_stamp(connection, person, now))
     connection.execute(
         update(organizations).where(organizations.c.id == organization_id).values(**values)
     )
-    return fetch_organization(connection, organization_id)
+    return organization_payload(fetch_organization(connection, organization_id))
 
 
 def _deletion_scope(organization_id: int):
@@ -206,7 +214,7 @@ def organization_deletion_preview(connection: Connection, organization_id: int) 
             deals.c.organization_id != organization_id,
             deals.c.main_contact_id.in_(contact_ids),
         )
-        .order_by(deals.c.name.asc())
+        .order_by(sorted_by(deals.c.name, "asc", is_text=True), deals.c.id.asc())
     ).all()
     return {
         "organization": {"id": organization["id"], "name": organization["name"]},

@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Accountable: a local sales CRM",
+  "description": "Accountable: a shared sales CRM",
   "engines": {
     "node": ">=24"
   },
@@ -12,8 +12,11 @@
   ],
   "scripts": {
     "dev": "concurrently -k -n backend,frontend -c cyan,green \"npm:dev:backend\" \"npm:dev:frontend\"",
-    "dev:backend": "uv run --directory backend uvicorn app.main:app --reload --host 127.0.0.1 --port 8000",
+    "dev:backend": "uv run --directory backend uvicorn app.main:local_app --factory --reload --host 127.0.0.1 --port 8000",
     "dev:frontend": "npm run dev --workspace frontend",
+    "dev:stub": "node scripts/dev-stub.mjs",
+    "build": "npm run build --workspace frontend",
+    "start": "uv run --no-dev --directory backend python -m app.main",
     "seed": "uv run --directory backend python -m app.seed",
     "prepare": "lefthook install",
     "format": "npm run format:frontend && npm run format:backend",

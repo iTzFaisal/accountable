@@ -13,9 +13,13 @@ from fastapi import HTTPException
 from sqlalchemy import case, func, select, update
 from sqlalchemy.engine import Connection
 
+from ..auth import Person
+from ..clock import utc_text
 from ..db import inserted_id
 from ..schema import activities, contacts, deals, organizations, stage_changes
-from .list_query import paged_envelope, search_clause
+from ..sql import board_lock
+from .list_query import paged_envelope, search_clause, sorted_by
+from .people import changed_stamp, created_stamp, join_people, person_ref_columns, person_refs
 
 STAGE_INFO: list[dict[str, Any]] = [
     {"key": "new", "label": "New", "probability": 10, "is_open": True, "order": 1},
@@ -113,6 +117,7 @@ def deal_from_row(row: Any, today: date) -> dict[str, Any]:
         "is_late": is_late(stage, close_date, today),
         "created_at": mapping["created_at"],
         "updated_at": mapping["updated_at"],
+        **person_refs(mapping),
     }
 
 
@@ -120,9 +125,13 @@ DEAL_SELECT = select(
     deals,
     organizations.c.name.label("organization_name"),
     contacts.c.name.label("main_contact_name"),
+    *person_ref_columns(),
 ).select_from(
-    deals.join(organizations, deals.c.organization_id == organizations.c.id).outerjoin(
-        contacts, deals.c.main_contact_id == contacts.c.id
+    join_people(
+        deals.join(organizations, deals.c.organization_id == organizations.c.id).outerjoin(
+            contacts, deals.c.main_contact_id == contacts.c.id
+        ),
+        deals,
     )
 )
 
@@ -173,10 +182,12 @@ def list_deals(
 
     key = sort if sort in sort_fields else "name"
     order = "desc" if (direction or "").lower() == "desc" else "asc"
-    column = sort_fields[key]
-    ordering = column.desc() if order == "desc" else column.asc()
-    if key in ("organization_name", "main_contact_name"):
-        ordering = ordering.nulls_last()
+    ordering = sorted_by(
+        sort_fields[key],
+        order,
+        is_text=key in ("name", "organization_name", "main_contact_name"),
+        nulls_last=key in ("organization_name", "main_contact_name"),
+    )
     statement = statement.order_by(ordering, deals.c.id.asc())
 
     return paged_envelope(
@@ -196,9 +207,12 @@ def fetch_deal_row(connection: Connection, deal_id: int) -> dict[str, Any]:
 
 
 def promote_contact(
-    connection: Connection, contact_id: int | None, now: datetime
+    connection: Connection, contact_id: int | None, person: Person, now: datetime
 ) -> dict[str, Any] | None:
-    """Raise a contact to customer. Never demotes and never repeats needlessly."""
+    """Raise a contact to customer. Never demotes and never repeats needlessly.
+
+    The promotion is a change to the contact by whoever saved the deal (BR19).
+    """
     if contact_id is None:
         return None
     row = connection.execute(
@@ -211,7 +225,7 @@ def promote_contact(
     connection.execute(
         update(contacts)
         .where(contacts.c.id == contact_id)
-        .values(status="customer", updated_at=now.isoformat(timespec="seconds"))
+        .values(status="customer", **changed_stamp(connection, person, now))
     )
     return {"id": row.id, "name": row.name}
 
@@ -240,13 +254,10 @@ def _stage_ids(connection: Connection, stage: str, exclude_id: int | None = None
     return [row.id for row in connection.execute(statement).all()]
 
 
-def _renumber(connection: Connection, stage: str, ordered_ids: list[int], now: datetime) -> None:
+def _renumber(connection: Connection, ordered_ids: list[int]) -> None:
+    """Close the gaps in a column. Renumbering alone changes nobody's record (BR19)."""
     for position, deal_id in enumerate(ordered_ids, start=1):
-        connection.execute(
-            update(deals)
-            .where(deals.c.id == deal_id)
-            .values(position=position, updated_at=now.isoformat(timespec="seconds"))
-        )
+        connection.execute(update(deals).where(deals.c.id == deal_id).values(position=position))
 
 
 def _insert_stage_change(
@@ -261,7 +272,7 @@ def _insert_stage_change(
             deal_id=deal_id,
             from_stage=from_stage,
             to_stage=to_stage,
-            changed_at=now.isoformat(timespec="seconds"),
+            changed_at=utc_text(now),
         )
     )
 
@@ -269,6 +280,7 @@ def _insert_stage_change(
 def create_deal(
     connection: Connection,
     payload: dict[str, Any],
+    person: Person,
     today: date,
     now: datetime,
 ) -> tuple[dict[str, Any], dict[str, Any] | None]:
@@ -293,8 +305,8 @@ def create_deal(
     if not stage_is_open(stage):
         close_date = today.isoformat()
 
+    board_lock(connection)
     position = len(_stage_ids(connection, stage)) + 1
-    timestamp = now.isoformat(timespec="seconds")
     result = connection.execute(
         deals.insert().values(
             name=name,
@@ -305,12 +317,11 @@ def create_deal(
             probability=probability,
             close_date=close_date,
             position=position,
-            created_at=timestamp,
-            updated_at=timestamp,
+            **created_stamp(connection, person, now),
         )
     )
     deal_id = inserted_id(result)
-    promoted = promote_contact(connection, main_contact_id, now) if stage == "won" else None
+    promoted = promote_contact(connection, main_contact_id, person, now) if stage == "won" else None
     return {"id": deal_id}, promoted
 
 
@@ -318,6 +329,7 @@ def patch_deal(
     connection: Connection,
     deal_id: int,
     updates: dict[str, Any],
+    person: Person,
     today: date,
     now: datetime,
 ) -> dict[str, Any] | None:
@@ -359,19 +371,16 @@ def patch_deal(
         )
 
     if stage_changed:
+        board_lock(connection)
         source_ids = _stage_ids(connection, old_stage, exclude_id=deal_id)
         target_ids = _stage_ids(connection, new_stage) + [deal_id]
+        _renumber(connection, source_ids)
+        _renumber(connection, target_ids)
         values["position"] = len(target_ids)
-        timestamp = now.isoformat(timespec="seconds")
-        values["updated_at"] = timestamp
-        connection.execute(update(deals).where(deals.c.id == deal_id).values(**values))
-        _renumber(connection, old_stage, source_ids, now)
-        _renumber(connection, new_stage, target_ids, now)
         _insert_stage_change(connection, deal_id, old_stage, new_stage, now)
-    else:
-        if values:
-            values["updated_at"] = now.isoformat(timespec="seconds")
-            connection.execute(update(deals).where(deals.c.id == deal_id).values(**values))
+    if values:
+        values.update(changed_stamp(connection, person, now))
+        connection.execute(update(deals).where(deals.c.id == deal_id).values(**values))
 
     promoted = None
     contact_changed = (
@@ -382,7 +391,7 @@ def patch_deal(
         or (not stage_changed and old_stage == "won" and contact_changed)
     ):
         promoted = promote_contact(
-            connection, updates.get("main_contact_id", old["main_contact_id"]), now
+            connection, updates.get("main_contact_id", old["main_contact_id"]), person, now
         )
     return promoted
 
@@ -392,22 +401,23 @@ def move_deal(
     deal_id: int,
     stage: str,
     position: int,
+    person: Person,
     today: date,
     now: datetime,
 ) -> dict[str, Any] | None:
+    board_lock(connection)
     old = fetch_deal_row(connection, deal_id)
     old_stage = old["stage"]
-    timestamp = now.isoformat(timespec="seconds")
 
     if stage == old_stage:
         ordered = _stage_ids(connection, stage, exclude_id=deal_id)
         index = max(0, min(int(position), len(ordered)))
         ordered.insert(index, deal_id)
-        _renumber(connection, stage, ordered, now)
+        _renumber(connection, ordered)
         connection.execute(
             update(deals)
             .where(deals.c.id == deal_id)
-            .values(position=index + 1, updated_at=timestamp)
+            .values(position=index + 1, **changed_stamp(connection, person, now))
         )
         return None
 
@@ -419,28 +429,27 @@ def move_deal(
     values: dict[str, Any] = {
         "stage": stage,
         "probability": default_probability(stage),
-        "position": index + 1,
-        "updated_at": timestamp,
+        **changed_stamp(connection, person, now),
     }
     if not stage_is_open(stage):
         values["close_date"] = today.isoformat()
 
+    _renumber(connection, source_ids)
+    _renumber(connection, target_ids)
     connection.execute(update(deals).where(deals.c.id == deal_id).values(**values))
-    _renumber(connection, old_stage, source_ids, now)
-    _renumber(connection, stage, target_ids, now)
     _insert_stage_change(connection, deal_id, old_stage, stage, now)
 
     promoted = None
     if stage == "won" and old_stage != "won":
-        promoted = promote_contact(connection, old["main_contact_id"], now)
+        promoted = promote_contact(connection, old["main_contact_id"], person, now)
     return promoted
 
 
-def delete_deal(connection: Connection, deal_id: int, now: datetime) -> None:
+def delete_deal(connection: Connection, deal_id: int) -> None:
+    board_lock(connection)
     row = fetch_deal_row(connection, deal_id)
     connection.execute(deals.delete().where(deals.c.id == deal_id))
-    remaining = _stage_ids(connection, row["stage"])
-    _renumber(connection, row["stage"], remaining, now)
+    _renumber(connection, _stage_ids(connection, row["stage"]))
 
 
 def deal_activity_count(connection: Connection, deal_id: int) -> int:

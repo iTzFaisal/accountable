@@ -9,13 +9,18 @@ import type {
   Meta,
   Organization,
   OrganizationDetail,
+  PersonRef,
   PipelineData,
   StageKey,
   TimelineItem,
 } from "../api/types";
 
 export const TODAY = "2026-11-18";
-export const NOW = "2026-11-18T12:00:00";
+export const NOW = "2026-11-18T12:00:00Z";
+
+/** The signed-in person who added and changed every fixture record by default. */
+export const PRIYA: PersonRef = { id: "5c0f7c1e-0d8a-4f0e-9a55-2f6f1f4d7a10", name: "Priya Shah" };
+export const SAMPLE_DATA: PersonRef = { id: "sample-data", name: "Sample data" };
 
 export const meta: Meta = {
   today: TODAY,
@@ -43,8 +48,10 @@ export function organization(overrides: Partial<Organization> = {}): Organizatio
     website: "https://acme.example",
     industry: "Manufacturing",
     notes: "A steady account.",
-    created_at: "2026-01-02T09:00:00",
-    updated_at: "2026-02-03T09:00:00",
+    created_at: "2026-01-02T09:00:00Z",
+    updated_at: "2026-02-03T09:00:00Z",
+    added_by: PRIYA,
+    changed_by: PRIYA,
     contact_count: 2,
     deal_count: 1,
     ...overrides,
@@ -60,8 +67,10 @@ export function contact(overrides: Partial<Contact> = {}): Contact {
     job_title: "Buyer",
     organization: { id: 1, name: "Acme" },
     status: "qualified",
-    created_at: "2026-01-02T09:00:00",
-    updated_at: "2026-02-03T09:00:00",
+    created_at: "2026-01-02T09:00:00Z",
+    updated_at: "2026-02-03T09:00:00Z",
+    added_by: PRIYA,
+    changed_by: PRIYA,
     ...overrides,
   };
 }
@@ -80,8 +89,10 @@ export function deal(overrides: Partial<Deal> = {}): Deal {
     close_date: "2026-12-15",
     position: 1,
     is_late: false,
-    created_at: "2026-01-02T09:00:00",
-    updated_at: "2026-02-03T09:00:00",
+    created_at: "2026-01-02T09:00:00Z",
+    updated_at: "2026-02-03T09:00:00Z",
+    added_by: PRIYA,
+    changed_by: PRIYA,
     ...overrides,
   };
 }
@@ -92,9 +103,11 @@ export function activity(overrides: Partial<ActivityTimelineItem> = {}): Activit
     id: 1,
     type: "call",
     description: "Called about the proposal.",
-    occurred_at: "2026-11-17T10:00:00",
+    occurred_at: "2026-11-17T10:00:00Z",
     follow_up_date: "2026-11-20",
     follow_up_done: false,
+    added_by: PRIYA,
+    changed_by: PRIYA,
     ...overrides,
   };
 }
@@ -106,7 +119,7 @@ export function stageChange(overrides: Partial<TimelineItem> = {}): TimelineItem
     from_stage: "qualified",
     to_stage: "proposal",
     title: "Moved from Qualified to Proposal",
-    changed_at: "2026-11-16T10:00:00",
+    changed_at: "2026-11-16T10:00:00Z",
     ...overrides,
   } as TimelineItem;
 }
@@ -197,8 +210,9 @@ export function dashboard(overrides: Partial<DashboardData> = {}): DashboardData
         id: 21,
         type: "note",
         description: "A note about the renewal.",
-        occurred_at: "2026-11-18T10:00:00",
+        occurred_at: "2026-11-18T10:00:00Z",
         subject: { type: "contact", id: 1, name: "Alex Doe" },
+        added_by: PRIYA,
       },
       {
         kind: "stage_change",
@@ -206,7 +220,7 @@ export function dashboard(overrides: Partial<DashboardData> = {}): DashboardData
         from_stage: "qualified",
         to_stage: "proposal",
         title: "Moved from Qualified to Proposal",
-        changed_at: "2026-11-17T09:00:00",
+        changed_at: "2026-11-17T09:00:00Z",
         subject: { type: "deal", id: 1, name: "Website redesign" },
       },
     ],

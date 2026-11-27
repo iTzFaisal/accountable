@@ -12,7 +12,6 @@ import { LineChart } from "../../components/charts/LineChart";
 import { Funnel } from "../../components/charts/Funnel";
 import { ErrorPanel } from "../../components/ui/ErrorPanel";
 import { Skeleton } from "../../components/ui/Panel";
-import { ThemeToggle } from "../../components/layout/ThemeToggle";
 
 export function DashboardPage() {
   const dashboard = useQuery({
@@ -61,12 +60,9 @@ export function DashboardPage() {
             </h1>
             <p className="serif mt-1 text-[20px] text-ink-on-dark/75">Your sales at a glance.</p>
           </div>
-          <div className="flex items-start gap-3">
-            <span className="mono pt-2 text-[11.5px] text-ink-on-dark/60">
-              {formatDetailDate(data.today)}
-            </span>
-            <ThemeToggle tone="banner" />
-          </div>
+          <span className="mono pt-2 text-[11.5px] text-ink-on-dark/60">
+            {formatDetailDate(data.today)}
+          </span>
         </div>
         <div className="mt-7 grid grid-cols-2 gap-x-6 gap-y-5 min-[1180px]:grid-cols-4 min-[1180px]:gap-x-0">
           <KpiTile

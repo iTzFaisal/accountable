@@ -1,5 +1,10 @@
-import { differenceInCalendarDays, format, isSameYear, parseISO } from "date-fns";
+import { differenceInCalendarDays, format, isSameYear, isValid, parseISO } from "date-fns";
 
+/**
+ * Times arrive as UTC text ending in `Z` and become that instant, shown in the
+ * browser's timezone. Calendar dates (`YYYY-MM-DD`) and months (`YYYY-MM`) have no
+ * offset, so parseISO reads them as local calendar days and they never shift.
+ */
 function parse(value: string | Date): Date {
   return typeof value === "string" ? parseISO(value) : value;
 }
@@ -73,15 +78,31 @@ export function formatMonthLabel(value: string): string {
   return format(parse(value), "MMM");
 }
 
-/** Value for datetime-local inputs: 2026-11-18T14:30. */
+/** A stored UTC time as the local value for datetime-local inputs: 2026-11-18T14:30. */
 export function toDateTimeInput(value: string | Date): string {
   return format(parse(value), "yyyy-MM-dd'T'HH:mm");
+}
+
+/** Whether a datetime-local value is a real local date and time. */
+export function isDateTimeInput(value: string): boolean {
+  return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/.test(value) && isValid(parseISO(value));
+}
+
+/**
+ * A datetime-local value (2026-11-18T14:30, the browser's time) as UTC text with an
+ * offset for the API, to the second: 2026-11-18T11:30:00Z in a +03:00 timezone (BR18).
+ */
+export function fromDateTimeInput(value: string): string {
+  return parseISO(value)
+    .toISOString()
+    .replace(/\.\d{3}Z$/, "Z");
 }
 
 export function nowDateTimeInput(): string {
   return format(new Date(), "yyyy-MM-dd'T'HH:mm");
 }
 
+/** The browser's own calendar date, used until the server's today has loaded. */
 export function todayLocal(): string {
   return format(new Date(), "yyyy-MM-dd");
 }

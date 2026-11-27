@@ -19,8 +19,10 @@ const deal: Deal = {
   close_date: "2027-01-15",
   position: 1,
   is_late: false,
-  created_at: "2026-10-02T10:15:00",
-  updated_at: "2026-11-12T16:40:00",
+  created_at: "2026-10-02T10:15:00Z",
+  updated_at: "2026-11-12T16:40:00Z",
+  added_by: null,
+  changed_by: null,
 };
 
 function renderMenu(overrides: Partial<Parameters<typeof CardMenu>[0]> = {}) {

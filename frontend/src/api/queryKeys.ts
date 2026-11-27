@@ -1,5 +1,7 @@
 export const queryKeys = {
   meta: ["meta"] as const,
+  me: ["me"] as const,
+  search: (q: string) => ["search", q] as const,
   dashboard: ["dashboard"] as const,
   pipeline: ["pipeline"] as const,
   organizations: (params: Record<string, unknown> = {}) => ["organizations", params] as const,

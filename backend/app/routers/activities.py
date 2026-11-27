@@ -1,10 +1,12 @@
 from __future__ import annotations
 
-from fastapi import APIRouter, Request, Response
+from fastapi import APIRouter, Response
 
+from ..auth import CurrentPerson
 from ..db import ConnectionDep
 from ..models import ActivityPatch
 from ..services import activities as service
+from . import RequestTimeDep
 
 router = APIRouter(prefix="/activities", tags=["activities"])
 
@@ -13,15 +15,13 @@ router = APIRouter(prefix="/activities", tags=["activities"])
 def patch_activity(
     activity_id: int,
     payload: ActivityPatch,
-    request: Request,
+    person: CurrentPerson,
+    time: RequestTimeDep,
     connection: ConnectionDep,
 ) -> dict:
     with connection.begin():
         return service.patch_activity(
-            connection,
-            activity_id,
-            payload.model_dump(exclude_unset=True),
-            request.app.state.clock.now(),
+            connection, activity_id, payload.model_dump(exclude_unset=True), person, time.now
         )
 
 

@@ -19,12 +19,31 @@ from sqlalchemy import (
 
 metadata = MetaData()
 
+# The sample data's own person (S5, BR20).
+SAMPLE_DATA_PERSON_ID = "sample-data"
+
 STAGES = ("new", "qualified", "proposal", "negotiation", "won", "lost")
 STAGE_LIST = ",".join(f"'{stage}'" for stage in STAGES)
 STATUSES = ("lead", "qualified", "customer")
 STATUS_LIST = ",".join(f"'{status}'" for status in STATUSES)
 ACTIVITY_TYPES = ("note", "call", "email")
 TYPE_LIST = ",".join(f"'{kind}'" for kind in ACTIVITY_TYPES)
+
+people = Table(
+    "people",
+    metadata,
+    Column("id", Text, primary_key=True),
+    Column("email", Text),
+)
+
+
+def _person_columns() -> list[Column]:
+    """Who added a record and who last changed it (SI8, BR19)."""
+    return [
+        Column("added_by_id", Text, ForeignKey("people.id")),
+        Column("changed_by_id", Text, ForeignKey("people.id")),
+    ]
+
 
 organizations = Table(
     "organizations",
@@ -36,6 +55,7 @@ organizations = Table(
     Column("notes", Text),
     Column("created_at", Text, nullable=False),
     Column("updated_at", Text, nullable=False),
+    *_person_columns(),
     CheckConstraint("length(trim(name)) BETWEEN 1 AND 120", name="ck_organizations_name"),
 )
 
@@ -55,6 +75,7 @@ contacts = Table(
     Column("status", Text, nullable=False, server_default="lead"),
     Column("created_at", Text, nullable=False),
     Column("updated_at", Text, nullable=False),
+    *_person_columns(),
     CheckConstraint("length(trim(name)) BETWEEN 1 AND 120", name="ck_contacts_name"),
     CheckConstraint(f"status IN ({STATUS_LIST})", name="ck_contacts_status"),
 )
@@ -82,6 +103,7 @@ deals = Table(
     Column("position", Integer, nullable=False),
     Column("created_at", Text, nullable=False),
     Column("updated_at", Text, nullable=False),
+    *_person_columns(),
     CheckConstraint("length(trim(name)) BETWEEN 1 AND 120", name="ck_deals_name"),
     CheckConstraint(f"stage IN ({STAGE_LIST})", name="ck_deals_stage"),
     CheckConstraint("value_cents >= 0", name="ck_deals_value"),
@@ -110,6 +132,7 @@ activities = Table(
     ),
     Column("created_at", Text, nullable=False),
     Column("updated_at", Text, nullable=False),
+    *_person_columns(),
     CheckConstraint(f"type IN ({TYPE_LIST})", name="ck_activities_type"),
     CheckConstraint(
         "length(trim(description)) BETWEEN 1 AND 2000",

@@ -1,4 +1,4 @@
-import { expect, test, uniqueName } from "./fixtures";
+import { apiGet, expect, test, uniqueName } from "./fixtures";
 
 function addDays(isoDate: string, days: number): string {
   const date = new Date(`${isoDate}T12:00:00Z`);
@@ -20,7 +20,7 @@ test.describe("deals", () => {
   test("adds from the table on New and edits value, probability and date", async ({
     page,
   }) => {
-    const meta = await (await page.request.get("/api/meta")).json();
+    const meta = await apiGet<{ today: string }>(page, "/meta");
     const today = meta.today as string;
     const tomorrow = addDays(today, 1);
     const name = uniqueName("E2E Deal");
@@ -60,7 +60,7 @@ test.describe("deals", () => {
   });
 
   test("marks a late deal in the table and on its detail page", async ({ page }) => {
-    const meta = await (await page.request.get("/api/meta")).json();
+    const meta = await apiGet<{ today: string }>(page, "/meta");
     const today = meta.today as string;
     await page.goto("/deals");
     await page.getByPlaceholder("Search deals").fill("Fleet upgrade");
@@ -77,7 +77,7 @@ test.describe("deals", () => {
   test("creates in Won, stamps today, promotes the contact and keeps them a customer", async ({
     page,
   }) => {
-    const meta = await (await page.request.get("/api/meta")).json();
+    const meta = await apiGet<{ today: string }>(page, "/meta");
     const today = meta.today as string;
     const name = uniqueName("E2E Won Deal");
 

@@ -3,6 +3,12 @@ export type StageKey = "new" | "qualified" | "proposal" | "negotiation" | "won" 
 export type ContactStatus = "lead" | "qualified" | "customer";
 export type ActivityType = "note" | "call" | "email";
 
+/** Who added or last changed a record; null for records made before sign-in. */
+export interface PersonRef {
+  id: string;
+  name: string;
+}
+
 export interface ListEnvelope<T> {
   items: T[];
   page: number;
@@ -19,6 +25,8 @@ export interface Organization {
   notes: string | null;
   created_at: string;
   updated_at: string;
+  added_by: PersonRef | null;
+  changed_by: PersonRef | null;
   contact_count?: number;
   deal_count?: number;
 }
@@ -41,6 +49,8 @@ export interface Contact {
   status: ContactStatus;
   created_at: string;
   updated_at: string;
+  added_by: PersonRef | null;
+  changed_by: PersonRef | null;
 }
 
 export interface ContactDetail extends Contact {
@@ -63,6 +73,8 @@ export interface Deal {
   is_late: boolean;
   created_at: string;
   updated_at: string;
+  added_by: PersonRef | null;
+  changed_by: PersonRef | null;
   promoted_contact?: { id: number; name: string } | null;
 }
 
@@ -80,6 +92,8 @@ export interface Activity {
   subject: Subject | null;
   created_at: string;
   updated_at: string;
+  added_by: PersonRef | null;
+  changed_by: PersonRef | null;
 }
 
 export interface ActivityTimelineItem {
@@ -90,6 +104,8 @@ export interface ActivityTimelineItem {
   occurred_at: string;
   follow_up_date: string | null;
   follow_up_done: boolean;
+  added_by: PersonRef | null;
+  changed_by: PersonRef | null;
 }
 
 export interface StageChangeTimelineItem {
@@ -185,6 +201,7 @@ export interface DashboardRecentActivity {
   description: string;
   occurred_at: string;
   subject: Subject;
+  added_by: PersonRef | null;
 }
 
 export interface DashboardRecentStageChange {

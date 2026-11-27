@@ -9,10 +9,14 @@ from fastapi import HTTPException
 from sqlalchemy import delete, func, select, update
 from sqlalchemy.engine import Connection
 
+from ..auth import Person
 from ..db import inserted_id
 from ..schema import activities, contacts, deals, organizations
 from .deals import DEAL_SELECT, deal_from_row
-from .list_query import paged_envelope, search_clause
+from .list_query import paged_envelope, search_clause, sorted_by
+from .people import changed_stamp, created_stamp, join_people, person_ref_columns, person_refs
+
+TEXT_SORTS = {"name", "organization_name", "job_title", "email", "phone"}
 
 SORT_FIELDS = {
     "name": contacts.c.name,
@@ -42,11 +46,17 @@ def contact_payload(row: Any) -> dict[str, Any]:
         "status": mapping["status"],
         "created_at": mapping["created_at"],
         "updated_at": mapping["updated_at"],
+        **person_refs(mapping),
     }
 
 
-CONTACT_SELECT = select(contacts, organizations.c.name.label("organization_name")).outerjoin(
-    organizations, contacts.c.organization_id == organizations.c.id
+CONTACT_SELECT = select(
+    contacts, organizations.c.name.label("organization_name"), *person_ref_columns()
+).select_from(
+    join_people(
+        contacts.outerjoin(organizations, contacts.c.organization_id == organizations.c.id),
+        contacts,
+    )
 )
 
 
@@ -85,9 +95,12 @@ def list_contacts(
     key = sort if sort in SORT_FIELDS else "name"
     order = "desc" if (direction or "").lower() == "desc" else "asc"
     column = SORT_FIELDS[key]
-    ordering = column.desc() if order == "desc" else column.asc()
-    if key in ("organization_name", "job_title", "email", "phone"):
-        ordering = ordering.nulls_last()
+    ordering = sorted_by(
+        column,
+        order,
+        is_text=key in TEXT_SORTS,
+        nulls_last=key in ("organization_name", "job_title", "email", "phone"),
+    )
     statement = statement.order_by(ordering, contacts.c.id.asc())
 
     return paged_envelope(connection, statement, count_statement, page, contact_payload)
@@ -126,10 +139,9 @@ def _require_organization(connection: Connection, organization_id: int | None) -
 
 
 def create_contact(
-    connection: Connection, payload: dict[str, Any], now: datetime
+    connection: Connection, payload: dict[str, Any], person: Person, now: datetime
 ) -> dict[str, Any]:
     _require_organization(connection, payload.get("organization_id"))
-    timestamp = now.isoformat(timespec="seconds")
     result = connection.execute(
         contacts.insert().values(
             name=payload["name"],
@@ -138,15 +150,18 @@ def create_contact(
             job_title=payload.get("job_title"),
             organization_id=payload.get("organization_id"),
             status=payload.get("status") or "lead",
-            created_at=timestamp,
-            updated_at=timestamp,
+            **created_stamp(connection, person, now),
         )
     )
     return contact_payload(fetch_contact(connection, inserted_id(result)))
 
 
 def patch_contact(
-    connection: Connection, contact_id: int, updates: dict[str, Any], now: datetime
+    connection: Connection,
+    contact_id: int,
+    updates: dict[str, Any],
+    person: Person,
+    now: datetime,
 ) -> dict[str, Any]:
     fetch_contact(connection, contact_id)
     if "organization_id" in updates:
@@ -155,8 +170,7 @@ def patch_contact(
         raise HTTPException(status_code=400, detail="Choose a contact status.")
     if not updates:
         return contact_payload(fetch_contact(connection, contact_id))
-    values = dict(updates)
-    values["updated_at"] = now.isoformat(timespec="seconds")
+    values = {**updates, **changed_stamp(connection, person, now)}
     connection.execute(update(contacts).where(contacts.c.id == contact_id).values(**values))
     return contact_payload(fetch_contact(connection, contact_id))
 
@@ -169,7 +183,7 @@ def contact_deletion_preview(connection: Connection, contact_id: int) -> dict[st
     unlinked = connection.execute(
         select(deals.c.id, deals.c.name)
         .where(deals.c.main_contact_id == contact_id)
-        .order_by(deals.c.name.asc())
+        .order_by(sorted_by(deals.c.name, "asc", is_text=True), deals.c.id.asc())
     ).all()
     return {
         "contact": {"id": contact["id"], "name": contact["name"]},

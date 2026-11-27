@@ -45,6 +45,31 @@ describe("OrganizationDetailPage", () => {
     expect(screen.getAllByRole("link", { name: "Organizations" }).length).toBeGreaterThan(0);
   });
 
+  it("ends the details with who added the organization", async () => {
+    mockApi(
+      routes({
+        "GET /organizations/1": () =>
+          jsonResponse(organizationDetail({ added_by: { id: "ana", name: "Ana Rivers" } })),
+      }),
+    );
+    renderAt("/organizations/1");
+
+    const term = await screen.findByText("Added by");
+    expect(term.nextElementSibling).toHaveTextContent("Ana Rivers");
+  });
+
+  it("says Before sign-in for an organization with no person", async () => {
+    mockApi(
+      routes({
+        "GET /organizations/1": () => jsonResponse(organizationDetail({ added_by: null })),
+      }),
+    );
+    renderAt("/organizations/1");
+
+    const term = await screen.findByText("Added by");
+    expect(term.nextElementSibling).toHaveTextContent("Before sign-in");
+  });
+
   it("shows empty contact and deal lists", async () => {
     mockApi(
       routes({

@@ -1,10 +1,14 @@
-"""Pydantic request models and validation for the Accountable API."""
+"""Pydantic request models and validation for the Accountable API.
+
+Who added or changed a record comes from the token, never the request, so
+``added_by`` and ``changed_by`` are accepted and thrown away (SI3).
+"""
 
 from __future__ import annotations
 
 import re
-from datetime import date, datetime
-from typing import Literal
+from datetime import UTC, date, datetime
+from typing import Any, Literal
 from urllib.parse import urlparse
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
@@ -64,7 +68,23 @@ class _Model(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=False)
 
 
-class OrganizationCreate(_Model):
+class _RecordModel(_Model):
+    """A record the person saves. The server decides who added and changed it."""
+
+    added_by: Any = Field(default=None, exclude=True)
+    changed_by: Any = Field(default=None, exclude=True)
+
+
+def utc_moment(value: datetime | None) -> datetime | None:
+    """A time must say its offset; any offset is converted to UTC (BR18)."""
+    if value is None:
+        return None
+    if value.tzinfo is None or value.utcoffset() is None:
+        raise ValueError("Include the timezone offset, such as Z or +05:30.")
+    return value.astimezone(UTC)
+
+
+class OrganizationCreate(_RecordModel):
     name: str
     website: str | None = None
     industry: str | None = None
@@ -91,7 +111,7 @@ class OrganizationCreate(_Model):
         return _clean_optional(value, 2000)
 
 
-class OrganizationPatch(_Model):
+class OrganizationPatch(_RecordModel):
     name: str | None = None
     website: str | None = None
     industry: str | None = None
@@ -120,7 +140,7 @@ class OrganizationPatch(_Model):
         return _clean_optional(value, 2000)
 
 
-class ContactCreate(_Model):
+class ContactCreate(_RecordModel):
     name: str
     email: str | None = None
     phone: str | None = None
@@ -149,7 +169,7 @@ class ContactCreate(_Model):
         return _clean_optional(value, 120)
 
 
-class ContactPatch(_Model):
+class ContactPatch(_RecordModel):
     name: str | None = None
     email: str | None = None
     phone: str | None = None
@@ -180,7 +200,7 @@ class ContactPatch(_Model):
         return _clean_optional(value, 120)
 
 
-class DealCreate(_Model):
+class DealCreate(_RecordModel):
     name: str
     organization_id: int
     main_contact_id: int | None = None
@@ -195,7 +215,7 @@ class DealCreate(_Model):
         return _clean_name(value)
 
 
-class DealPatch(_Model):
+class DealPatch(_RecordModel):
     name: str | None = None
     organization_id: int | None = None
     main_contact_id: int | None = None
@@ -217,12 +237,17 @@ class DealMove(_Model):
     position: int = Field(ge=0)
 
 
-class ActivityCreate(_Model):
+class ActivityCreate(_RecordModel):
     type: ActivityType = "note"
     description: str
     occurred_at: datetime
     follow_up_date: date | None = None
     follow_up_done: bool = False
+
+    @field_validator("occurred_at")
+    @classmethod
+    def _occurred_at(cls, value: datetime) -> datetime | None:
+        return utc_moment(value)
 
     @field_validator("description")
     @classmethod
@@ -235,12 +260,17 @@ class ActivityCreate(_Model):
         return cleaned
 
 
-class ActivityPatch(_Model):
+class ActivityPatch(_RecordModel):
     type: ActivityType | None = None
     description: str | None = None
     occurred_at: datetime | None = None
     follow_up_date: date | None = None
     follow_up_done: bool | None = None
+
+    @field_validator("occurred_at")
+    @classmethod
+    def _occurred_at(cls, value: datetime | None) -> datetime | None:
+        return utc_moment(value)
 
     @field_validator("description")
     @classmethod

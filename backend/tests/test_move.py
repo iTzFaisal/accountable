@@ -215,3 +215,37 @@ def test_keyboard_style_moves_work_without_a_pointer(client, factory):
     assert move(client, second, "qualified", 0).status_code == 200
     assert names(client, "qualified") == ["Second"]
     assert names(client, "new") == ["First"]
+
+
+class RecordingPostgresConnection:
+    """Enough of a connection to see what ``board_lock`` would run on Postgres."""
+
+    class dialect:  # noqa: N801 - mirrors Connection.dialect
+        name = "postgresql"
+
+    def __init__(self) -> None:
+        self.statements: list[str] = []
+
+    def execute(self, statement) -> None:
+        from sqlalchemy.dialects import postgresql
+
+        self.statements.append(str(statement.compile(dialect=postgresql.dialect())))
+
+
+def test_board_changes_take_the_postgres_advisory_lock():
+    from typing import cast
+
+    from app.sql import board_lock
+    from sqlalchemy.engine import Connection
+
+    connection = RecordingPostgresConnection()
+    board_lock(cast(Connection, connection))
+    assert len(connection.statements) == 1
+    assert "pg_advisory_xact_lock" in connection.statements[0]
+
+
+def test_sqlite_needs_no_board_lock(engine):
+    from app.sql import board_lock
+
+    with engine.connect() as connection:
+        board_lock(connection)  # SQLite serialises writers already; nothing to run

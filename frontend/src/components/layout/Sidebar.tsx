@@ -1,14 +1,6 @@
 import { NavLink } from "react-router-dom";
-import { Briefcase, Building2, KanbanSquare, LayoutDashboard, Users } from "lucide-react";
 import { cn } from "../../lib/cn";
-
-const NAV = [
-  { to: "/", label: "Dashboard", icon: LayoutDashboard, end: true },
-  { to: "/organizations", label: "Organizations", icon: Building2 },
-  { to: "/contacts", label: "Contacts", icon: Users },
-  { to: "/deals", label: "Deals", icon: Briefcase },
-  { to: "/pipeline", label: "Pipeline", icon: KanbanSquare },
-];
+import { NAV_ITEMS } from "./navItems";
 
 export function Sidebar() {
   return (
@@ -19,7 +11,7 @@ export function Sidebar() {
         </NavLink>
       </div>
       <nav aria-label="Main" className="flex flex-col gap-1">
-        {NAV.map((item) => {
+        {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
           return (
             <NavLink

@@ -38,6 +38,20 @@ describe("DealDetailPage", () => {
     expect(screen.getByText("Moved from Qualified to Proposal")).toBeInTheDocument();
   });
 
+  it("ends the details with who added the deal", async () => {
+    mockApi(
+      routes({
+        "GET /deals/1": () =>
+          jsonResponse(dealDetail({ added_by: { id: "sample-data", name: "Sample data" } })),
+      }),
+    );
+    renderAt("/deals/1");
+
+    const term = await screen.findByText("Added by");
+    expect(term.nextElementSibling).toHaveTextContent("Sample data");
+    expect(screen.getByText("Added by Priya Shah")).toBeInTheDocument();
+  });
+
   it("marks a late deal and handles missing links", async () => {
     mockApi(
       routes({

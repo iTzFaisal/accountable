@@ -1,12 +1,18 @@
-"""Shared search, sort and paging for every section table (BR15, BR16)."""
+"""Shared search, sort and paging for every section table (BR15, BR16).
+
+Matching lower-cases through ``sql.unicode_lower`` and sorting goes through
+``sql.binary_order``, so both give the same answer on SQLite and Postgres.
+"""
 
 from __future__ import annotations
 
 import math
 from typing import Any
 
-from sqlalchemy import Select, func, or_
+from sqlalchemy import Select, or_
 from sqlalchemy.engine import Connection
+
+from ..sql import binary_order, unicode_lower
 
 PAGE_SIZE = 20
 
@@ -15,15 +21,32 @@ def escape_like(value: str) -> str:
     return value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 
 
+def cleaned_query(query: str | None) -> str | None:
+    """The search text, trimmed; None when there is nothing to search for."""
+    cleaned = (query or "").strip()
+    return cleaned or None
+
+
+def text_match(column, query: str, prefix_only: bool = False):
+    """``column`` contains ``query`` (or starts with it), literally and ignoring case."""
+    escaped = escape_like(query.lower())
+    pattern = f"{escaped}%" if prefix_only else f"%{escaped}%"
+    return unicode_lower(column).like(pattern, escape="\\")
+
+
 def search_clause(columns, query: str | None):
     """Case-insensitive literal substring across the given columns."""
-    if query is None:
+    cleaned = cleaned_query(query)
+    if cleaned is None:
         return None
-    cleaned = query.strip()
-    if not cleaned:
-        return None
-    pattern = f"%{escape_like(cleaned).lower()}%"
-    return or_(*[func.lower(column).like(pattern, escape="\\") for column in columns])
+    return or_(*[text_match(column, cleaned) for column in columns])
+
+
+def sorted_by(column, direction: str, is_text: bool = False, nulls_last: bool = False):
+    """One ORDER BY term; text in binary order so both databases agree."""
+    expression = binary_order(column) if is_text else column
+    ordering = expression.desc() if direction == "desc" else expression.asc()
+    return ordering.nulls_last() if nulls_last else ordering
 
 
 def normalize_sort(sort: str | None, direction: str | None, allowed: dict[str, Any]):

@@ -1,8 +1,5 @@
 import { defineConfig } from "@playwright/test";
-import { testDbPath } from "./e2e/testDb";
-
-const API_PORT = 8001;
-const WEB_PORT = 5174;
+import { API_PORT, STUB_PORT, STUB_URL, WEB_PORT, backendEnv, signedInStatePath } from "./e2e/testDb";
 
 export default defineConfig({
   testDir: "./e2e",
@@ -17,16 +14,25 @@ export default defineConfig({
     baseURL: `http://localhost:${WEB_PORT}`,
     channel: "chrome",
     viewport: { width: 1280, height: 900 },
+    storageState: signedInStatePath,
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
   },
   webServer: [
     {
-      command: `uv run --directory backend uvicorn app.main:app --host 127.0.0.1 --port ${API_PORT}`,
-      url: `http://127.0.0.1:${API_PORT}/api/meta`,
+      // The stand-in for Supabase Auth: the app signs in against it, never Supabase.
+      command: `node e2e/stub/server.mjs --port ${STUB_PORT}`,
+      url: `${STUB_URL}/auth/v1/.well-known/jwks.json`,
+      timeout: 30_000,
+      reuseExistingServer: false,
+    },
+    {
+      command: `uv run --directory backend uvicorn app.main:local_app --factory --host 127.0.0.1 --port ${API_PORT}`,
+      // /healthz answers without sign-in; every /api route now refuses without it.
+      url: `http://127.0.0.1:${API_PORT}/healthz`,
       timeout: 120_000,
       reuseExistingServer: false,
-      env: { ...process.env, ACCOUNTABLE_DB_PATH: testDbPath } as Record<string, string>,
+      env: backendEnv(),
     },
     {
       command: `npm run dev --workspace frontend -- --port ${WEB_PORT} --strictPort`,

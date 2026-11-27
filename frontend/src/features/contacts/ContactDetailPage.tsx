@@ -8,6 +8,7 @@ import { apiRequest, errorMessage, isNotFound, invalidateEverything } from "../.
 import { queryKeys } from "../../api/queryKeys";
 import { useToday } from "../../api/hooks";
 import { formatDetailStamp, formatTableDate } from "../../lib/dates";
+import { addedByLabel } from "../../lib/people";
 import { formatMoney } from "../../lib/money";
 import { statusBadgeClass, statusLabel, stageInfo } from "../../lib/stages";
 import { activityDeleteMessage, contactDeleteMessage } from "../../lib/deleteMessages";
@@ -260,6 +261,12 @@ export function ContactDetailPage() {
                   Added
                 </dt>
                 <dd className="mono mt-0.5 text-[13px]">{formatDetailStamp(data.created_at)}</dd>
+              </div>
+              <div>
+                <dt className="text-[12px] font-semibold uppercase tracking-[0.04em] text-ink-muted">
+                  Added by
+                </dt>
+                <dd className="mt-0.5">{addedByLabel(data.added_by)}</dd>
               </div>
             </dl>
           </Panel>

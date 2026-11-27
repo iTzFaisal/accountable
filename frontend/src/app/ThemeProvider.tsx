@@ -1,30 +1,58 @@
-import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from "react";
-import { applyTheme, readTheme, saveTheme, type Theme } from "../lib/theme";
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import {
+  DARK_QUERY,
+  applyTheme,
+  readThemeChoice,
+  resolveTheme,
+  saveThemeChoice,
+  type Theme,
+  type ThemeChoice,
+} from "../lib/theme";
 
 interface ThemeContextValue {
+  /** What the person chose. */
+  choice: ThemeChoice;
+  /** The mode on screen, with System resolved. */
   theme: Theme;
-  toggleTheme: () => void;
+  setChoice: (choice: ThemeChoice) => void;
 }
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
-export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setTheme] = useState<Theme>(() => {
-    const initial = readTheme();
-    applyTheme(initial);
-    return initial;
-  });
-  const current = useRef(theme);
+function initialState() {
+  const choice = readThemeChoice();
+  const theme = resolveTheme(choice);
+  applyTheme(theme);
+  return { choice, theme };
+}
 
-  const toggleTheme = useCallback(() => {
-    const next = current.current === "dark" ? "light" : "dark";
-    current.current = next;
-    saveTheme(next);
-    applyTheme(next);
-    setTheme(next);
+export function ThemeProvider({ children }: { children: ReactNode }) {
+  const [state, setState] = useState(initialState);
+
+  const setChoice = useCallback((choice: ThemeChoice) => {
+    const theme = resolveTheme(choice);
+    saveThemeChoice(choice);
+    applyTheme(theme);
+    setState({ choice, theme });
   }, []);
 
-  return <ThemeContext.Provider value={{ theme, toggleTheme }}>{children}</ThemeContext.Provider>;
+  useEffect(() => {
+    if (state.choice !== "system") return;
+    const media = window.matchMedia(DARK_QUERY);
+    const follow = () => {
+      const theme = resolveTheme("system");
+      applyTheme(theme);
+      setState({ choice: "system", theme });
+    };
+    media.addEventListener("change", follow);
+    return () => media.removeEventListener("change", follow);
+  }, [state.choice]);
+
+  return (
+    <ThemeContext.Provider value={{ choice: state.choice, theme: state.theme, setChoice }}>
+      {children}
+    </ThemeContext.Provider>
+  );
 }
 
 export function useTheme(): ThemeContextValue {

@@ -118,6 +118,7 @@ test.describe("pipeline", () => {
 
   test("restores the board when a move fails", async ({ page }) => {
     await page.goto("/pipeline");
+    await expect(card(page, "Website redesign")).toBeVisible();
     const before = await column(page, "Proposal").locator("h3").allTextContents();
 
     await page.route("**/api/deals/*/move", (route) =>

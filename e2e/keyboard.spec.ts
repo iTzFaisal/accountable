@@ -10,8 +10,12 @@ async function outlineIsVisible(page: import("@playwright/test").Page) {
 }
 
 test.describe("keyboard", () => {
-  test("the skip link is first, works, and focus stays visible", async ({ page }) => {
+  test("the skip link is first, works, and focus stays visible", async ({
+    page,
+  }) => {
     await page.goto("/");
+    // The app renders once the saved session has been read.
+    await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible();
     await page.keyboard.press("Tab");
     const skip = page.getByRole("link", { name: "Skip to main content" });
     await expect(skip).toBeFocused();
@@ -23,26 +27,31 @@ test.describe("keyboard", () => {
     await expect(page.locator("#main-content")).toBeFocused();
 
     await page.goto("/");
+    await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible();
     await page.keyboard.press("Tab");
     await page.keyboard.press("Tab");
     const wordmark = page.getByRole("link", { name: "Accountable." });
     await expect(wordmark).toBeFocused();
     expect(await outlineIsVisible(page)).toBe(true);
     await page.keyboard.press("Tab");
-    const dashboard = page.getByRole("link", { name: "Dashboard", exact: true });
+    const dashboard = page.getByRole("link", {
+      name: "Dashboard",
+      exact: true,
+    });
     await expect(dashboard).toBeFocused();
     expect(await outlineIsVisible(page)).toBe(true);
   });
 
-  test("sortable headings and row actions have accessible names", async ({ page }) => {
+  test("sortable headings and row actions have accessible names", async ({
+    page,
+  }) => {
     await page.goto("/organizations");
     const nameHeading = page.getByRole("button", { name: /^Name/ });
     await nameHeading.focus();
     await page.keyboard.press("Enter");
-    await expect(page.getByRole("columnheader", { name: /Name/ })).toHaveAttribute(
-      "aria-sort",
-      "descending",
-    );
+    await expect(
+      page.getByRole("columnheader", { name: /Name/ }),
+    ).toHaveAttribute("aria-sort", "descending");
 
     const editButtons = page.getByRole("button", { name: /^Edit / });
     const deleteButtons = page.getByRole("button", { name: /^Delete / });
@@ -55,7 +64,9 @@ test.describe("keyboard", () => {
     page,
   }) => {
     await page.goto("/organizations");
-    const trigger = page.getByRole("button", { name: "New organization" }).first();
+    const trigger = page
+      .getByRole("button", { name: "New organization" })
+      .first();
     await trigger.focus();
     await page.keyboard.press("Enter");
 
@@ -77,7 +88,9 @@ test.describe("keyboard", () => {
     await expect(dialog).toHaveCount(0);
 
     // Clean up the record created by the keyboard test.
-    await page.getByPlaceholder("Search organizations").fill("Keyboard Created Company");
+    await page
+      .getByPlaceholder("Search organizations")
+      .fill("Keyboard Created Company");
     await page.waitForTimeout(400);
     await page
       .getByRole("row", { name: /Keyboard Created Company/ })
@@ -87,31 +100,82 @@ test.describe("keyboard", () => {
     await expect(page.getByText("Organization deleted.")).toBeVisible();
   });
 
-  test("tabs to the theme toggle, sees focus, and switches with the keyboard", async ({
+  test("tabs through the nav, the search box and the user menu, and chooses a theme", async ({
     page,
   }) => {
-    await page.goto("/organizations");
-    await page.getByRole("button", { name: "New organization" }).first().focus();
+    await page.goto("/");
+    await expect(
+      page.getByRole("heading", { name: "Dashboard" }),
+    ).toBeVisible();
+    const userMenu = page.getByRole("button", {
+      name: "User menu, Ana Rivers",
+    });
+    await expect(userMenu).toBeVisible();
+
+    // Skip link and wordmark, then the five sections in order.
     await page.keyboard.press("Tab");
-    const toggle = page.getByRole("button", { name: "Switch to dark mode" });
-    await expect(toggle).toBeFocused();
+    await page.keyboard.press("Tab");
+    for (const section of [
+      "Dashboard",
+      "Organizations",
+      "Contacts",
+      "Deals",
+      "Pipeline",
+    ]) {
+      await page.keyboard.press("Tab");
+      await expect(
+        page
+          .getByRole("navigation", { name: "Main" })
+          .getByRole("link", { name: section }),
+      ).toBeFocused();
+      expect(await outlineIsVisible(page)).toBe(true);
+    }
+
+    await page.keyboard.press("Tab");
+    await expect(
+      page.getByRole("combobox", { name: "Search all records" }),
+    ).toBeFocused();
+    expect(await outlineIsVisible(page)).toBe(true);
+
+    await page.keyboard.press("Tab");
+    await expect(userMenu).toBeFocused();
     expect(await outlineIsVisible(page)).toBe(true);
 
     await page.keyboard.press("Enter");
+    await expect(page.getByRole("menu")).toBeVisible();
+    await expect(
+      page.getByRole("menuitemradio", { name: "Light" }),
+    ).toBeFocused();
+    await page.keyboard.press("ArrowDown");
+    const dark = page.getByRole("menuitemradio", { name: "Dark" });
+    await expect(dark).toBeFocused();
+    await page.keyboard.press("Enter");
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-    await expect(page.getByRole("button", { name: "Switch to light mode" })).toBeFocused();
+    await expect(dark).toHaveAttribute("aria-checked", "true");
+    await expect(page.getByRole("menu")).toBeVisible();
 
+    await page.keyboard.press("ArrowUp");
+    await expect(page.getByRole("menuitemradio", { name: "Light" })).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-    await expect(page.getByRole("button", { name: "Switch to dark mode" })).toBeFocused();
+
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("menu")).toHaveCount(0);
+    await expect(userMenu).toBeFocused();
+    expect(await outlineIsVisible(page)).toBe(true);
   });
 
   test("moves a pipeline card from the keyboard menu and announces it", async ({
     page,
   }) => {
     await page.goto("/pipeline");
-    const card = page.locator("article").filter({ hasText: "Route planning" }).first();
-    await card.getByRole("button", { name: "Actions for Route planning" }).focus();
+    const card = page
+      .locator("article")
+      .filter({ hasText: "Route planning" })
+      .first();
+    await card
+      .getByRole("button", { name: "Actions for Route planning" })
+      .focus();
     await page.keyboard.press("Enter");
     await page.getByRole("menuitem", { name: "Move down" }).focus();
     await page.keyboard.press("Enter");

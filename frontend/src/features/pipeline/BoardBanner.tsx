@@ -3,7 +3,6 @@ import type { PipelineData } from "../../api/types";
 import { formatDetailDate } from "../../lib/dates";
 import { formatMoney } from "../../lib/money";
 import { Button } from "../../components/ui/Button";
-import { ThemeToggle } from "../../components/layout/ThemeToggle";
 
 export function BoardBanner({ data, onNew }: { data: PipelineData; onNew: () => void }) {
   const won = data.columns.find((column) => column.stage === "won");
@@ -30,7 +29,6 @@ export function BoardBanner({ data, onNew }: { data: PipelineData; onNew: () => 
             <Plus aria-hidden="true" className="h-4 w-4" />
             New deal
           </Button>
-          <ThemeToggle tone="banner" />
         </div>
       </div>
       <div className="mt-6 flex flex-wrap items-end gap-x-11 gap-y-4">

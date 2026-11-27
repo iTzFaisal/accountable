@@ -5,6 +5,11 @@ import { activity, contact, contactDetail, list, meta } from "../../test/fixture
 import { jsonResponse, mockApi } from "../../test/api";
 import { renderAt } from "../../test/render";
 
+function sentBody(fetchMock: ReturnType<typeof mockApi>, method: string): Record<string, unknown> {
+  const call = fetchMock.mock.calls.find(([, init]) => init?.method === method);
+  return JSON.parse(String(call?.[1]?.body)) as Record<string, unknown>;
+}
+
 afterEach(() => {
   vi.unstubAllGlobals();
 });
@@ -45,6 +50,21 @@ describe("ContactDetailPage", () => {
     expect(screen.getByText("Called about the proposal.")).toBeInTheDocument();
     expect(screen.getByText("Moved from Qualified to Proposal")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Website redesign" })).toBeInTheDocument();
+  });
+
+  it("ends the details with who added the contact", async () => {
+    mockApi(
+      routes({
+        "GET /contacts/1": () =>
+          jsonResponse(
+            contactDetail({ added_by: { id: "ana", name: "Ana Rivers" }, timeline: [] }),
+          ),
+      }),
+    );
+    renderAt("/contacts/1");
+
+    const term = await screen.findByText("Added by");
+    expect(term.nextElementSibling).toHaveTextContent("Ana Rivers");
   });
 
   it("shows empty timeline and deals, and an unlinked organization", async () => {
@@ -96,6 +116,8 @@ describe("ContactDetailPage", () => {
         body: expect.stringContaining('"type":"call"'),
       }),
     );
+    // The form's local time goes out as UTC with an offset (BR18).
+    expect(sentBody(fetchMock, "POST").occurred_at).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:00Z$/);
   });
 
   it("edits and deletes an activity", async () => {
@@ -113,6 +135,12 @@ describe("ContactDetailPage", () => {
     await user.click(screen.getByRole("menuitem", { name: /Edit/ }));
     const dialog = await screen.findByRole("dialog", { name: "Edit activity" });
     expect(within(dialog).getByLabelText(/^Description/)).toHaveValue("Called about the proposal.");
+    // The stored UTC time shows in the browser's own timezone.
+    const local = new Date("2026-11-17T10:00:00Z");
+    const pad = (value: number) => String(value).padStart(2, "0");
+    expect(within(dialog).getByLabelText(/^When/)).toHaveValue(
+      `${local.getFullYear()}-${pad(local.getMonth() + 1)}-${pad(local.getDate())}T${pad(local.getHours())}:${pad(local.getMinutes())}`,
+    );
     await user.clear(within(dialog).getByLabelText(/^Description/));
     await user.type(within(dialog).getByLabelText(/^Description/), "Edited call");
     await user.click(within(dialog).getByRole("button", { name: "Save changes" }));
@@ -121,6 +149,7 @@ describe("ContactDetailPage", () => {
       "/api/activities/1",
       expect.objectContaining({ method: "PATCH" }),
     );
+    expect(sentBody(fetchMock, "PATCH").occurred_at).toBe("2026-11-17T10:00:00Z");
 
     await user.click(screen.getByRole("button", { name: "Activity actions" }));
     await user.click(screen.getByRole("menuitem", { name: /Delete/ }));

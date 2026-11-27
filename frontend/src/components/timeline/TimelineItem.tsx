@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { FileText, Mail, MoveRight, Phone } from "lucide-react";
 import type { TimelineItem } from "../../api/types";
 import { formatRelative } from "../../lib/dates";
+import { addedByLabel } from "../../lib/people";
 import { cn } from "../../lib/cn";
 
 const TYPE_STYLE = {
@@ -87,6 +88,12 @@ export function TimelineItemRow({
                 <>
                   <span aria-hidden="true">·</span>
                   <span>Follow-up {item.follow_up_done ? "done" : item.follow_up_date}</span>
+                </>
+              ) : null}
+              {item.kind === "activity" ? (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span className="text-ink-muted">Added by {addedByLabel(item.added_by)}</span>
                 </>
               ) : null}
             </p>

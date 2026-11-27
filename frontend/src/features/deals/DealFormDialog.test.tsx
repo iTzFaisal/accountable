@@ -85,8 +85,10 @@ const wonDeal: Deal = {
   close_date: "2026-12-15",
   position: 1,
   is_late: false,
-  created_at: "2026-10-01T10:00:00",
-  updated_at: "2026-11-01T10:00:00",
+  created_at: "2026-10-01T10:00:00Z",
+  updated_at: "2026-11-01T10:00:00Z",
+  added_by: null,
+  changed_by: null,
 };
 
 describe("DealFormDialog", () => {
@@ -107,6 +109,7 @@ describe("DealFormDialog", () => {
   it("drives probability on stage change and keeps a manual value", async () => {
     const user = userEvent.setup();
     renderDialog();
+    await waitFor(() => expect(screen.getByLabelText(/^Close date/)).toHaveValue("2026-11-18"));
     const stage = screen.getByLabelText(/^Stage/);
     const probability = screen.getByLabelText(/^Probability/);
 
@@ -127,6 +130,8 @@ describe("DealFormDialog", () => {
   it("disables the close date in a closed stage with its helper", async () => {
     const user = userEvent.setup();
     renderDialog();
+    // The form takes today from /api/meta once it loads; choose a stage after that.
+    await waitFor(() => expect(screen.getByLabelText(/^Close date/)).toHaveValue("2026-11-18"));
     await user.selectOptions(screen.getByLabelText(/^Stage/), "won");
     expect(screen.getByLabelText(/^Close date/)).toBeDisabled();
     expect(screen.getByText("The close date will be set to today.")).toBeInTheDocument();

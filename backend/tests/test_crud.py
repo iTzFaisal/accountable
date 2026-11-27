@@ -151,7 +151,7 @@ def test_activities_create_edit_delete_and_parent_is_fixed(client):
         json={
             "type": "call",
             "description": "Discussed the pilot",
-            "occurred_at": "2026-11-18T09:30:00",
+            "occurred_at": "2026-11-18T09:30:00Z",
             "follow_up_date": "2026-11-21",
         },
     )
@@ -169,7 +169,7 @@ def test_activities_create_edit_delete_and_parent_is_fixed(client):
         json={
             "type": "email",
             "description": "Sent the pilot summary",
-            "occurred_at": "2026-11-18T10:00:00",
+            "occurred_at": "2026-11-18T10:00:00Z",
         },
     )
     assert edited.status_code == 200
@@ -187,7 +187,7 @@ def test_activities_create_edit_delete_and_parent_is_fixed(client):
         json={
             "type": "note",
             "description": "Stage note",
-            "occurred_at": "2026-11-17T10:00:00",
+            "occurred_at": "2026-11-17T10:00:00Z",
         },
     )
     assert deal_activity.status_code == 201

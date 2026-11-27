@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { FileText, Mail, MoveRight, Phone } from "lucide-react";
 import type { DashboardRecent } from "../../api/types";
 import { formatRelative } from "../../lib/dates";
+import { addedByLabel } from "../../lib/people";
 import { Panel } from "../../components/ui/Panel";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { cn } from "../../lib/cn";
@@ -32,7 +33,7 @@ export function RecentActivity({ items, now }: { items: DashboardRecent[]; now: 
           description="Log an activity or move a deal to start the history."
         />
       ) : (
-        <ul>
+        <ul aria-label="Recent activity">
           {items.map((item) => {
             const style =
               item.kind === "stage_change" ? ACTIVITY_ICON.stage_change : ACTIVITY_ICON[item.type];
@@ -79,9 +80,15 @@ export function RecentActivity({ items, now }: { items: DashboardRecent[]; now: 
                     </p>
                   ) : null}
                 </div>
-                <span className="mono shrink-0 text-[11px] text-ink-muted">
-                  {formatRelative(timestamp, now)}
-                </span>
+                <p className="flex shrink-0 items-center gap-1.5 text-[11px] text-ink-muted">
+                  {item.kind === "activity" ? (
+                    <>
+                      <span className="text-ink-muted">Added by {addedByLabel(item.added_by)}</span>
+                      <span aria-hidden="true">·</span>
+                    </>
+                  ) : null}
+                  <span className="mono">{formatRelative(timestamp, now)}</span>
+                </p>
               </li>
             );
           })}

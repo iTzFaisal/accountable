@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { dashboard } from "../../test/fixtures";
@@ -26,6 +26,18 @@ describe("DashboardPage", () => {
     expect(screen.getByText("Send the revised quote.")).toBeInTheDocument();
     expect(screen.getByText("Note added to")).toBeInTheDocument();
     expect(screen.getByText("moved from Qualified to Proposal")).toBeInTheDocument();
+  });
+
+  it("shows who added each recent activity, and nothing on stage changes", async () => {
+    mockApi({
+      "GET /dashboard": () => jsonResponse(dashboard()),
+    });
+    renderAt("/");
+
+    const recent = await screen.findByRole("list", { name: "Recent activity" });
+    const [activityRow, stageRow] = within(recent).getAllByRole("listitem");
+    expect(within(activityRow).getByText("Added by Priya Shah")).toBeInTheDocument();
+    expect(within(stageRow).queryByText(/Added by/)).not.toBeInTheDocument();
   });
 
   it("marks a follow-up done without a reload", async () => {

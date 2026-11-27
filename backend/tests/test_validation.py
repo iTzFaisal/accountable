@@ -126,7 +126,7 @@ def test_zero_value_and_full_probability_are_valid(client):
 
 def test_activity_validation(client):
     contact = make_contact(client)
-    base = {"type": "note", "occurred_at": "2026-11-18T10:00:00"}
+    base = {"type": "note", "occurred_at": "2026-11-18T10:00:00Z"}
     assert (
         client.post(
             f"/api/contacts/{contact['id']}/activities",
@@ -163,7 +163,7 @@ def test_follow_up_done_rules(client):
         json={
             "type": "note",
             "description": "No date",
-            "occurred_at": "2026-11-18T10:00:00",
+            "occurred_at": "2026-11-18T10:00:00Z",
             "follow_up_done": True,
         },
     )
@@ -175,7 +175,7 @@ def test_follow_up_done_rules(client):
         json={
             "type": "call",
             "description": "With date",
-            "occurred_at": "2026-11-18T10:00:00",
+            "occurred_at": "2026-11-18T10:00:00Z",
             "follow_up_date": "2026-11-20",
             "follow_up_done": True,
         },
@@ -194,7 +194,7 @@ def test_follow_up_done_rules(client):
         json={
             "type": "note",
             "description": "Nothing due",
-            "occurred_at": "2026-11-18T10:00:00",
+            "occurred_at": "2026-11-18T10:00:00Z",
         },
     ).json()
     assert (
@@ -227,7 +227,7 @@ def test_unknown_records_are_404(client):
             json={
                 "type": "note",
                 "description": "Orphan",
-                "occurred_at": "2026-11-18T10:00:00",
+                "occurred_at": "2026-11-18T10:00:00Z",
             },
         ).status_code
         == 404

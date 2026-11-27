@@ -1,11 +1,13 @@
 from __future__ import annotations
 
-from fastapi import APIRouter, Query, Request, Response
+from fastapi import APIRouter, Query, Response
 
+from ..auth import CurrentPerson
 from ..db import ConnectionDep
 from ..models import ActivityCreate, ContactCreate, ContactPatch
 from ..services import activities as activity_service
 from ..services import contacts as service
+from . import RequestTimeDep
 
 router = APIRouter(prefix="/contacts", tags=["contacts"])
 
@@ -25,37 +27,30 @@ def list_contacts(
 @router.post("", status_code=201)
 def create_contact(
     payload: ContactCreate,
-    request: Request,
+    person: CurrentPerson,
+    time: RequestTimeDep,
     connection: ConnectionDep,
 ) -> dict:
     with connection.begin():
-        return service.create_contact(
-            connection, payload.model_dump(), request.app.state.clock.now()
-        )
+        return service.create_contact(connection, payload.model_dump(), person, time.now)
 
 
 @router.get("/{contact_id}")
-def get_contact(
-    contact_id: int,
-    request: Request,
-    connection: ConnectionDep,
-) -> dict:
-    return service.contact_detail(connection, contact_id, request.app.state.clock.today())
+def get_contact(contact_id: int, time: RequestTimeDep, connection: ConnectionDep) -> dict:
+    return service.contact_detail(connection, contact_id, time.today)
 
 
 @router.patch("/{contact_id}")
 def patch_contact(
     contact_id: int,
     payload: ContactPatch,
-    request: Request,
+    person: CurrentPerson,
+    time: RequestTimeDep,
     connection: ConnectionDep,
 ) -> dict:
     with connection.begin():
         return service.patch_contact(
-            connection,
-            contact_id,
-            payload.model_dump(exclude_unset=True),
-            request.app.state.clock.now(),
+            connection, contact_id, payload.model_dump(exclude_unset=True), person, time.now
         )
 
 
@@ -75,15 +70,12 @@ def delete_contact(contact_id: int, connection: ConnectionDep) -> Response:
 def log_contact_activity(
     contact_id: int,
     payload: ActivityCreate,
-    request: Request,
+    person: CurrentPerson,
+    time: RequestTimeDep,
     connection: ConnectionDep,
 ) -> dict:
     with connection.begin():
         service.fetch_contact(connection, contact_id)
         return activity_service.create_activity(
-            connection,
-            "contact",
-            contact_id,
-            payload.model_dump(),
-            request.app.state.clock.now(),
+            connection, "contact", contact_id, payload.model_dump(), person, time.now
         )

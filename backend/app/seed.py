@@ -1,8 +1,9 @@
-"""Deterministic sample data and the reset command (spec 3.9, S1-S4).
+"""Deterministic sample data and the reset command (spec 3.9, S1-S5).
 
 Every date is derived from an injectable ``now`` so the sample always looks
-current. The random stream is fixed, so two runs with the same clock produce
-the same rows.
+current. Dates count from ``now``'s date on this computer (UTC on Render), and
+times are stored in UTC. The random stream is fixed, so two runs with the same
+clock produce the same rows. Every row is added by the Sample data person.
 """
 
 from __future__ import annotations
@@ -12,19 +13,21 @@ import sys
 from datetime import date, datetime, time, timedelta
 from typing import Any
 
-from sqlalchemy import Engine
+from sqlalchemy import Engine, select
 from sqlalchemy.engine import Connection
 
-from .clock import Clock
-from .db import create_sqlite_engine, database_path
+from .clock import Clock, local_wall_time, utc_from_local_wall_time, utc_text
+from .db import create_sqlite_engine, reset_local_database
 from .schema import (
+    SAMPLE_DATA_PERSON_ID,
     activities,
     contacts,
     deals,
-    metadata,
     organizations,
+    people,
     stage_changes,
 )
+from .settings import local_db_path
 
 SEED = 20261118
 
@@ -209,8 +212,9 @@ def _month_date(today: date, months_ago: int, day: int = 12) -> date:
     return target.replace(day=min(day, last_day))
 
 
-def _iso(moment: datetime) -> str:
-    return moment.replace(microsecond=0).isoformat(timespec="seconds")
+def _iso(wall_time: datetime) -> str:
+    """Seed times are wall-clock times on this computer, stored in UTC."""
+    return utc_text(utc_from_local_wall_time(wall_time))
 
 
 def _date_label(value: date) -> str:
@@ -262,8 +266,9 @@ def _timeline_for(stage: str) -> list[str]:
 # ---------------------------------------------------------------------------
 
 
-def build_seed(now: datetime) -> dict[str, list[dict[str, Any]]]:
-    """Build every row without touching the database. Deterministic per ``now``."""
+def build_seed(moment: datetime) -> dict[str, list[dict[str, Any]]]:
+    """Build every row without touching the database. Deterministic per ``moment``."""
+    now = local_wall_time(moment)
     today = now.date()
     deals = _deal_rows(now, today)
     return {
@@ -525,49 +530,58 @@ def _activity_rows(now: datetime, today: date) -> list[dict[str, Any]]:
     return rows
 
 
+RECORD_TABLES = {
+    "organizations": organizations,
+    "contacts": contacts,
+    "deals": deals,
+    "activities": activities,
+}
+
+
+def _ensure_sample_person(connection: Connection) -> None:
+    exists = connection.execute(
+        select(people.c.id).where(people.c.id == SAMPLE_DATA_PERSON_ID)
+    ).first()
+    if exists is None:
+        connection.execute(people.insert().values(id=SAMPLE_DATA_PERSON_ID, email=None))
+
+
+def _added_by_sample_data(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    who = {"added_by_id": SAMPLE_DATA_PERSON_ID, "changed_by_id": SAMPLE_DATA_PERSON_ID}
+    return [{**row, **who} for row in rows]
+
+
 def _insert(connection: Connection, rows: dict[str, list[dict[str, Any]]]) -> dict[str, int]:
-    tables = {
-        "organizations": organizations,
-        "contacts": contacts,
-        "deals": deals,
-        "activities": activities,
-        "stage_changes": stage_changes,
-    }
+    _ensure_sample_person(connection)
     counts: dict[str, int] = {}
-    for key, table in tables.items():
-        if rows[key]:
-            connection.execute(table.insert(), rows[key])
+    for key, table in RECORD_TABLES.items():
+        connection.execute(table.insert(), _added_by_sample_data(rows[key]))
         counts[key] = len(rows[key])
+    connection.execute(stage_changes.insert(), rows["stage_changes"])
+    counts["stage_changes"] = len(rows["stage_changes"])
     return counts
+
+
+def seed_connection(connection: Connection, now: datetime) -> dict[str, int]:
+    """Insert sample data inside the caller's transaction."""
+    return _insert(connection, build_seed(now.replace(microsecond=0)))
 
 
 def seed_database(engine: Engine, now: datetime | None = None) -> dict[str, int]:
     """Insert sample data into an empty, schema-ready database."""
-    if now is None:
-        now = Clock().now()
-    rows = build_seed(now.replace(microsecond=0))
     with engine.begin() as connection:
-        return _insert(connection, rows)
-
-
-def reset_database(engine: Engine, now: datetime | None = None) -> dict[str, int]:
-    """Drop the schema, recreate it and seed in one transaction."""
-    if now is None:
-        now = Clock().now()
-    rows = build_seed(now.replace(microsecond=0))
-    with engine.begin() as connection:
-        metadata.drop_all(connection)
-        metadata.create_all(connection)
-        return _insert(connection, rows)
+        return seed_connection(connection, now or Clock().now())
 
 
 def main() -> None:
-    engine = create_sqlite_engine(database_path())
-    counts = reset_database(engine)
+    path = local_db_path()
+    engine = create_sqlite_engine(path)
+    counts = reset_local_database(engine, Clock().now())
+    engine.dispose()
     print("Accountable sample data restored:")
     for table in ("organizations", "contacts", "deals", "activities", "stage_changes"):
         print(f"  {table:<14} {counts[table]}")
-    print(f"Database: {database_path()}")
+    print(f"Database: {path}")
 
 
 if __name__ == "__main__":

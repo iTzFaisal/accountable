@@ -9,10 +9,8 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: {
-      "/api": {
-        target: apiUrl,
-        changeOrigin: false,
-      },
+      "/api": { target: apiUrl, changeOrigin: false },
+      "/config.json": { target: apiUrl, changeOrigin: false },
     },
   },
   test: {
@@ -21,6 +19,9 @@ export default defineConfig({
     setupFiles: ["./src/test/setup.ts"],
     css: false,
     restoreMocks: true,
+    // Every unit test finishes in under a second here. CI machines are much
+    // slower, so there the limit is lifted (Q10).
+    testTimeout: process.env.CI ? 60_000 : 1_000,
     coverage: {
       provider: "v8",
       reporter: ["text"],

@@ -1,16 +1,28 @@
-"""Seed counts, distributions, determinism and reset (S1-S4, spec 3.9)."""
+"""Seed counts, distributions, determinism and reset (S1-S5, spec 3.9)."""
 
 from __future__ import annotations
 
 from datetime import date, timedelta
 
-from app.clock import FixedClock
-from app.db import create_schema, create_sqlite_engine
-from app.main import create_app
-from app.schema import activities, contacts, deals, organizations, stage_changes
-from app.seed import build_seed, reset_database, seed_database
+import pytest
+from app.clock import utc_text
+from app.db import NotLocalDatabase, create_sqlite_engine, reset_local_database
+from app.schema import (
+    SAMPLE_DATA_PERSON_ID,
+    activities,
+    contacts,
+    deals,
+    organizations,
+    people,
+    stage_changes,
+)
+from app.seed import build_seed, seed_database
+from conftest import headers_for, make_app
 from fastapi.testclient import TestClient
-from sqlalchemy import func, select, text
+from migration_helpers import make_pre_sign_in_database
+from sqlalchemy import create_engine, func, select, text
+
+RECORD_TABLES = (organizations, contacts, deals, activities)
 
 
 def _count(connection, table) -> int:
@@ -215,7 +227,7 @@ def test_seed_activity_and_stage_change_times(seeded, fixed_now, fixed_today):
         latest_activity = connection.execute(
             select(func.max(activities.c.occurred_at))
         ).scalar_one()
-        assert latest_activity < fixed_now.isoformat(timespec="seconds")
+        assert latest_activity < utc_text(fixed_now)
         today_activity = connection.execute(
             select(func.count()).where(activities.c.occurred_at.like(f"{fixed_today.isoformat()}%"))
         ).scalar_one()
@@ -227,7 +239,7 @@ def test_seed_activity_and_stage_change_times(seeded, fixed_now, fixed_today):
             .order_by(stage_changes.c.changed_at)
         ).all()
         assert len(changes) == 80
-        assert all(row.changed_at < fixed_now.isoformat(timespec="seconds") for row in changes)
+        assert all(row.changed_at < utc_text(fixed_now) for row in changes)
         by_deal: dict[int, list] = {}
         for row in changes:
             by_deal.setdefault(row.deal_id, []).append(row)
@@ -245,8 +257,7 @@ def test_seed_activity_and_stage_change_times(seeded, fixed_now, fixed_today):
 
         recent = connection.execute(
             select(func.count()).where(
-                stage_changes.c.changed_at
-                >= (fixed_now - timedelta(days=2)).isoformat(timespec="seconds")
+                stage_changes.c.changed_at >= utc_text(fixed_now - timedelta(days=2))
             )
         ).scalar_one()
         assert recent >= 2
@@ -265,49 +276,49 @@ def test_reset_works_from_absent_empty_partial_and_old_databases(tmp_path, fixed
     # Absent file.
     path = tmp_path / "absent.db"
     engine = create_sqlite_engine(path)
-    counts = reset_database(engine, fixed_now)
+    counts = reset_local_database(engine, fixed_now)
     assert counts["organizations"] == 20
     engine.dispose()
 
     # Empty file with no schema.
     path = tmp_path / "empty.db"
     engine = create_sqlite_engine(path)
-    assert reset_database(engine, fixed_now)["deals"] == 40
+    assert reset_local_database(engine, fixed_now)["deals"] == 40
 
     # Partial database: one table missing.
     with engine.begin() as connection:
         connection.execute(text("DROP TABLE activities"))
-    assert reset_database(engine, fixed_now)["activities"] == 70
+    assert reset_local_database(engine, fixed_now)["activities"] == 70
 
     # Old database with an extra table and an old row.
     with engine.begin() as connection:
         connection.execute(text("CREATE TABLE legacy (id INTEGER PRIMARY KEY, note TEXT)"))
         connection.execute(text("INSERT INTO legacy (note) VALUES ('old')"))
-    counts = reset_database(engine, fixed_now)
+    counts = reset_local_database(engine, fixed_now)
     assert counts["organizations"] == 20
     with engine.connect() as connection:
         assert _count(connection, organizations) == 20
     engine.dispose()
 
 
+def _organizations_after_start(path, fixed_now) -> int:
+    engine = create_sqlite_engine(path)
+    app = make_app(engine, fixed_now, initialize=True)
+    with TestClient(app, headers=headers_for()) as client:
+        total = client.get("/api/organizations").json()["total"]
+    engine.dispose()
+    return total
+
+
 def test_startup_seeds_a_new_database_and_not_an_existing_empty_one(tmp_path, fixed_now):
     fresh_path = tmp_path / "fresh.db"
-    app = create_app(db_path=fresh_path, clock=FixedClock(fixed_now), initialize=True)
-    with TestClient(app) as client:
-        assert client.get("/api/organizations").json()["total"] == 20
-
+    assert _organizations_after_start(fresh_path, fixed_now) == 20
     # The same database is left alone on the next start.
-    app = create_app(db_path=fresh_path, clock=FixedClock(fixed_now), initialize=True)
-    with TestClient(app) as client:
-        assert client.get("/api/organizations").json()["total"] == 20
+    assert _organizations_after_start(fresh_path, fixed_now) == 20
 
     existing_path = tmp_path / "existing-empty.db"
-    engine = create_sqlite_engine(existing_path)
-    create_schema(engine)
-    engine.dispose()
-    app = create_app(db_path=existing_path, clock=FixedClock(fixed_now), initialize=True)
-    with TestClient(app) as client:
-        assert client.get("/api/organizations").json()["total"] == 0
+    make_pre_sign_in_database(existing_path).dispose()
+    assert _organizations_after_start(existing_path, fixed_now) == 0
 
 
 def test_seed_can_fill_an_empty_schema_twice(seeded, fixed_now):
@@ -315,3 +326,47 @@ def test_seed_can_fill_an_empty_schema_twice(seeded, fixed_now):
     seed_database(seeded, now=fixed_now)
     with seeded.connect() as connection:
         assert _count(connection, organizations) == 40
+
+
+def test_every_sample_record_is_added_and_changed_by_sample_data(seeded):
+    with seeded.connect() as connection:
+        assert connection.execute(select(people.c.id, people.c.email)).all() == [
+            (SAMPLE_DATA_PERSON_ID, None)
+        ]
+        for table in RECORD_TABLES:
+            people_used = connection.execute(
+                select(table.c.added_by_id, table.c.changed_by_id).distinct()
+            ).all()
+            assert people_used == [(SAMPLE_DATA_PERSON_ID, SAMPLE_DATA_PERSON_ID)], table.name
+
+
+def test_sample_records_show_added_by_sample_data(seeded_client):
+    organization = seeded_client.get("/api/organizations/1").json()
+    assert organization["added_by"] == {"id": "sample-data", "name": "Sample data"}
+    timeline = seeded_client.get("/api/contacts/1").json()["timeline"]
+    assert all(item["added_by"]["name"] == "Sample data" for item in timeline)
+
+
+def test_seed_stores_utc_times(seeded):
+    with seeded.connect() as connection:
+        for table, column in (
+            (organizations, organizations.c.created_at),
+            (activities, activities.c.occurred_at),
+            (stage_changes, stage_changes.c.changed_at),
+        ):
+            stamps = connection.execute(select(column)).scalars().all()
+            assert stamps and all(stamp.endswith("Z") for stamp in stamps), table.name
+
+
+def test_sample_dates_count_from_the_computers_date(monkeypatch, fixed_now):
+    # 12:00 UTC is already the next day in Auckland.
+    monkeypatch.setenv("TZ", "Pacific/Auckland")
+    rows = build_seed(fixed_now)
+    closes_today = [row for row in rows["deals"] if row["name"] == "Loyalty programme"]
+    assert closes_today[0]["close_date"] == "2026-11-19"
+
+
+def test_seed_refuses_postgres(fixed_now):
+    engine = create_engine("postgresql+psycopg://someone@db.invalid/postgres")
+    with pytest.raises(NotLocalDatabase):
+        reset_local_database(engine, fixed_now)

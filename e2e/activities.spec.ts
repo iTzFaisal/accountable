@@ -1,10 +1,10 @@
-import { expect, test, uniqueName } from "./fixtures";
+import { apiGet, expect, test, uniqueName } from "./fixtures";
 
 test.describe("activities", () => {
   test("logs a call with a follow-up, shows it on the dashboard and marks it done", async ({
     page,
   }) => {
-    const meta = await (await page.request.get("/api/meta")).json();
+    const meta = await apiGet<{ today: string }>(page, "/meta");
     const today = meta.today as string;
     const contactName = uniqueName("E2E Activity Contact");
     const description = uniqueName("Follow up about the pilot");
@@ -40,7 +40,7 @@ test.describe("activities", () => {
   });
 
   test("edits and deletes an activity in the timeline", async ({ page }) => {
-    const meta = await (await page.request.get("/api/meta")).json();
+    const meta = await apiGet<{ today: string }>(page, "/meta");
     const today = meta.today as string;
     const contactName = uniqueName("E2E Edit Contact");
     const description = uniqueName("Original note");
@@ -82,7 +82,7 @@ test.describe("activities", () => {
   test("puts a deal's activity and stage change in its timeline by time", async ({
     page,
   }) => {
-    const meta = await (await page.request.get("/api/meta")).json();
+    const meta = await apiGet<{ today: string }>(page, "/meta");
     const today = meta.today as string;
     const dealName = uniqueName("E2E Timeline Deal");
 

@@ -65,17 +65,59 @@ export function isNotFound(error: unknown): boolean {
   return error instanceof ApiError && error.status === 404;
 }
 
-export async function apiRequest<T>(
-  path: string,
-  options: { method?: string; body?: unknown; signal?: AbortSignal } = {},
-): Promise<T> {
+/**
+ * How the client reaches the session, which the session provider registers.
+ * Kept here so every caller of `apiRequest` sends the token without knowing about it.
+ */
+export interface SessionHooks {
+  accessToken: () => Promise<string | null>;
+  /** Renews the session; the new access token, or null when it can't be renewed. */
+  renew: () => Promise<string | null>;
+  /** The session can't be renewed: show the sign-in screen and say so (SI7). */
+  end: () => void;
+}
+
+let sessionHooks: SessionHooks | null = null;
+
+export function connectSession(hooks: SessionHooks | null): void {
+  sessionHooks = hooks;
+}
+
+export function browserTimezone(): string {
+  return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+}
+
+interface RequestOptions {
+  method?: string;
+  body?: unknown;
+  signal?: AbortSignal;
+}
+
+function send(path: string, options: RequestOptions, token: string | null): Promise<Response> {
   const { method = "GET", body, signal } = options;
-  const response = await fetch(`/api${path}`, {
+  const headers: Record<string, string> = { "X-Timezone": browserTimezone() };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  if (body !== undefined) headers["Content-Type"] = "application/json";
+  return fetch(`/api${path}`, {
     method,
     signal,
-    headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+    headers,
     body: body === undefined ? undefined : JSON.stringify(body),
   });
+}
+
+/** Sends a request; on a 401 renews the session once and repeats it, then ends the session. */
+async function sendSignedIn(path: string, options: RequestOptions): Promise<Response> {
+  const response = await send(path, options, (await sessionHooks?.accessToken()) ?? null);
+  if (response.status !== 401 || !sessionHooks) return response;
+  const renewed = await sessionHooks.renew();
+  const retried = renewed ? await send(path, options, renewed) : response;
+  if (retried.status === 401) sessionHooks.end();
+  return retried;
+}
+
+export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  const response = await sendSignedIn(path, options);
 
   if (response.status === 204) {
     return undefined as T;

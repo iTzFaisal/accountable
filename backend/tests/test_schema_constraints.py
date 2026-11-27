@@ -24,11 +24,11 @@ def test_activity_needs_exactly_one_parent(engine, factory):
             activities.insert().values(
                 type="note",
                 description="Two parents",
-                occurred_at="2026-11-18T10:00:00",
+                occurred_at="2026-11-18T10:00:00Z",
                 contact_id=contact,
                 deal_id=deal,
-                created_at="2026-11-18T10:00:00",
-                updated_at="2026-11-18T10:00:00",
+                created_at="2026-11-18T10:00:00Z",
+                updated_at="2026-11-18T10:00:00Z",
             )
         )
 
@@ -37,9 +37,9 @@ def test_activity_needs_exactly_one_parent(engine, factory):
             activities.insert().values(
                 type="note",
                 description="Nowhere",
-                occurred_at="2026-11-18T10:00:00",
-                created_at="2026-11-18T10:00:00",
-                updated_at="2026-11-18T10:00:00",
+                occurred_at="2026-11-18T10:00:00Z",
+                created_at="2026-11-18T10:00:00Z",
+                updated_at="2026-11-18T10:00:00Z",
             )
         )
 
@@ -141,3 +141,27 @@ def test_organization_delete_cascades_and_unlinks_external_deals(engine, factory
         assert connection.execute(select(func.count()).select_from(contacts)).scalar_one() == 0
         assert connection.execute(select(func.count()).select_from(activities)).scalar_one() == 1
         assert connection.execute(select(func.count()).select_from(stage_changes)).scalar_one() == 1
+
+
+def test_who_added_and_changed_must_be_known_people(engine, factory):
+    from app.auth import Person
+
+    with pytest.raises(IntegrityError), engine.begin() as connection:
+        connection.execute(
+            organizations.insert().values(
+                name="Ghost",
+                created_at="2026-11-18T10:00:00Z",
+                updated_at="2026-11-18T10:00:00Z",
+                added_by_id="nobody",
+                changed_by_id="nobody",
+            )
+        )
+    priya = Person(id="p-1", email="priya.shah@acme.test")
+    organization = factory.org("Real", added_by=priya)
+    with engine.connect() as connection:
+        row = connection.execute(
+            select(organizations.c.added_by_id, organizations.c.changed_by_id).where(
+                organizations.c.id == organization
+            )
+        ).one()
+    assert tuple(row) == ("p-1", "p-1")

@@ -63,24 +63,24 @@ def test_organization_sort_fields_and_nulls_last(client, engine):
                     "industry": None,
                     "website": None,
                     "notes": None,
-                    "created_at": "2026-01-01T10:00:00",
-                    "updated_at": "2026-01-01T10:00:00",
+                    "created_at": "2026-01-01T10:00:00Z",
+                    "updated_at": "2026-01-01T10:00:00Z",
                 },
                 {
                     "name": "Alpha",
                     "industry": "Retail",
                     "website": "z.example",
                     "notes": None,
-                    "created_at": "2026-02-01T10:00:00",
-                    "updated_at": "2026-02-01T10:00:00",
+                    "created_at": "2026-02-01T10:00:00Z",
+                    "updated_at": "2026-02-01T10:00:00Z",
                 },
                 {
                     "name": "Mike",
                     "industry": "Logistics",
                     "website": "a.example",
                     "notes": None,
-                    "created_at": "2026-03-01T10:00:00",
-                    "updated_at": "2026-03-01T10:00:00",
+                    "created_at": "2026-03-01T10:00:00Z",
+                    "updated_at": "2026-03-01T10:00:00Z",
                 },
             ],
         )
@@ -294,3 +294,17 @@ def test_deal_value_and_probability_sort(client):
         )
     items = client.get("/api/deals", params={"sort": "value_cents", "dir": "desc"}).json()["items"]
     assert [item["name"] for item in items] == ["High", "Mid", "Low"]
+
+
+def test_search_ignores_case_in_accented_letters_too(client, factory):
+    factory.org("Müller Bau")
+    factory.contact("Zoë Ørsted")
+    organization = factory.org("Ærø Shipping")
+    factory.deal("Élan rollout", organization_id=organization)
+
+    def names(path: str, q: str) -> list[str]:
+        return [item["name"] for item in client.get(path, params={"q": q}).json()["items"]]
+
+    assert names("/api/organizations", "MÜLLER") == ["Müller Bau"]
+    assert names("/api/contacts", "ØRSTED") == ["Zoë Ørsted"]
+    assert names("/api/deals", "élan") == ["Élan rollout"]

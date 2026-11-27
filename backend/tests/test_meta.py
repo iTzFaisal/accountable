@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from conftest import headers_for
+
 
 def test_meta_shape_and_values(client, fixed_today):
     body = client.get("/api/meta").json()
@@ -53,3 +55,11 @@ def test_meta_shape_and_values(client, fixed_today):
             "order": 6,
         },
     ]
+
+
+def test_meta_today_follows_the_browsers_timezone(client):
+    # 12:00 UTC on the 18th is 01:00 on the 19th in Auckland.
+    auckland = client.get("/api/meta", headers=headers_for(timezone="Pacific/Auckland"))
+    honolulu = client.get("/api/meta", headers=headers_for(timezone="Pacific/Honolulu"))
+    assert auckland.json()["today"] == "2026-11-19"
+    assert honolulu.json()["today"] == "2026-11-18"

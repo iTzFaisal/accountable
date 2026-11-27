@@ -1,6 +1,6 @@
 import "@testing-library/jest-dom/vitest";
 import { cleanup } from "@testing-library/react";
-import { afterEach, vi } from "vitest";
+import { afterEach } from "vitest";
 
 afterEach(() => {
   cleanup();
@@ -37,16 +37,48 @@ Object.defineProperty(globalThis, "ResizeObserver", {
   value: ResizeObserverMock,
 });
 
-Object.defineProperty(window, "matchMedia", {
-  writable: true,
-  value: vi.fn().mockImplementation((query: string) => ({
-    matches: false,
+// A pretend device: light until a test calls setDeviceDark, which tells every
+// "(prefers-color-scheme: dark)" listener, as a real device change would.
+type MediaListener = (event: MediaQueryListEvent) => void;
+const DARK_QUERY = "(prefers-color-scheme: dark)";
+const device = { dark: false, listeners: new Set<MediaListener>() };
+
+function mediaMatches(query: string): boolean {
+  return query === DARK_QUERY && device.dark;
+}
+
+export function setDeviceDark(dark: boolean): void {
+  device.dark = dark;
+  const event = { matches: dark, media: DARK_QUERY } as MediaQueryListEvent;
+  for (const listener of [...device.listeners]) listener(event);
+}
+
+function mediaQueryList(query: string): MediaQueryList {
+  const listening = query === DARK_QUERY;
+  const add = (_type: string, listener: MediaListener) => {
+    if (listening) device.listeners.add(listener);
+  };
+  const remove = (_type: string, listener: MediaListener) => device.listeners.delete(listener);
+  return {
+    get matches() {
+      return mediaMatches(query);
+    },
     media: query,
     onchange: null,
-    addListener: vi.fn(),
-    removeListener: vi.fn(),
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-    dispatchEvent: vi.fn(),
-  })),
+    addListener: (listener: MediaListener) => add("change", listener),
+    removeListener: (listener: MediaListener) => remove("change", listener),
+    addEventListener: add,
+    removeEventListener: remove,
+    dispatchEvent: () => false,
+  } as unknown as MediaQueryList;
+}
+
+Object.defineProperty(window, "matchMedia", {
+  writable: true,
+  value: mediaQueryList,
+});
+
+afterEach(() => {
+  device.dark = false;
+  device.listeners.clear();
 });

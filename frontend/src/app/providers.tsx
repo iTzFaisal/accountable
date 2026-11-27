@@ -2,6 +2,7 @@ import { Component, type ErrorInfo, type ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "sonner";
 import { Button } from "../components/ui/Button";
+import { SessionProvider } from "./SessionProvider";
 import { ThemeProvider, useTheme } from "./ThemeProvider";
 
 const queryClient = new QueryClient({
@@ -72,7 +73,7 @@ export function Providers({ children }: { children: ReactNode }) {
     <ErrorBoundary>
       <ThemeProvider>
         <QueryClientProvider client={queryClient}>
-          {children}
+          <SessionProvider>{children}</SessionProvider>
           <ThemedToaster />
         </QueryClientProvider>
       </ThemeProvider>
